@@ -170,7 +170,10 @@ HUNTASSIST_OLLAMA_MODEL=qwen3:4b java -jar target/huntassist.jar serve
 
 ## Implementation and testing
 
-- [Stage 2 implementation report](docs/stage-2/stage2-report.pdf)
+- [Stage 2 implementation report](docs/stage-2/stage2-report.pdf) and [editable report source](docs/stage-2/report.md)
+- [Stage 2 submission checklist](docs/stage-2/submission-checklist.md)
+- [Supplemental demonstration recording plan](docs/stage-2/demo-recording-plan.md)
+- [AI usage record worksheet](docs/stage-2/ai-usage-record.md)
 - [Browser demonstration](docs/stage-2/browser-demo.mp4) and [CLI demonstration](docs/stage-2/cli-demo.mp4)
 - [Stage 3 behavior and verification notes](docs/stage-3/README.md)
 - [Active XSS workflow verification](docs/stage-3/active-xss-verification.md)

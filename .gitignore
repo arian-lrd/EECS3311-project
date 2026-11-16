@@ -44,3 +44,6 @@ target/
 __pycache__/
 .kuma/
 
+
+# Local report rendering artifacts
+/tmp/
