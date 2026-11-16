@@ -42,7 +42,7 @@
         <p><strong>Page:</strong> <code th:text="${testingScan.pageUrl}">Page URL</code></p>
         <div th:if="${testingScan.status == 'RUNNING'}" role="status">
             <p>The bounded scan is running in the background. You may leave this page; its progress and results stay in this workspace.</p>
-            <form method="get" th:action="@{/projects/{id}/testing(id=${project.id})} + '#scan-result'">
+            <form method="get" th:action="@{/projects/{id}/testing(id=${project.id})}">
                 <input type="hidden" name="scan" th:value="${testingScan.id}">
                 <button type="submit" class="secondary">Refresh scan progress</button>
             </form>

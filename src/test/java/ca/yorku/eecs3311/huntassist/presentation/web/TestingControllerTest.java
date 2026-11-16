@@ -135,7 +135,8 @@ class TestingControllerTest {
         assertThat(result.selectFirst("#scan-result").text()).doesNotContain("No supported input was available");
         var refresh = result.selectFirst("#scan-result form[method=get]");
         assertThat(refresh).isNotNull();
-        assertThat(refresh.attr("action")).isEqualTo(route() + "#scan-result");
+        // A fragment would allow identical GET submissions to stay in the current document.
+        assertThat(refresh.attr("action")).isEqualTo(route()).doesNotContain("#");
         assertThat(refresh.selectFirst("input[type=hidden][name=scan]").val()).isEqualTo(scanId.toString());
         assertThat(refresh.selectFirst("button[type=submit]").text()).isEqualTo("Refresh scan progress");
         assertThat(result.select("script")).isEmpty();
