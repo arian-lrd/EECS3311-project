@@ -368,7 +368,18 @@ def main():
         if text.startswith("{{") and text.endswith("}}"):
             raise ValueError(f"Unresolved report marker: {text}")
         paragraph = Paragraph(inline(text), styles[style])
-        story.append(KeepTogether([paragraph]) if style == "ReportBullet" else paragraph)
+        # A separately wrapped bullet can defeat a preceding heading's
+        # keepWithNext. Group consecutive headings with their first paragraph.
+        heading_styles = {"ReportTitle", "ReportHeading", "FeatureHeading"}
+        headings = []
+        if style not in heading_styles:
+            while (story and isinstance(story[-1], Paragraph)
+                   and story[-1].style.name in heading_styles):
+                headings.insert(0, story.pop())
+        if headings:
+            story.append(KeepTogether([*headings, paragraph]))
+        else:
+            story.append(KeepTogether([paragraph]) if style == "ReportBullet" else paragraph)
     document = SimpleDocTemplate(str(REPORT / "stage2-report.pdf"), pagesize=letter,
                                  leftMargin=54, rightMargin=54, topMargin=62, bottomMargin=48,
                                  title="HuntAssist Stage 2 Implementation Report", subject="EECS 3311 Software Design")
