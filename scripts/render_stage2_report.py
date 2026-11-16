@@ -1,4 +1,13 @@
-"""Render the submitted implementation report from its Markdown source."""
+"""Render the implementation report from its Markdown source.
+
+From the repository root, install the reproducible rendering dependencies with:
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r scripts/requirements-report.txt
+
+Then run `.venv/bin/python scripts/render_stage2_report.py`. Add `--final` to
+reject unresolved demonstration placeholders before publishing a complete report.
+The output is `docs/stage-2/stage2-report.pdf`.
+"""
 
 import re
 import sys
@@ -49,42 +58,94 @@ def arrow(canvas, x1, y1, x2, y2):
 
 
 def class_view():
-    """Current component/class view, grouped by architectural layer."""
-    canvas = Drawing(500, 354)
-    rows = [
-        (304, "PRESENTATION", [
-            (9, 150, "Web controllers", "workbench / memory / test"),
-            (175, 150, "HuntAssistCommand", "typed Picocli commands"),
-            (341, 150, "ChatSession", "conversational adapter"),
-        ]),
-        (224, "APPLICATION", [
-            (9, 150, "Project / Evidence", "scope and observations"),
-            (175, 150, "Memory / Playbook", "methods and review"),
-            (341, 150, "Testing / AutoScan", "plan, crawl, execute"),
-        ]),
-        (144, "POLICY + EXTENSIONS", [
-            (9, 150, "Scope / FormPolicy", "deterministic rules"),
-            (175, 150, "TestingModule", "XssTestingModule"),
-            (341, 150, "TestingExecutor", "XssProbeExecutor"),
-        ]),
-        (64, "INFRASTRUCTURE", [
-            (9, 150, "Repositories", "JDBC / H2 / file memory"),
-            (175, 150, "Ollama adapters", "rank / interpret / recipe"),
-            (341, 150, "Browser adapters", "Playwright / Chrome"),
-        ]),
-    ]
-    for y, label, entries in rows:
-        canvas.add(String(9, y + 48, label, fontName="Helvetica-Bold", fontSize=7.4, fillColor=MUTED))
-        for x, width, title, subtitle in entries:
-            node(canvas, x, y, width, title, subtitle)
+    """Selected implemented classes, fields, operations, and extension contracts.
 
-    for x in (84, 250, 416):
-        arrow(canvas, x, 304, x, 266)
-        arrow(canvas, x, 224, x, 186)
-        arrow(canvas, x, 144, x, 106)
-    arrow(canvas, 159, 245, 341, 245)
-    arrow(canvas, 325, 165, 341, 165)
-    arrow(canvas, 250, 144, 250, 106)
+Solid navigable associations follow stored collaborators in the Java source.
+Dashed hollow-triangle arrows are Java interface realizations. Parameter lists
+are shortened to keep the core collaboration readable on one report page.
+"""
+    canvas = Drawing(500, 570)
+
+    def uml_class(x, y, width, height, name, fields, operations, *, interface=False):
+        header_height = 31 if interface else 23
+        field_height = len(fields) * 11 + 9 if fields else 0
+        header_bottom = y + height - header_height
+        canvas.add(Rect(x, y, width, height, fillColor=colors.white,
+                        strokeColor=TEAL, strokeWidth=.8))
+        canvas.add(Rect(x, header_bottom, width, header_height, fillColor=PALE,
+                        strokeColor=TEAL, strokeWidth=.8))
+        if interface:
+            canvas.add(String(x + width / 2, y + height - 11, "<<interface>>",
+                              textAnchor="middle", fontName="Helvetica", fontSize=7, fillColor=MUTED))
+        canvas.add(String(x + width / 2, header_bottom + 8, name, textAnchor="middle",
+                          fontName="Helvetica-Bold", fontSize=8.4, fillColor=INK))
+        cursor = header_bottom - 12
+        for field in fields:
+            canvas.add(String(x + 6, cursor, field, fontName="Courier", fontSize=7.1, fillColor=MUTED))
+            cursor -= 11
+        if fields:
+            divider = header_bottom - field_height
+            canvas.add(Line(x, divider, x + width, divider, strokeColor=TEAL, strokeWidth=.6))
+            cursor = divider - 12
+        for operation in operations:
+            canvas.add(String(x + 6, cursor, operation, fontName="Courier", fontSize=7.1, fillColor=INK))
+            cursor -= 11
+
+    def relation(points, label=None, label_at=None, *, realization=False):
+        from math import atan2, cos, sin
+        for (x1, y1), (x2, y2) in zip(points, points[1:]):
+            canvas.add(Line(x1, y1, x2, y2, strokeColor=TEAL, strokeWidth=.8,
+                            strokeDashArray=[3, 2] if realization else None))
+        (x1, y1), (x2, y2) = points[-2:]
+        angle = atan2(y2 - y1, x2 - x1)
+        size = 8 if realization else 5
+        left = (x2 - size * cos(angle - .48), y2 - size * sin(angle - .48))
+        right = (x2 - size * cos(angle + .48), y2 - size * sin(angle + .48))
+        if realization:
+            canvas.add(Polygon([x2, y2, *left, *right], fillColor=colors.white,
+                               strokeColor=TEAL, strokeWidth=.8))
+        else:
+            canvas.add(Line(*left, x2, y2, strokeColor=TEAL, strokeWidth=.8))
+            canvas.add(Line(*right, x2, y2, strokeColor=TEAL, strokeWidth=.8))
+        if label:
+            canvas.add(String(*label_at, label, fontName="Helvetica", fontSize=7, fillColor=MUTED))
+
+    uml_class(10, 489, 180, 68, "TestingController", [],
+              ["~ scan(...): String", "~ show(...): String"])
+    uml_class(310, 489, 180, 68, "ChatSession", [],
+              ["~ run(): int", "- handle(...): boolean"])
+    uml_class(164, 380, 172, 84, "XssAutoScanService", [],
+              ["+ scan(...): Scan", "+ show(...): Scan", "+ history(...): List<Scan>"])
+    uml_class(10, 267, 180, 80, "BrowserPageInspector", ["- executable: String"],
+              ["+ discover(...): Discovery"])
+    uml_class(284, 252, 206, 110, "TestingService",
+              ["- modules: Map<String,TestingModule>", "- executors: Map<String,TestingExecutor>"],
+              ["+ inspect(...): Inspection", "+ plan(...): Plan", "+ run(...): Run"])
+    uml_class(10, 142, 190, 80, "TestingModule", [],
+              ["+ info(): ModuleInfo", "+ baseline(): Probe", "+ propose(input): Proposal"], interface=True)
+    uml_class(300, 142, 190, 80, "TestingExecutor", [],
+              ["+ moduleId(): String", "+ validate(plan, probe): void", "+ execute(...): ProbeOutcome"], interface=True)
+    uml_class(10, 27, 150, 92, "XssTestingModule",
+              ["- memory: MemoryService", "- compiler: XssRecipeCompiler"],
+              ["+ propose(input): Proposal", "+ baseline(): Probe"])
+    uml_class(180, 27, 140, 92, "XssRecipeCompiler", [],
+              ["+ compileResponse(...)", "    : Compilation", "+ compile(...): CompiledRecipe", "+ recompile(...)", "    : RecompiledRecipe"])
+    uml_class(340, 27, 150, 92, "XssProbeExecutor",
+              ["- browser: BrowserProbeExecutor", "- compiler: XssRecipeCompiler"],
+              ["+ validate(...): void", "+ execute(...): ProbeOutcome"])
+
+    relation([(100, 489), (100, 475), (210, 475), (210, 464)], "scans", (116, 478))
+    relation([(400, 489), (400, 475), (290, 475), (290, 464)], "scans", (342, 478))
+    relation([(164, 404), (100, 404), (100, 347)], "inspector", (108, 390))
+    relation([(310, 380), (310, 372), (385, 372), (385, 362)], "testing", (405, 376))
+    relation([(310, 252), (310, 235), (105, 235), (105, 222)], "modules [0..*]", (166, 239))
+    relation([(410, 252), (410, 222)], "executors [0..*]", (416, 235))
+    relation([(85, 119), (85, 142)], realization=True)
+    relation([(415, 119), (415, 142)], realization=True)
+    relation([(160, 73), (180, 73)])
+    relation([(340, 73), (320, 73)])
+    canvas.add(String(10, 12, "+ public   ~ package   - private    |    Solid arrow: stored collaborator    Dashed triangle: implements",
+                      fontName="Helvetica", fontSize=6.8, fillColor=MUTED))
     return canvas
 
 
@@ -213,7 +274,8 @@ def main():
     styles.add(ParagraphStyle(name="FeatureHeading", fontName="Helvetica-Bold", fontSize=10.7,
                               leading=14, textColor=TEAL, spaceBefore=9, spaceAfter=4, keepWithNext=True))
     styles.add(ParagraphStyle(name="ReportBody", fontName="Helvetica", fontSize=10.2, leading=14.4,
-                              textColor=INK, spaceAfter=7, alignment=TA_LEFT))
+                              textColor=INK, spaceAfter=7, alignment=TA_LEFT,
+                              allowWidows=0, allowOrphans=0))
     styles.add(ParagraphStyle(name="ReportBullet", parent=styles["ReportBody"], leftIndent=12, firstLineIndent=-10))
     styles.add(ParagraphStyle(name="ReportCaption", fontName="Helvetica-Oblique", fontSize=8.5,
                               leading=11, textColor=MUTED, spaceBefore=4, spaceAfter=9))
@@ -232,6 +294,21 @@ def main():
         unresolved = [blocker for blocker in blockers if blocker.lower() in source.lower()]
         if unresolved:
             raise ValueError("Final report still contains submission blockers: " + "; ".join(unresolved))
+        feature_section = source.split("## 2. Feature-to-implementation mapping", 1)[1].split("## 3.", 1)[0]
+        feature_blocks = re.split(r"(?m)^### (F\d{2})[^\n]*\n", feature_section)
+        mapped = dict(zip(feature_blocks[1::2], feature_blocks[2::2]))
+        for number in range(1, 19):
+            feature = f"F{number:02d}"
+            body = mapped.get(feature, "")
+            video = re.search(r"\*\*Video link/timestamp:\*\*([^\n]+)", body)
+            if not video or not re.search(r"https://[^)\s]+#t=\d+(?:\.\d+)?", video[1]):
+                raise ValueError(f"{feature} needs a direct demonstration link with an actual timestamp")
+        prefix = "https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/"
+        for link in re.findall(r"\]\((https://[^)]+)\)", source):
+            if link.startswith(prefix):
+                relative = link[len(prefix):].split("#", 1)[0]
+                if relative.endswith((".mp4", ".webm")) and not (ROOT / relative).is_file():
+                    raise ValueError("Demonstration file is missing locally: " + relative)
 
     story = []
     in_code = False
@@ -251,7 +328,7 @@ def main():
             story.append(KeepTogether([
                 heading,
                 class_view(),
-                Paragraph("Figure 1. Current presentation, application, policy/extension, and infrastructure dependencies.",
+                Paragraph("Figure 1. Selected active-testing UML classes and extension contracts. Fields and operations are source-verified; parameter lists and unrelated collaborators are omitted for readability.",
                           styles["ReportCaption"]),
             ]))
             continue

@@ -20,7 +20,9 @@ See [evaluation](../../evaluation/) for the runnable KUMA cases. They execute th
 
 ## Results and retesting
 
-The Java 21 Maven verification passed 25 tests across eight classes. No tests failed or were skipped. It exercised all three Flyway migrations against the H2 version shipped by Spring Boot. Flyway reported that its formally verified H2 version was older than the installed version. The migrations and persistence tests passed with the installed version.
+The original workbench verification below is a historical baseline. The current implementation has a retained browser-enabled result of 182 tests with no failures, errors, or skips, plus a fresh standard build on 15 November 2026 with 157 tests executed successfully and 25 browser-gated skips. See the [per-suite verification summary](../stage-2/verification-summary.json) and [active workflow verification](active-xss-verification.md).
+
+The initial Java 21 Maven verification passed 25 tests across eight classes. No tests failed or were skipped. It exercised all three Flyway migrations against the H2 version shipped by Spring Boot. Flyway reported that its formally verified H2 version was older than the installed version. The migrations and persistence tests passed with the installed version.
 
 In the initial KUMA evaluation, BT-05 asked about Content Security Policy. The plan returned the correct CSP action and left coverage unchanged, but also cited sections about MIME behavior and general XSS mitigation. This was a retrieval-relevance failure. The first rubric also compared a frozen SDK tuple to a Python list. After correcting that assertion, a focused rerun still reproduced the irrelevant citations.
 

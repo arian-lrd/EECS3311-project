@@ -1,0 +1,560 @@
+{
+  "source_tree": "7ae74bed03ff1de43647bbcfba0c7f62b16eeb1d",
+  "source_commit": "951c224a4a8a25c1b7f4be6ccc52ada60c667aa9",
+  "notes": [
+    "Prepared on 16 November 2026 from actual Surefire XML reports.",
+    "No exact finish timestamp is asserted for the retained browser-enabled run.",
+    "The source tree is unchanged by the subsequent remote merge and documentation commits.",
+    "Standard verification intentionally excludes browser-gated tests; skipped tests are not counted as passed."
+  ],
+  "runs": [
+    {
+      "name": "browser-enabled verification",
+      "command": "mvn -Dhuntassist.browser.tests=true verify",
+      "completed_at": null,
+      "provenance": "Retained Surefire reports inspected before the standard rerun",
+      "totals": {
+        "tests": 182,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "executed": 182,
+      "suites": [
+        {
+          "name": "ca.yorku.eecs3311.huntassist.HuntAssistLauncherTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.adapter.persistence.ProjectStoreLockTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.domain.project.ProgramScopeTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.evidence.CapturedRequestServiceTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.evidence.EvidenceServiceTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.evidence.TrafficImporterTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.memory.MemoryInterpreterTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.memory.MemoryServiceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.ChatCommandTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.ChatIntentParserTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.HuntAssistCommandTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.TestingCommandTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.BrowserSessionProtectionTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.EphemeralSessionRegistryTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.MemoryControllerTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.TestingControllerTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.KnowledgeServiceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.MemoryLearningServiceTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.OllamaRankerTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.PlaybookServiceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.ReviewServiceTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.TemplateSourceReviewServiceTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.HarborDeskScanIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.TestingServiceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssAutoScanIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssAutoScanServiceTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssProbeExecutorValidationTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssTestingModuleTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserPageInspectorTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserProbeExecutorTest",
+          "tests": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.EphemeralBrowserSessionTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.StoredFormBrowserTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeDataTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeSiteBrowserTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeSiteTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.xss.XssContextClassifierTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.xss.XssRecipeCompilerTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "standard verification",
+      "command": "mvn -o verify",
+      "completed_at": "2026-11-15T23:55:57-05:00",
+      "provenance": "Fresh Maven BUILD SUCCESS and Surefire reports",
+      "totals": {
+        "tests": 182,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 25
+      },
+      "executed": 157,
+      "suites": [
+        {
+          "name": "ca.yorku.eecs3311.huntassist.HuntAssistLauncherTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.adapter.persistence.ProjectStoreLockTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.domain.project.ProgramScopeTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.evidence.CapturedRequestServiceTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.evidence.EvidenceServiceTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.evidence.TrafficImporterTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.memory.MemoryInterpreterTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.memory.MemoryServiceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.ChatCommandTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.ChatIntentParserTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.HuntAssistCommandTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.TestingCommandTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.BrowserSessionProtectionTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.EphemeralSessionRegistryTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.MemoryControllerTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.TestingControllerTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.KnowledgeServiceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.MemoryLearningServiceTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.OllamaRankerTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.PlaybookServiceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.ReviewServiceTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.TemplateSourceReviewServiceTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.HarborDeskScanIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.TestingServiceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssAutoScanIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssAutoScanServiceTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssProbeExecutorValidationTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssTestingModuleTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserPageInspectorTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 4
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserProbeExecutorTest",
+          "tests": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 12
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.EphemeralBrowserSessionTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.StoredFormBrowserTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeDataTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeSiteBrowserTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 6
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeSiteTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.xss.XssContextClassifierTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.xss.XssRecipeCompilerTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ]
+}

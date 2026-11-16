@@ -1,10 +1,10 @@
 # HuntAssist Stage 2 Implementation Report
 
-EECS 3311 Software Design · Fall 2026 · Implementation snapshot: 15 November 2026
+EECS 3311 Software Design · Fall 2026 · Implementation snapshot: 15 November 2026 · Report and demonstration updates: 16 November 2026
 
-## Submission readiness note
+## Report scope and evidence
 
-This draft describes the code currently present in HuntAssist. The source, README, safe configuration, report source, generated draft PDF, and automated verification are prepared. The original browser and CLI recordings demonstrate the earlier F01-F10 workbench. Supplemental recordings are still required for F11-F18 before this package is submitted. AI usage totals are reported as unavailable when the relevant product or repository does not expose a verifiable aggregate. These remaining submission items are listed explicitly rather than represented as complete.
+This report covers the implementation snapshot of 15 November and report/demonstration updates on 16 November 2026. The original recordings cover F01-F10; D01-D03 add the current GUI, conversational CLI, and real local-model planning evidence. The broad GUI scan is shown while still RUNNING, the model-backed browser run ends INCOMPLETE, and private interactive sign-in is not recorded. These limits are distinguished from the retained automated verification. AI token and project-specific development-cost totals remain unavailable where no verifiable aggregate exists.
 
 ## 1. Project overview and implementation status
 
@@ -14,13 +14,13 @@ The current implementation supports two related workflows. The passive workflow 
 
 The meaningful AI behavior is planning, retrieval, and constrained decision making. With local Ollama enabled, `XssTestingModule` sends a small set of relevant memory references and a context-specific JSON schema to `qwen3:4b`. The model may express a technique only through the allowed recipe vocabulary. `XssRecipeCompiler` validates citations and syntax, renders the fixed nonce-bound proof, fingerprints the canonical recipe, and recompiles it before execution. The model never supplies an arbitrary URL, header, browser action, JavaScript body, or shell command. When Ollama is disabled, unavailable, slow, or invalid, an explicit Java-built fallback remains available.
 
-The current build has 182 automated tests with zero failures and zero errors, including real Chrome tests and a complete Harbor Desk scan that finds all seven synthetic XSS exercises without classifying the controls as execution findings. The active production module is XSS; the architecture is modular for future IDOR and other categories.
+The retained browser-enabled verification has 182 tests with zero failures, errors, or skips, including real Chrome tests and a complete Harbor Desk scan that finds all seven synthetic XSS exercises without classifying the controls as execution findings. A fresh standard build passed 157 tests and skipped the 25 browser-gated tests; Section 6 separates these records. The active production module is XSS; the architecture is modular for future IDOR and other categories.
 
 Important limitations are stated throughout this report. HuntAssist does not prove that an unobserved input is safe, does not autonomously attack arbitrary sites, and does not execute note text verbatim. It has no live Notion synchronization, no general LLM tool loop, no active IDOR module, no arbitrary AJAX or credential-entry automation, and no encryption-at-rest or project-retention controls. The automatic crawler and POST support are deliberately bounded.
 
 ## 2. Feature-to-implementation mapping
 
-All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. The first ten entries account for every Stage 1 major feature. F11-F18 are new Stage 2 features and must also be included in the demonstrations.
+All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. The first ten entries account for every Stage 1 major feature. F11-F18 are new Stage 2 features. The video references identify the actual demonstrated behavior and its coverage limits.
 
 ### F01 · Program workspace and scope guard · Deterministic
 
@@ -36,7 +36,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** The controller, typed command, or chat intent passes validated fields to `ProjectService`. `ProgramScope` owns the rule semantics, and the repository persists the result. Traffic import, capture selection, crawling, and every active request call the same service before accepting a host.
 
-**Video link/timestamp:** [CLI 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=0) and [GUI 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=0). The conversational exact-host addition must appear in supplemental segment D02.
+**Video link/timestamp:** [Original CLI 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=0) and [original GUI 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=0). Exact-host scope addition and automatic resume: [D02 CLI 0:18.1](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=18.1).
 
 ### F02 · Traffic ingestion and normalization · Deterministic
 
@@ -52,7 +52,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** `EvidenceService` selects an importer from actual content, parses a common exchange record, asks `ProjectService` for scope, discards bodies and credential values, and stores route, status, media, profile, header-presence, and source-index metadata. A repeated digest in the same profile returns the existing batch.
 
-**Video link/timestamp:** [CLI 0:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=6) and [GUI 0:04](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=4).
+**Video link/timestamp:** [Original CLI 0:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=6) and [original GUI 0:04](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=4).
 
 ### F03 · Attack-surface and evidence inventory · Deterministic
 
@@ -68,7 +68,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** A presentation adapter requests a project inventory. The service queries only retained in-scope observations and groups them into stable endpoint records. Selecting one endpoint resolves its import and source indexes without exposing captured bodies or secrets.
 
-**Video link/timestamp:** [CLI 0:18](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=18) and [GUI 0:08](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=8).
+**Video link/timestamp:** [Original CLI 0:18](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=18) and [original GUI 0:08](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=8).
 
 ### F04 · Methodology and bug-type memory · Hybrid
 
@@ -84,7 +84,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** Imports preserve original source text before deterministic indexing. Retrieval ranks structured methods and accepted lessons for a bug-type query. Optional interpretation can add reviewed structure, but original sources remain authoritative and no draft lesson becomes trusted automatically.
 
-**Video link/timestamp:** The older project-note flow appears at [CLI 0:30](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=30) and [GUI 0:20](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=20). The expanded bug-type library requires supplemental segment D01.
+**Video link/timestamp:** [Original CLI 0:30](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=30) and [original GUI 0:20](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=20). Expanded bug-type memory, retrieval, and explicit lesson approval: [D01 GUI 0:08](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=8).
 
 ### F05 · Modular vulnerability analysis · Hybrid architecture
 
@@ -100,7 +100,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** The registry resolves a category-neutral passive module for captured observations. The active service separately resolves a planning module and matching executor by bug-type ID, rejecting duplicate or incomplete registrations at startup. XSS is the first active family; later families can supply both strategies without changing the orchestration services.
 
-**Video link/timestamp:** [CLI 0:42](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=42), [GUI 0:24](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=24), and supplemental segment D01 for the active module.
+**Video link/timestamp:** [Original CLI 0:42](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=42) and [original GUI 0:24](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=24). Active XSS strategy and validated fallback execution: [D01 GUI 0:44](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=44).
 
 ### F06 · Evidence-grounded review and constrained planning · Hybrid
 
@@ -116,7 +116,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** Java first determines the allowed evidence, memory references, input location, and parser context. The local model may order known actions or describe a technique using enumerated recipe fields. Java rejects invented references, incompatible syntax, unknown fields, duplicates, and changed fingerprints before any browser request. A visible deterministic fallback covers unavailable or invalid model output.
 
-**Video link/timestamp:** The earlier defensive plan appears at [CLI 0:48](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=48) and [GUI 0:28](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=28). Live `qwen3:4b` constrained planning requires supplemental segment D01.
+**Video link/timestamp:** [Original CLI 0:48](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=48) and [original GUI 0:28](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=28). Java fallback planning: [D01 GUI 0:44](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=44); real qwen3:4b proposal and partial validation: [D03 local model 2:30.7](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=150.667). D03 execution is incomplete and has no witness.
 
 ### F07 · Controlled profile comparison · Deterministic
 
@@ -132,7 +132,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** The hunter labels two controlled captures. The service aligns their route keys and returns observed counts and status sets. The interfaces qualify the result as evidence to investigate rather than an IDOR finding.
 
-**Video link/timestamp:** [CLI 0:24](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=24) and [GUI 0:16](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=16).
+**Video link/timestamp:** [Original CLI 0:24](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=24) and [original GUI 0:16](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=16).
 
 ### F08 · Coverage, outcomes, and reviewed feedback · Deterministic
 
@@ -144,11 +144,11 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Key methods:** `ReviewService.recordCoverage`; `ReviewRepository.saveCoverage`; `PlaybookService.recordResult`, `draftLesson`; `MemoryLearningService.drain`; `TestingService.run`, `result`, `retryLessons`.
 
-**Design patterns:** Repository, Facade, transactional outbox/retry infrastructure.
+**Design patterns:** Repository, Facade, framework-supported Observer for startup notification, transactional outbox/retry infrastructure.
 
 **Collaboration:** Endpoint coverage remains a deterministic state/history record. A completed playbook observation and its outbox row are committed together; `MemoryLearningService` delivers that row. An active test instead sets `testing_run.memory_pending`, and `TestingService.retryLessons` performs its delivery. Startup-event and scheduled retries recover either path. Approval or retirement remains a separate human decision.
 
-**Video link/timestamp:** [CLI 1:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=60), [GUI 0:37](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=37), and supplemental segment D01 for learned lessons.
+**Video link/timestamp:** [Original CLI 1:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=60) and [original GUI 0:37](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=37). Playbook outcome and draft memory delivery: [D01 GUI 3:22](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=202).
 
 ### F09 · Natural-language and conversational investigation · Hybrid delivery
 
@@ -164,7 +164,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** The review question is handled over stored project facts. The chat path never executes arbitrary text: its finite grammar creates a HuntAssist command record, and the selected service performs the real work. Shell-like or unsupported input is rejected with help text.
 
-**Video link/timestamp:** [CLI 0:54](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=54), [GUI 0:33](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=33), and supplemental conversational segment D02.
+**Video link/timestamp:** [Original CLI 0:54](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=54) and [original GUI 0:33](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=33). Conversational scope refusal: [D02 CLI 0:10.4](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=10.4); saved result: [D02 CLI 0:39.3](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=39.3); exact witness payload: [D02 CLI 0:54.9](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=54.9).
 
 ### F10 · Privacy, provenance, and audit controls · Deterministic
 
@@ -180,7 +180,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** Captured bodies and credentials are not imported for active execution. Model prompts omit target URLs, session values, and responses. Plans save the exact memory snapshot and recipe fingerprint. Session values exist only in the running process. The CLI clears its current session on workspace change; GUI entries remain bound to their own workspace and are removed by explicit clear, expiry/eviction, or shutdown.
 
-**Video link/timestamp:** [CLI 1:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=66), [GUI 0:12](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=12), plus supplemental D01/D02 session evidence.
+**Video link/timestamp:** [Original CLI 1:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=66) and [original GUI 0:12](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=12). One-run header redaction: [D01 GUI 1:27](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=87); shell-like input refusal: [D02 CLI 1:45.5](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=105.5).
 
 ### F11 · Reviewed test-playbook lifecycle · Deterministic · New
 
@@ -196,7 +196,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** An imported note section becomes a reviewable draft card. Only approved cards can match scoped evidence. The tester records an outcome and may draft a new immutable revision. Approval remains explicit, so observations do not silently overwrite methodology.
 
-**Video link/timestamp:** Supplemental segment D01 required.
+**Video link/timestamp:** [D01 GUI 3:22](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=202) shows draft cards, approval, matching, and a manual outcome. Recorder assertions verify delivery of the memory draft in the rendered page; that specific draft is below the visible fold.
 
 ### F12 · Local source-template review · Deterministic · New
 
@@ -212,7 +212,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** The presentation adapter streams one allowed HTML file into the service. The deterministic rules report `th:utext`, `data-th-utext`, and unescaped inline expressions without saving the source or sending it to a model.
 
-**Video link/timestamp:** Supplemental segment D01 required.
+**Video link/timestamp:** [D01 GUI 0:26](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=26) shows real template findings with source coordinates and remediation.
 
 ### F13 · Memory-backed active XSS plan and browser execution · Hybrid · New
 
@@ -228,7 +228,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** A harmless marker is observed first. The classifier identifies the parser boundary. Planning retrieves relevant memory and optionally asks Ollama for a constrained recipe. Java validates and previews the plan before the executor substitutes a fresh nonce, performs the contained browser request, and stores evidence. Reflection and execution remain distinct outcomes.
 
-**Video link/timestamp:** Supplemental segment D01 required.
+**Video link/timestamp:** [D01 GUI 0:44](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=44) shows a fallback plan, recipe identity, and unique browser witness; [D02 CLI 0:54.9](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=54.9) reconstructs its CLI counterpart. [D03 local model 2:30.7](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=150.667) separately shows real model proposal/validation, followed by an incomplete browser run.
 
 ### F14 · One-URL automatic XSS discovery · Hybrid orchestration · New
 
@@ -244,7 +244,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** The user provides one URL. The service crawls only the exact origin within page, depth, time, candidate, POST, and request bounds. Candidate inputs receive harmless markers first, and only reflected, classifiable cases proceed to memory-backed probes. Coverage warnings describe blocked, omitted, or unfinished work.
 
-**Video link/timestamp:** Supplemental GUI segment D01 and conversational segment D02 required.
+**Video link/timestamp:** [D01 GUI 1:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=66) shows the broad scan start and saved RUNNING progress, with incomplete/error cases; [D02 CLI 0:18.1](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=18.1) shows a completed one-page scan, and [D02 CLI 1:05.8](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=65.8) shows the CSP control.
 
 ### F15 · Ephemeral authenticated testing · Deterministic security feature · New
 
@@ -252,15 +252,15 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Status or change:** Implemented.
 
-**Implemented classes/files and responsibilities:** `InteractiveLoginService` opens a visible private browser for user-controlled login. `EphemeralBrowserSession` filters cookies and storage to the workspace scope. `EphemeralSessionRegistry` binds a short-lived GUI session to one workspace; `ChatSession` holds equivalent state for one process.
+**Implemented classes/files and responsibilities:** `InteractiveLoginService` opens a visible private browser for user-controlled login. `EphemeralBrowserSession` filters cookies and storage to the workspace scope. `EphemeralSessionRegistry` binds a short-lived GUI session to one workspace; `ChatSession` holds equivalent state for one process. `TestingController` also accepts Cookie or Authorization headers for one explicitly requested scan or run.
 
-**Key methods:** `InteractiveLoginService.capture`; `EphemeralBrowserSession.fromStorageState`; `EphemeralSessionRegistry.put`, `get`, `clear`.
+**Key methods:** `InteractiveLoginService.capture`; `EphemeralBrowserSession.fromStorageState`; `EphemeralSessionRegistry.put`, `get`, `clear`; `TestingController.run`, `scan`, `sessionHeaders`.
 
 **Design patterns:** Adapter, Facade.
 
-**Collaboration:** The user enters credentials directly into the target. HuntAssist does not inspect login form values. After the user closes the sign-in windows, only in-scope browser state is retained in memory and reused for that workspace's later crawl and probes. It is never written to the database.
+**Collaboration:** The user enters credentials directly into the target. HuntAssist does not inspect login form values. After the user closes the sign-in windows, only in-scope browser state is retained in memory and reused for that workspace's later crawl and probes. It is never written to the database. Alternatively, the controller passes an explicitly supplied header to one operation without persisting its value in the saved plan or result. The recorded GUI demonstration covers this one-run header path; private interactive sign-in and MFA are not shown.
 
-**Video link/timestamp:** Supplemental segment D01 required.
+**Video link/timestamp:** [D01 GUI 1:27](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=87) shows an authenticated synthetic one-run bearer test, cleared input, and omitted session value. Private interactive sign-in/MFA is not recorded. [D02 CLI 1:52.9](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=112.9) clears an empty CLI session only.
 
 ### F16 · Continuous reviewed memory learning · Deterministic · New
 
@@ -270,13 +270,13 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Implemented classes/files and responsibilities:** `MemoryLearningService` uses an H2 outbox for reliable delivery of completed playbook observations. `TestingService` independently uses `testing_run.memory_pending` for active-test observations. `MemoryService.teach` creates a draft lesson and `decideLesson` accepts, rejects, or retires it. Startup-event and scheduled retry methods recover pending delivery.
 
-**Key methods:** `MemoryLearningService.status`, `drain`, `processPending`; `TestingService.retryLessons`; `MemoryService.teach`, `decideLesson`.
+**Key methods:** `MemoryLearningService.status`, `onStartup`, `drain`, `processPending`; `TestingService.retryLessons`; `MemoryService.teach`, `decideLesson`.
 
-**Design patterns:** Repository, Facade, transactional outbox/retry infrastructure.
+**Design patterns:** Repository, Facade, framework-supported Observer for startup notification, transactional outbox/retry infrastructure.
 
 **Collaboration:** The playbook workflow commits its observation and outbox record together; the active-test workflow marks its own completed run as memory-pending. Their retry methods create the memory draft and mark delivery. Retrieval excludes the draft until the hunter approves it, preventing automatic self-reinforcement from one test result.
 
-**Video link/timestamp:** Supplemental segment D01 required.
+**Video link/timestamp:** [D01 GUI 0:08](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=8) shows explicit approval of a draft; [D01 GUI 3:22](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=202) shows playbook outcomes and draft lesson states; recorder assertions verify the new playbook lesson in the rendered page below the visible fold.
 
 ### F17 · Captured-request selection for active testing · Deterministic · New
 
@@ -292,7 +292,7 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** A capture upload is parsed transiently. The service rejects invalid, unsupported, cross-scope, credential-bearing, and non-GET choices, then returns exact URLs and parameter names for the advanced planner. Headers and bodies are never carried into execution.
 
-**Video link/timestamp:** Supplemental segment D01 required.
+**Video link/timestamp:** [D01 GUI 0:33](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=33) shows synthetic HAR request and parameter selection into the planner.
 
 ### F18 · Harbor Desk synthetic practice environment · Deterministic support feature · New
 
@@ -308,9 +308,11 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Collaboration:** The lab runs only on loopback and provides reproducible vulnerable and safe controls. It supplies real pages for browser tests, demonstration, and manual practice without interacting with an external target. The active implementation automates XSS only; the other flaws are future module targets.
 
-**Video link/timestamp:** Supplemental segment D01 required and used as the target for F13-F15.
+**Video link/timestamp:** [D01 GUI 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=0) shows the actual Harbor Desk home and lab guide, used as the target for subsequent tests.
 
 ## 3. Implemented design patterns
+
+The course-pattern mapping covers Strategy, Adapter, Command, Facade, and Observer through Spring application events. Repository, Registry, and Specification provide additional architectural structure.
 
 ### 3.1 Strategy
 
@@ -408,19 +410,31 @@ All paths below are relative to `src/main/java/ca/yorku/eecs3311/huntassist/`. T
 
 **Stage 1 comparison:** Preserves the scope Specification while simplifying the planned `AssetRule` objects; the form policy is new.
 
-### 3.8 Updated UML class diagram
+### 3.8 Observer through Spring application events
+
+**Problem:** Pending lesson delivery and interrupted-scan recovery must start after the application is ready, without the launcher directly knowing every recovery service.
+
+**Participants and roles:** Spring's application-context event infrastructure supplies the subject/dispatcher and listener registration. `ApplicationReadyEvent` is the notification. HuntAssist supplies three concrete observers: `MemoryLearningService.onStartup`, `TestingService.retryLessons`, and `XssAutoScanService.recoverInterruptedScans`. Each callback declares `@EventListener(ApplicationReadyEvent.class)`.
+
+**Relevant source files and methods:** `memory/MemoryLearningService.java` method `onStartup` delegates to `drain`; `testing/TestingService.java` method `retryLessons` delivers saved active-test observations into draft memory; `testing/XssAutoScanService.java` method `recoverInterruptedScans` marks unfinished scans for truthful recovery reporting.
+
+**Implementation and usefulness:** When the application reaches its ready state, Spring notifies the registered observers independently. `HuntAssistLauncher` starts the application context without enumerating these callbacks. New startup observers can be added without changing the launcher. This is a framework-supported Observer implementation: HuntAssist implements the callbacks, while Spring implements subscription and dispatch. [Spring application-event documentation](https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html) describes this notification mechanism. The separate `@Scheduled` methods provide periodic retries.
+
+**Stage 1 comparison:** This startup-recovery use of Observer is new. It complements the Repository and Facade responsibilities after persistent playbook observations, active runs, and automatic scans were introduced. Existing tests exercise recovery and delivery behavior; direct callback tests are not represented as an independent test of Spring's registration machinery.
+
+### 3.9 Updated UML class diagram
 
 {{DIAGRAM:CLASS}}
 
-The diagram shows the implemented presentation, application, extension, and infrastructure boundaries. Arrows represent primary dependencies, not every constructor field.
+The diagram shows selected classes in the implemented active-testing collaboration, including the GUI and conversational adapters, bounded discovery, orchestration, pluggable module/executor contracts, and shared recipe compiler. Class compartments show source-verified fields and operations; solid associations show named collaborators and dashed hollow-triangle arrows show interface realization. Unrelated classes and full parameter lists are omitted for readability.
 
-### 3.9 Updated use-case view
+### 3.10 Updated use-case view
 
 {{DIAGRAM:USE_CASE}}
 
 The significant Stage 1 change is the addition of reviewed memory and active browser testing while preserving the hunter as the authority for scope, execution, login, and lesson approval.
 
-### 3.10 Updated active-XSS sequence
+### 3.11 Updated active-XSS sequence
 
 {{DIAGRAM:SCAN_SEQUENCE}}
 
@@ -445,6 +459,8 @@ The sequence makes the hybrid boundary explicit: the local model proposes bounde
 - **Original design/reference:** F17 is a new bridge between captured traffic in FR-03/04 and active testing. **Implemented change:** List eligible in-scope captured GET requests and query names without copying bodies or credential values into an active run. **Reason:** Let a tester select a real observed request while preserving minimized storage. **Impact:** `CapturedRequestService.list`, `TestingController.capture/choose`, and CLI `test requests` extend Adapter and Facade behavior.
 - **Original design/reference:** F18 is a new verification support application. **Implemented change:** Add the loopback-only Harbor Desk portal with vulnerable exercises and safe controls. **Reason:** Make browser, model, GUI, CLI, and evidence behavior reproducible without contacting a third-party target. **Impact:** `XssLab(int)`, `XssLab.main`, `PracticeSite.handle`, `PracticeXss.handle`, and CLI `lab serve` add a separate Adapter/Facade test environment; it does not expand production authorization.
 
+- **Original design/reference:** No explicit startup-recovery observer was specified in Stage 1. **Implemented change:** Subscribe `MemoryLearningService.onStartup`, `TestingService.retryLessons`, and `XssAutoScanService.recoverInterruptedScans` to Spring's `ApplicationReadyEvent`. **Reason:** Recover persistent work once the application is ready without coupling the launcher to each service. **Impact:** Adds framework-supported Observer callbacks alongside existing Repository and Facade roles; periodic scheduled retry remains a separate mechanism.
+
 ## 5. AI tools and collaboration log
 
 ### OpenAI Codex
@@ -457,7 +473,7 @@ The sequence makes the hybrid boundary explicit: the local model proposes bounde
 
 **Representative interactions:** (1) Human prompt: keep XSS as only the prototype family, not the whole architecture. AI contribution: proposed category-neutral memory plus separate `TestingModule` and `TestingExecutor` contracts. Human validation: reviewed the module boundaries and retained XSS as the only installed active implementation. (2) Human prompt: accept one page URL instead of parameter-heavy commands. AI contribution: proposed bounded discovery and conversational intents. Human validation: ran Harbor Desk scans and required exact-host scope confirmation, which produced `XssAutoScanService`, `ChatIntentParser`, and pending-scan resume. (3) Human observation: the result hid the payload that produced an execution witness. AI contribution: traced stored recipe/marker provenance and added reconstruction through `show payloads`. Human validation: reproduced the displayed payload manually in the browser and used browser/integration tests to distinguish execution, reflection, incomplete, and unobserved outcomes.
 
-**Total token cost:** Unavailable. The Codex product and repository do not expose a verified project-wide aggregate token total, and no number is inferred.
+**Total token cost:** Unavailable. No verified project-wide aggregate is recorded in the repository, and account-level usage records have not been independently checked. No total is inferred.
 
 **Money cost:** Unavailable as a project-specific amount. The repository contains no per-project invoice, and a subscription charge cannot be allocated reliably to this project.
 
@@ -467,7 +483,7 @@ The sequence makes the hybrid boundary explicit: the local model proposes bounde
 
 **LLM/model:** `qwen3:4b`.
 
-**Tasks:** Live validation of memory-backed constrained XSS recipe planning; optional note interpretation; optional defensive action ordering. A verified live run produced a model-compiled select-boundary recipe, which Java executed against the loopback fixture and observed with a unique browser proof.
+**Tasks:** Live validation of memory-backed constrained XSS recipe planning; optional note interpretation; optional defensive action ordering. The earlier verification record describes a model-compiled select-boundary recipe executed against the loopback fixture with a unique browser proof. The separate 16 November D03 recording preserves two actual planning attempts: the first could not complete model planning and used the explicit fallback; the second returned `MODEL_PARTIAL`, retaining a compiled SVG recipe while rejecting two contradictory records. Its subsequent browser execution ended `INCOMPLETE` with a baseline browser error and no execution witness. D03 demonstrates real model proposal and Java validation, not a successful end-to-end model-driven finding.
 
 **Total token cost:** Unavailable. HuntAssist and the verification record do not persist a project-wide Ollama token total.
 
@@ -489,11 +505,12 @@ The Stage 2 instruction requires five meaningful code commits in each Toronto-lo
 
 The history begins on 11 November. It must not be rewritten or backdated. The instruction states that a deficiency in any period causes one five-point deduction in total.
 
-Meaningful implementation work outside the required windows includes [initial Java workbench implementation, 0489ad68](https://github.com/arian-lrd/EECS3311-project/commit/0489ad68c21e62f8fecece4c9311e8d2ebf7dfc8) on 11 November and local commit `951c224a` (memory-driven active XSS implementation) on 15 November. The latter link must not be published until that local commit is pushed. These commits document actual work but do not satisfy the earlier weekly windows.
+Meaningful implementation work outside the required windows includes [initial Java workbench implementation, 0489ad68](https://github.com/arian-lrd/EECS3311-project/commit/0489ad68c21e62f8fecece4c9311e8d2ebf7dfc8) on 11 November and [memory-driven active XSS implementation, 951c224a](https://github.com/arian-lrd/EECS3311-project/commit/951c224a4a8a25c1b7f4be6ccc52ada60c667aa9) on 15 November. Both are published in the repository. These commits document actual work but do not satisfy the earlier weekly windows.
 
 ### 6.2 Verification performed
 
-- `mvn -Dhuntassist.browser.tests=true verify` completed with 182 tests, zero failures, zero errors, and zero skips.
+- The retained browser-enabled verification (`mvn -Dhuntassist.browser.tests=true verify`) contains 182 tests, zero failures, zero errors, and zero skips.
+- A fresh standard offline Maven verification completed on 15 November 2026 at 23:55:57 Toronto time: 182 tests discovered, 157 executed successfully, 25 browser-gated tests skipped, zero failures, and zero errors; packaging succeeded. The source tree is unchanged by the documentation updates. [Per-suite verification summary](https://github.com/arian-lrd/EECS3311-project/blob/main/docs/stage-2/verification-summary.json).
 - Deterministic tests cover scope normalization, repositories, migrations V1-V8, Burp/HAR parsing, minimized evidence, note versions, memory revisions, lesson decisions, playbook states, CLI output, browser CSRF/escaping, and model-response validation.
 - Real Chrome tests cover page discovery, redirect and resource containment, GET/fragment/POST execution, stored-content readback rules, session redaction, private storage-state reuse, execution proofs, escaped/CSP controls, and form revalidation.
 - `HarborDeskScanIntegrationTest` starts from `/practice/`, finds all seven synthetic XSS exercises, and does not count safe or CSP control pages as execution witnesses.
@@ -524,59 +541,80 @@ Meaningful implementation work outside the required windows includes [initial Ja
 
 ## 7. Demonstration index
 
-### 7.1 Existing recordings
+All recordings use running HuntAssist and synthetic loopback fixtures. Captions identify the feature and AI role; there is no spoken narration. Direct MP4 links may download in some browsers; the printed times remain usable in a local player. The JSON indexes retain capture/edit provenance, and the CLI JSON transcripts preserve actual process output and wall timing. See the [reproduction guide](https://github.com/arian-lrd/EECS3311-project/blob/main/docs/stage-2/demo-recording-plan.md).
 
-The existing recordings show the real packaged application and synthetic fixtures for the original F01-F10 workbench. They cover both GUI and typed CLI. Each original feature's link is also included in Section 2.
+### 7.1 Original GUI and typed CLI
 
-- [Browser demonstration](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4): F01-F10, approximately 0:00-0:40.
-- [CLI demonstration](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4): F01-F10, approximately 0:00-1:12.
+- [Original browser demonstration](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4): F01-F10, approximately 0:00-0:40.
+- [Original typed CLI demonstration](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4): F01-F10, approximately 0:00-1:12.
 
-### 7.2 Required supplemental recording D01 · Memory and active XSS
+The per-feature links in Section 2 give the original starting timestamps.
 
-This recording is required before submission. It should use the real GUI and packaged JAR, show each labeled feature ID, and use only the loopback Harbor Desk target.
+### 7.2 D01 · GUI memory, active testing, and reviewed feedback
 
-- **0:00 F18:** Start/reset Harbor Desk and identify the synthetic target.
-- **0:30 F04/F16:** Import bug-type memory, retrieve context, create and approve/retire a lesson.
-- **2:00 F14:** Give the GUI one `/practice/` URL and start a bounded XSS scan.
-- **4:30 F05/F06/F13:** Show the active XSS module/executor pair; open a selected plan; show memory provenance/model status, exact preview, run, reflection, execution witness, and a control.
-- **6:30 F17:** Upload a synthetic capture and select a scoped request/parameter.
-- **7:30 F12:** Review `samples/source-review/announcement.html` and show line/column remediation.
-- **8:30 F11/F08:** Draft/approve a playbook card, match it, record a result, and show the draft lesson approval gate.
-- **10:00 F15/F10:** Capture a private synthetic login session, reuse it, clear it, and explain what is not persisted.
+The local model is explicitly disabled in D01, so plans visibly use Java fallback. The initial broad-scan browser navigation timed out after 600 seconds while the server continued. The edit retains its actual start, then joins a later recording of saved RUNNING progress and the remaining interactions. Waiting and the gap between recordings are omitted; application outputs are not replaced. The complete scan is not claimed. [D01 provenance and chapter index](https://github.com/arian-lrd/EECS3311-project/blob/main/docs/stage-2/supplemental-gui-index.json).
 
-The final direct link must replace this planning text and be accessible without requesting permission.
+- **F18 Harbor Desk synthetic practice website:** [D01 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=0)-0:07.
+- **F04 / F16 Bug-type memory and reviewed lessons:** [D01 0:08](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=8)-0:26.
+- **F12 Local source-template review:** [D01 0:26](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=26)-0:33.
+- **F17 Select an exact captured request:** [D01 0:33](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=33)-0:44.
+- **F13 / F05 / F06 Memory-backed plans and browser evidence:** [D01 0:44](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=44)-1:06.
+- **F14 Saved automatic-scan progress:** [D01 1:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=66)-1:27.
+- **F15 / F10 Ephemeral session for one run:** [D01 1:27](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=87)-3:11.
+- **F11 / F08 / F16 Reviewed playbook and result learning:** [D01 3:22](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=202)-5:08.
 
-### 7.3 Required supplemental recording D02 · Conversational CLI
+The playbook recording asserts that the rendered lesson list contains the new manual observation, but that particular draft is below the visible fold. The earlier F04/F16 chapter visibly demonstrates the draft-to-approval lifecycle. F15 demonstrates one-run synthetic bearer authentication and redaction; private-window sign-in and MFA are not demonstrated. The broad-scan snapshot includes both positive execution evidence and unfinished/error cases. A successful assertion for a chapter means its stated UI behavior was observed, not that all inputs or workflows were covered.
 
-This recording is required before submission and should use the real packaged JAR.
+### 7.3 D02 · Conversational CLI
 
-- **0:00 F01/F09:** Request an out-of-scope local scan and say `add it to the scope`; show the exact-host workspace and automatic resume.
-- **0:45 F14:** Show bounded scan progress from one URL.
-- **1:30 F09/F13:** Ask for the last result and then `show payloads`; distinguish execution, reflection, incomplete, and untested results.
-- **2:30 F09/F10:** Show `help`, reject a shell-like phrase, and clear any captured session.
+D02 replays actual Java-process pseudo-terminal events in their original order, scrolling long output progressively, compressing idle waits to at most three seconds, and holding completed output for reading. No terminal output is synthesized. The model is explicitly disabled. The `/auto` fixture produces an execution witness; `/csp` produces reflection without a witness. [D02 chapter index](https://github.com/arian-lrd/EECS3311-project/blob/main/docs/stage-2/supplemental-cli-index.json) and [actual PTY transcript](https://github.com/arian-lrd/EECS3311-project/blob/main/docs/stage-2/supplemental-cli-transcript.json).
 
-The final direct link must replace this planning text and be accessible without requesting permission.
+- **F09 Start the conversational terminal:** [D02 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=0)-0:10.4.
+- **F01, F09 Refuse a page outside every workspace:** [D02 0:10.4](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=10.4)-0:18.1.
+- **F01, F09, F13, F14 Add only the exact host and resume the one-URL scan:** [D02 0:18.1](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=18.1)-0:39.3.
+- **F09, F13, F14 Retrieve the saved result:** [D02 0:39.3](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=39.3)-0:54.9.
+- **F09, F13 Reconstruct the exact execution-witness payload:** [D02 0:54.9](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=54.9)-1:05.8.
+- **F10, F13, F14 Run the CSP-protected synthetic control:** [D02 1:05.8](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=65.8)-1:25.5.
+- **F09, F10, F13 Do not promote reflection to a confirmed payload:** [D02 1:25.5](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=85.5)-1:33.3.
+- **F09, F10 Show the bounded conversation commands:** [D02 1:33.3](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=93.3)-1:45.5.
+- **F09, F10 Refuse shell-like input without execution:** [D02 1:45.5](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=105.5)-1:52.9.
+- **F10, F15 Clear the chat's ephemeral session:** [D02 1:52.9](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=112.9)-2:00.3.
+- **F09 Exit the conversational terminal:** [D02 2:00.3](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=120.3)-2:05.3.
 
-### 7.4 Feature-by-feature demonstration index
+The clear-session command is exercised with an empty session; it does not establish successful login capture. D02 uses two bounded single-page fixtures, not a complete Harbor Desk crawl.
 
-- **F01 Workspace and scope:** [CLI 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=0), [GUI 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=0), and D02 exact-host follow-up pending.
-- **F02 Traffic ingestion:** [CLI 0:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=6) and [GUI 0:04](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=4).
-- **F03 Surface inventory:** [CLI 0:18](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=18) and [GUI 0:08](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=8).
-- **F04 Methodology memory:** [CLI 0:30](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=30), [GUI 0:20](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=20), and D01 bug-type memory segment pending.
-- **F05 Modular analysis:** [CLI 0:42](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=42), [GUI 0:24](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=24), and D01 active module/executor segment pending.
-- **F06 Grounded planning:** [CLI 0:48](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=48), [GUI 0:28](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=28), and D01 constrained recipe segment pending.
-- **F07 Profile comparison:** [CLI 0:24](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=24) and [GUI 0:16](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=16).
-- **F08 Coverage and outcomes:** [CLI 1:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=60), [GUI 0:37](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=37), and D01 lesson segment pending.
-- **F09 Natural-language investigation:** [CLI 0:54](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=54), [GUI 0:33](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=33), and D02 conversational segment pending.
-- **F10 Privacy and provenance:** [CLI 1:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=66), [GUI 0:12](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=12), and D01/D02 session evidence pending.
-- **F11 Reviewed playbook:** D01 direct URL and actual timestamp pending.
-- **F12 Source-template review:** D01 direct URL and actual timestamp pending.
-- **F13 Active XSS plan/execution:** D01 and D02 direct URLs and actual timestamps pending.
-- **F14 One-URL discovery:** D01 and D02 direct URLs and actual timestamps pending.
-- **F15 Ephemeral authentication:** D01 direct URL and actual timestamp pending.
-- **F16 Reviewed memory learning:** D01 direct URL and actual timestamp pending.
-- **F17 Captured-request selection:** D01 direct URL and actual timestamp pending.
-- **F18 Harbor Desk lab:** D01 direct URL and actual timestamp pending.
+### 7.4 D03 · Real local-model proposal and validation
+
+D03 uses actual typed CLI commands and local `qwen3:4b`, with the same disclosed PTY replay/idle-compression method. The first planning request does not complete and falls back. The second returns `MODEL_PARTIAL`: Java retains a compiled SVG recipe and rejects two contradictory records. The subsequent browser run is `INCOMPLETE`, reports a baseline browser execution error and zero requests, and produces no execution witness. This recording proves live model involvement in planning and deterministic validation; the successful browser witnesses in D01/D02 are separate fallback runs. [D03 chapter index](https://github.com/arian-lrd/EECS3311-project/blob/main/docs/stage-2/model-cli-index.json) and [actual PTY transcript](https://github.com/arian-lrd/EECS3311-project/blob/main/docs/stage-2/model-cli-transcript.json).
+
+- **F06, F13 Start an isolated local-model demonstration:** [D03 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=0)-0:06.7.
+- **F06, F13 Verify the configured local model:** [D03 0:06.7](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=6.66667)-0:15.7.
+- **F04, F13 Import only the repository's synthetic XSS memory:** [D03 0:15.7](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=15.6667)-1:02.7.
+- **F01, F13 Create an exact-loopback demonstration workspace:** [D03 1:02.7](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=62.6667)-1:32.
+- **F05, F06, F13 Ask qwen3:4b to propose a constrained recipe (attempt 1):** [D03 1:32](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=92)-2:30.7.
+- **F05, F06, F13 Ask qwen3:4b to propose a constrained recipe (attempt 2):** [D03 2:30.7](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=150.667)-3:03.3.
+- **F06, F13 Execute the saved plan and check its unique browser proof:** [D03 3:03.3](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=183.333)-3:48.
+
+### 7.5 Feature coverage
+
+- **F01:** [Original CLI 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=0) and [original GUI 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=0). Exact-host scope addition and automatic resume: [D02 CLI 0:18.1](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=18.1).
+- **F02:** [Original CLI 0:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=6) and [original GUI 0:04](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=4).
+- **F03:** [Original CLI 0:18](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=18) and [original GUI 0:08](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=8).
+- **F04:** [Original CLI 0:30](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=30) and [original GUI 0:20](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=20). Expanded bug-type memory, retrieval, and explicit lesson approval: [D01 GUI 0:08](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=8).
+- **F05:** [Original CLI 0:42](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=42) and [original GUI 0:24](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=24). Active XSS strategy and validated fallback execution: [D01 GUI 0:44](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=44).
+- **F06:** [Original CLI 0:48](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=48) and [original GUI 0:28](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=28). Java fallback planning: [D01 GUI 0:44](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=44); real qwen3:4b proposal and partial validation: [D03 local model 2:30.7](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=150.667). D03 execution is incomplete and has no witness.
+- **F07:** [Original CLI 0:24](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=24) and [original GUI 0:16](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=16).
+- **F08:** [Original CLI 1:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=60) and [original GUI 0:37](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=37). Playbook outcome and draft memory delivery: [D01 GUI 3:22](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=202).
+- **F09:** [Original CLI 0:54](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=54) and [original GUI 0:33](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=33). Conversational scope refusal: [D02 CLI 0:10.4](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=10.4); saved result: [D02 CLI 0:39.3](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=39.3); exact witness payload: [D02 CLI 0:54.9](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=54.9).
+- **F10:** [Original CLI 1:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/cli-demo.mp4#t=66) and [original GUI 0:12](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/browser-demo.mp4#t=12). One-run header redaction: [D01 GUI 1:27](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=87); shell-like input refusal: [D02 CLI 1:45.5](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=105.5).
+- **F11:** [D01 GUI 3:22](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=202) shows draft cards, approval, matching, and a manual outcome. Recorder assertions verify delivery of the memory draft in the rendered page; that specific draft is below the visible fold.
+- **F12:** [D01 GUI 0:26](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=26) shows real template findings with source coordinates and remediation.
+- **F13:** [D01 GUI 0:44](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=44) shows a fallback plan, recipe identity, and unique browser witness; [D02 CLI 0:54.9](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=54.9) reconstructs its CLI counterpart. [D03 local model 2:30.7](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/model-cli-demo.mp4#t=150.667) separately shows real model proposal/validation, followed by an incomplete browser run.
+- **F14:** [D01 GUI 1:06](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=66) shows the broad scan start and saved RUNNING progress, with incomplete/error cases; [D02 CLI 0:18.1](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=18.1) shows a completed one-page scan, and [D02 CLI 1:05.8](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=65.8) shows the CSP control.
+- **F15:** [D01 GUI 1:27](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=87) shows an authenticated synthetic one-run bearer test, cleared input, and omitted session value. Private interactive sign-in/MFA is not recorded. [D02 CLI 1:52.9](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-cli-demo.mp4#t=112.9) clears an empty CLI session only.
+- **F16:** [D01 GUI 0:08](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=8) shows explicit approval of a draft; [D01 GUI 3:22](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=202) shows playbook outcomes and draft lesson states; recorder assertions verify the new playbook lesson in the rendered page below the visible fold.
+- **F17:** [D01 GUI 0:33](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=33) shows synthetic HAR request and parameter selection into the planner.
+- **F18:** [D01 GUI 0:00](https://raw.githubusercontent.com/arian-lrd/EECS3311-project/main/docs/stage-2/supplemental-gui-demo.mp4#t=0) shows the actual Harbor Desk home and lab guide, used as the target for subsequent tests.
 
 ## Appendix A. Requirement traceability
 
@@ -595,6 +633,6 @@ The final direct link must replace this planning text and be accessible without 
 - **FR-20:** F05/F13; implemented with passive and active XSS contracts.
 - **FR-21:** GUI controllers, `HuntAssistCommand`, `CliOutput`, `ChatIntentParser`, and `ChatSession`; implemented.
 
-## Appendix B. Final submission gate
+## Appendix B. Repository artifact manifest
 
-The repository contains the complete source, README, Maven build, safe fixtures, `.gitignore`, `.env.example`, report source, and generated PDF. Before submitting the repository URL, the student must record D01 and D02, replace the pending demonstration entries with direct links and real timestamps, add any available AI token/billing totals, regenerate the PDF, commit and push all changes, and verify the report and videos from a logged-out browser.
+The repository package contains complete Java source, Maven configuration, safe fixtures, README instructions, `.gitignore`, `.env.example`, editable report source and its generated PDF, five demonstration MP4s, supplemental chapter/provenance indexes, two actual CLI transcripts, recording scripts, and the per-suite verification summary. The submission checklist records publication and receipt checks separately. Recording limits, unavailable usage totals, and the historical weekly-commit deficiency remain explicit in this report.

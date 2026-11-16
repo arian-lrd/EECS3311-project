@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "captureMethod": "Actual executable Java process connected to a pseudo-terminal; no synthesized output",
+  "videoEditing": "Idle waits compressed; actual PTY events replayed in recorded order with progressive scrolling",
+  "jarSha256": "d3692a2a8bd552c27bb68c03192a29edce496383d3a5ef386a3bfe8d126fe9b9",
+  "target": "http://127.0.0.1:8878",
+  "model": "Disabled explicitly; deterministic fallback is demonstrated",
+  "syntheticMemoryImport": "schemaVersion      1\nbugType            xss\nrevision           1\nsources            [{\"id\":\"synthetic-context-guide\",\"title\":\"Synthetic context-mapping example\",\"url\":\"\",\"parentId\":\"\",\"lastEditedAt\":\"\",\"sha256\":\"34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd\",\"path\":\"sources/synthetic-context-guide/34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:10:03.371791Z\"},{\"id\":\"synthetic-attribute-guide\",\"title\":\"Synthetic HTML attribute context example\",\"url\":\"\",\"parentId\":\"synthetic-context-guide\",\"lastEditedAt\":\"\",\"sha256\":\"f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264\",\"path\":\"sources/synthetic-attribute-guide/f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:10:03.371791Z\"},{\"id\":\"synthetic-js-string-guide\",\"title\":\"Synthetic JavaScript string context example\",\"url\":\"\",\"parentId\":\"synthetic-context-guide\",\"lastEditedAt\":\"\",\"sha256\":\"bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88\",\"path\":\"sources/synthetic-js-string-guide/bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:10:03.371791Z\"},{\"id\":\"synthetic-template-literal-guide\",\"title\":\"Synthetic template literal context example\",\"url\":\"\",\"parentId\":\"synthetic-context-guide\",\"lastEditedAt\":\"\",\"sha256\":\"b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff\",\"path\":\"sources/synthetic-template-literal-guide/b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:10:03.371791Z\"}]\nmethods            [{\"key\":\"synthetic-context-mapping\",\"title\":\"Map reflected input to its context\",\"appliesWhen\":[\"User input appears in a page.\"],\"prerequisites\":[\"Response source and rendered DOM are available.\"],\"steps\":[\"Locate each marker occurrence.\",\"Compare the response source with the DOM.\",\"Record enclosing syntax and encoding.\"],\"observations\":[\"Reflection locations, transformations and surrounding syntax.\"],\"limitations\":[\"A reflection alone is not a confirmed vulnerability.\"],\"sourceIds\":[\"synthetic-context-guide\"],\"sourceHashes\":{\"synthetic-context-guide\":\"34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:10:03.371791Z\"},{\"key\":\"synthetic-attribute-context\",\"title\":\"Inspect quoted HTML attribute boundaries\",\"appliesWhen\":[\"Controlled input is rendered inside a single-quoted or double-quoted HTML attribute.\"],\"prerequisites\":[\"The attribute delimiter and authorized test input are known.\"],\"steps\":[\"Record the quoted attribute syntax and encoding.\",\"Choose a canary for the observed delimiter.\",\"Compare the response and DOM and require a unique browser execution witness.\"],\"observations\":[\"Delimiter handling, transformed markup, browser witness, and blocked requests.\"],\"limitations\":[\"These checks do not cover every attribute type or interaction-dependent event.\"],\"sourceIds\":[\"synthetic-attribute-guide\"],\"sourceHashes\":{\"synthetic-attribute-guide\":\"f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:10:03.371791Z\"},{\"key\":\"synthetic-js-string-context\",\"title\":\"Inspect a single-quoted JavaScript string\",\"appliesWhen\":[\"Controlled input reaches a single-quoted JavaScript string.\"],\"prerequisites\":[\"The script source and exact GET input are available.\"],\"steps\":[\"Record the script string delimiter and escaping.\",\"Run the supported script string canary.\",\"Require a unique browser witness and inspect script errors and CSP.\"],\"observations\":[\"Observed execution, reflection, JavaScript errors, and CSP behavior.\"],\"limitations\":[\"Double-quoted JavaScript strings and other script grammar require separate checks.\"],\"sourceIds\":[\"synthetic-js-string-guide\"],\"sourceHashes\":{\"synthetic-js-string-guide\":\"bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:10:03.371791Z\"},{\"key\":\"synthetic-template-literal-context\",\"title\":\"Inspect JavaScript template literal interpolation\",\"appliesWhen\":[\"Controlled input reaches a JavaScript template literal.\"],\"prerequisites\":[\"The backtick-delimited script context has been identified.\"],\"steps\":[\"Record whether expression placeholder syntax is escaped.\",\"Run the supported template literal canary.\",\"Require a unique browser witness and qualify negative results with the observed context.\"],\"observations\":[\"Expression evaluation, reflection, CSP, and parsing failures.\"],\"limitations\":[\"This does not model every transformation or delayed rendering path.\"],\"sourceIds\":[\"synthetic-template-literal-guide\"],\"sourceHashes\":{\"synthetic-template-literal-guide\":\"b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:10:03.371791Z\"}]\nlessons            []\nupdatedAt          2026-11-16T05:10:03.371791Z\n",
+  "chapters": [
+    {
+      "features": [
+        "F09"
+      ],
+      "title": "Start the conversational terminal",
+      "command": null,
+      "wallStart": 0.0,
+      "wallEnd": 41.844,
+      "eventStart": 0,
+      "eventEnd": 3,
+      "output": "HuntAssist chat\r\nTell me what you want to do. For example: test https://example.test/search?q=hello for XSS\r\nType help for more examples, or exit when you are done.\r\nNo workspaces exist yet. Open the browser interface once, create an authorized workspace, then return here and I will select it automatically.\r\nhuntassist> "
+    },
+    {
+      "features": [
+        "F01",
+        "F09"
+      ],
+      "title": "Refuse a page outside every workspace",
+      "command": "Test http://127.0.0.1:8878/auto for XSS",
+      "wallStart": 42.415,
+      "wallEnd": 42.431,
+      "eventStart": 3,
+      "eventEnd": 6,
+      "output": "Test http://127.0.0.1:8878/auto for XSS\r\nI could not do that: That host is not included in any workspace. Say add it to the scope to create an exact-host workspace and resume this scan.\r\nhuntassist> "
+    },
+    {
+      "features": [
+        "F01",
+        "F09",
+        "F13",
+        "F14"
+      ],
+      "title": "Add only the exact host and resume the one-URL scan",
+      "command": "add it to the scope",
+      "wallStart": 42.949,
+      "wallEnd": 86.18,
+      "eventStart": 6,
+      "eventEnd": 23,
+      "output": "add it to the scope\r\nCreated workspace Local lab - 127.0.0.1 with exact host 127.0.0.1.\r\nNo wildcard was added. Confirm that the target program authorizes this host before testing.\r\nResuming your pending XSS scan.\r\nTesting the site for XSS from the supplied page with workspace Local lab - 127.0.0.1.\r\nI will crawl a bounded set of same-origin pages, discover eligible inputs, use the XSS memory,\r\nand save bounded browser evidence.\r\n\r\nXSS scan c4ca0572-5867-4062-b01e-64945fcaafbb [COMPLETED]\r\nPage: http://127.0.0.1:8878/auto\r\nInputs discovered: 1  Tested: 1  Omitted: 0\r\nCandidate attempts: 1  Reflections: 1  Execution witnesses: 1\r\nLead: browser execution was observed for at least one bounded canary. Review the saved evidence before reporting a finding.\r\n\r\nResults by input:\r\n  Execution observed: /reflect | QUERY q | HTML_TEXT\r\nInputs without an execution witness are not established safe.\r\nFocused run: cf81fa48-94a5-4815-a130-a0cb70409d2f\r\nNote: This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.\r\nNote: Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.\r\nNote: Exact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.\r\nNote: Program restrictions to check before interpreting the scan: Exact host added from HuntAssist chat at the user's request. Follow the target program's authorization and restrictions.\r\nNote: Crawled 1 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.\r\n\r\nhuntassist> "
+    },
+    {
+      "features": [
+        "F09",
+        "F13",
+        "F14"
+      ],
+      "title": "Retrieve the saved result",
+      "command": "show the last result",
+      "wallStart": 86.589,
+      "wallEnd": 86.612,
+      "eventStart": 23,
+      "eventEnd": 39,
+      "output": "show the last result\r\n\r\nXSS scan c4ca0572-5867-4062-b01e-64945fcaafbb [COMPLETED]\r\nPage: http://127.0.0.1:8878/auto\r\nInputs discovered: 1  Tested: 1  Omitted: 0\r\nCandidate attempts: 1  Reflections: 1  Execution witnesses: 1\r\nLead: browser execution was observed for at least one bounded canary. Review the saved evidence before reporting a finding.\r\n\r\nResults by input:\r\n  Execution observed: /reflect | QUERY q | HTML_TEXT\r\nInputs without an execution witness are not established safe.\r\nFocused run: cf81fa48-94a5-4815-a130-a0cb70409d2f\r\nNote: This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.\r\nNote: Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.\r\nNote: Exact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.\r\nNote: Program restrictions to check before interpreting the scan: Exact host added from HuntAssist chat at the user's request. Follow the target program's authorization and restrictions.\r\nNote: Crawled 1 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.\r\n\r\nhuntassist> "
+    },
+    {
+      "features": [
+        "F09",
+        "F13"
+      ],
+      "title": "Reconstruct the exact execution-witness payload",
+      "command": "show payloads",
+      "wallStart": 87.006,
+      "wallEnd": 87.043,
+      "eventStart": 39,
+      "eventEnd": 48,
+      "output": "show payloads\r\n\r\nPayloads that produced browser execution witnesses in XSS scan c4ca0572-5867-4062-b01e-64945fcaafbb:\r\n  /reflect | QUERY q | HTML_TEXT\r\n    HTML script element witness\r\n      Payload sent (terminal-safe display):\r\n      <script>window.__huntassistProof('f7d8d044cfd942eda650a3aebf9ffd54')</script>\r\n      Plan: 3b6fdbe4-81ed-4628-9f9b-446aabf7bf54  Run: cf81fa48-94a5-4815-a130-a0cb70409d2f\r\nOpen the scan in the browser interface for its encoded request, response, and DOM evidence.\r\n\r\nhuntassist> "
+    },
+    {
+      "features": [
+        "F10",
+        "F13",
+        "F14"
+      ],
+      "title": "Run the CSP-protected synthetic control",
+      "command": "Test http://127.0.0.1:8878/csp?q=hello for XSS",
+      "wallStart": 87.392,
+      "wallEnd": 113.041,
+      "eventStart": 48,
+      "eventEnd": 57,
+      "output": "Test http://127.0.0.1:8878/csp?q=hello for XSS\r\nTesting the site for XSS from the supplied page with workspace Local lab - 127.0.0.1.\r\nI will crawl a bounded set of same-origin pages, discover eligible inputs, use the XSS memory,\r\nand save bounded browser evidence.\r\n\r\nXSS scan 84c8ee3a-17ce-4415-87c4-b09079ee5245 [COMPLETED]\r\nPage: http://127.0.0.1:8878/csp?q=hello\r\nInputs discovered: 1  Tested: 1  Omitted: 0\r\nCandidate attempts: 1  Reflections: 1  Execution witnesses: 0\r\nLead: reflection was observed, but reflection alone is not proof of XSS.\r\n\r\nResults by input:\r\n  Reflection only: /csp | QUERY q | HTML_TEXT\r\nInputs without an execution witness are not established safe.\r\nFocused run: 660cf385-5a89-4b50-b222-870ce4736c2a\r\nNote: This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.\r\nNote: Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.\r\nNote: Exact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.\r\nNote: Program restrictions to check before interpreting the scan: Exact host added from HuntAssist chat at the user's request. Follow the target program's authorization and restrictions.\r\nNote: Crawled 1 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.\r\n\r\nhuntassist> "
+    },
+    {
+      "features": [
+        "F09",
+        "F10",
+        "F13"
+      ],
+      "title": "Do not promote reflection to a confirmed payload",
+      "command": "show payloads",
+      "wallStart": 113.506,
+      "wallEnd": 113.512,
+      "eventStart": 57,
+      "eventEnd": 60,
+      "output": "show payloads\r\nNo payload in the last scan produced a saved browser execution witness.\r\nReflection-only and incomplete attempts remain available with: show the last result\r\nhuntassist> "
+    },
+    {
+      "features": [
+        "F09",
+        "F10"
+      ],
+      "title": "Show the bounded conversation commands",
+      "command": "help",
+      "wallStart": 113.855,
+      "wallEnd": 113.858,
+      "eventStart": 60,
+      "eventEnd": 61,
+      "output": "help\r\nYou can talk to me like this:\r\n  test https://example.test/search?q=hello for XSS\r\n  add it to the scope   (after I refuse an unscoped page)\r\n  show the last result\r\n  show payloads   (exact canaries that produced execution witnesses)\r\n  list workspaces\r\n  use workspace Local lab\r\n  use session file /private/path/session.json\r\n  sign in at https://example.test/login\r\n  clear session\r\n  which workspace am I using?\r\n  exit\r\nI only perform the supported HuntAssist actions. I do not run shell commands or code.\r\nhuntassist> "
+    },
+    {
+      "features": [
+        "F09",
+        "F10"
+      ],
+      "title": "Refuse shell-like input without execution",
+      "command": "echo SHOULD_NOT_EXECUTE && pwd",
+      "wallStart": 114.247,
+      "wallEnd": 114.248,
+      "eventStart": 61,
+      "eventEnd": 64,
+      "output": "echo SHOULD_NOT_EXECUTE && pwd\r\nI do not run shell commands or code. Ask me to test one complete page URL for XSS.\r\nhuntassist> "
+    },
+    {
+      "features": [
+        "F10",
+        "F15"
+      ],
+      "title": "Clear the chat's ephemeral session",
+      "command": "clear session",
+      "wallStart": 114.615,
+      "wallEnd": 114.615,
+      "eventStart": 64,
+      "eventEnd": 67,
+      "output": "clear session\r\nThe session file values were cleared, along with any captured sign-in from this chat.\r\nhuntassist> "
+    },
+    {
+      "features": [
+        "F09"
+      ],
+      "title": "Exit the conversational terminal",
+      "command": "exit",
+      "wallStart": 115.214,
+      "wallEnd": 115.509,
+      "eventStart": 67,
+      "eventEnd": 69,
+      "output": "exit\r\nGoodbye.\r\n"
+    }
+  ],
+  "events": [
+    {
+      "wallSeconds": 41.839,
+      "output": "HuntAssist chat\r\nTell me what you want to do. For example: test https://example.test/search?q=hello for XSS\r\n"
+    },
+    {
+      "wallSeconds": 41.839,
+      "output": "Type help for more examples, or exit when you are done.\r\n"
+    },
+    {
+      "wallSeconds": 41.844,
+      "output": "No workspaces exist yet. Open the browser interface once, create an authorized workspace, then return here and I will select it automatically.\r\nhuntassist> "
+    },
+    {
+      "wallSeconds": 42.415,
+      "output": "Test http://127.0.0.1:8878/auto for XSS\r\n"
+    },
+    {
+      "wallSeconds": 42.431,
+      "output": "I could not do that: That host is not included in any workspace. Say add it to the scope to create an exact-host workspace and resume this scan.\r\n"
+    },
+    {
+      "wallSeconds": 42.431,
+      "output": "huntassist> "
+    },
+    {
+      "wallSeconds": 42.949,
+      "output": "add it to the scope\r\n"
+    },
+    {
+      "wallSeconds": 43.14,
+      "output": "Created workspace Local lab - 127.0.0.1 with exact host 127.0.0.1.\r\nNo wildcard was added. Confirm that the target program authorizes this host before testing.\r\n"
+    },
+    {
+      "wallSeconds": 43.175,
+      "output": "Resuming your pending XSS scan.\r\n"
+    },
+    {
+      "wallSeconds": 43.232,
+      "output": "Testing the site for XSS from the supplied page with workspace Local lab - 127.0.0.1.\r\nI will crawl a bounded set of same-origin pages, discover eligible inputs, use the XSS memory,\r\nand save bounded browser evidence.\r\n"
+    },
+    {
+      "wallSeconds": 86.169,
+      "output": "\r\nXSS scan c4ca0572-5867-4062-b01e-64945fcaafbb [COMPLETED]\r\nPage: http://127.0.0.1:8878/auto\r\n"
+    },
+    {
+      "wallSeconds": 86.169,
+      "output": "Inputs discovered: 1  Tested: 1  Omitted: 0\r\n"
+    },
+    {
+      "wallSeconds": 86.175,
+      "output": "Candidate attempts: 1  Reflections: 1  Execution witnesses: 1\r\nLead: browser execution was observed for at least one bounded canary. Review the saved evidence before reporting a finding.\r\n\r\n"
+    },
+    {
+      "wallSeconds": 86.175,
+      "output": "Results by input:\r\n"
+    },
+    {
+      "wallSeconds": 86.176,
+      "output": "  Execution observed: /reflect | QUERY q | HTML_TEXT\r\n"
+    },
+    {
+      "wallSeconds": 86.176,
+      "output": "Inputs without an execution witness are not established safe.\r\n"
+    },
+    {
+      "wallSeconds": 86.178,
+      "output": "Focused run: cf81fa48-94a5-4815-a130-a0cb70409d2f\r\n"
+    },
+    {
+      "wallSeconds": 86.179,
+      "output": "Note: This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.\r\n"
+    },
+    {
+      "wallSeconds": 86.18,
+      "output": "Note: Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.\r\n"
+    },
+    {
+      "wallSeconds": 86.18,
+      "output": "Note: Exact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.\r\n"
+    },
+    {
+      "wallSeconds": 86.18,
+      "output": "Note: Program restrictions to check before interpreting the scan: Exact host added from HuntAssist chat at the user's request. Follow the target program's authorization and restrictions.\r\n"
+    },
+    {
+      "wallSeconds": 86.18,
+      "output": "Note: Crawled 1 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.\r\n\r\n"
+    },
+    {
+      "wallSeconds": 86.18,
+      "output": "huntassist> "
+    },
+    {
+      "wallSeconds": 86.589,
+      "output": "show the last result\r\n"
+    },
+    {
+      "wallSeconds": 86.61,
+      "output": "\r\n"
+    },
+    {
+      "wallSeconds": 86.61,
+      "output": "XSS scan c4ca0572-5867-4062-b01e-64945fcaafbb [COMPLETED]\r\n"
+    },
+    {
+      "wallSeconds": 86.61,
+      "output": "Page: http://127.0.0.1:8878/auto\r\nInputs discovered: 1  Tested: 1  Omitted: 0\r\n"
+    },
+    {
+      "wallSeconds": 86.61,
+      "output": "Candidate attempts: 1  Reflections: 1  Execution witnesses: 1\r\n"
+    },
+    {
+      "wallSeconds": 86.61,
+      "output": "Lead: browser execution was observed for at least one bounded canary. Review the saved evidence before reporting a finding.\r\n"
+    },
+    {
+      "wallSeconds": 86.611,
+      "output": "\r\n"
+    },
+    {
+      "wallSeconds": 86.611,
+      "output": "Results by input:\r\n"
+    },
+    {
+      "wallSeconds": 86.611,
+      "output": "  Execution observed: /reflect | QUERY q | HTML_TEXT\r\n"
+    },
+    {
+      "wallSeconds": 86.611,
+      "output": "Inputs without an execution witness are not established safe.\r\n"
+    },
+    {
+      "wallSeconds": 86.611,
+      "output": "Focused run: cf81fa48-94a5-4815-a130-a0cb70409d2f\r\n"
+    },
+    {
+      "wallSeconds": 86.611,
+      "output": "Note: This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.\r\n"
+    },
+    {
+      "wallSeconds": 86.611,
+      "output": "Note: Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.\r\n"
+    },
+    {
+      "wallSeconds": 86.612,
+      "output": "Note: Exact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.\r\n"
+    },
+    {
+      "wallSeconds": 86.612,
+      "output": "Note: Program restrictions to check before interpreting the scan: Exact host added from HuntAssist chat at the user's request. Follow the target program's authorization and restrictions.\r\n"
+    },
+    {
+      "wallSeconds": 86.612,
+      "output": "Note: Crawled 1 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.\r\n\r\nhuntassist> "
+    },
+    {
+      "wallSeconds": 87.006,
+      "output": "show payloads\r\n"
+    },
+    {
+      "wallSeconds": 87.013,
+      "output": "\r\n"
+    },
+    {
+      "wallSeconds": 87.014,
+      "output": "Payloads that produced browser execution witnesses in XSS scan c4ca0572-5867-4062-b01e-64945fcaafbb:\r\n"
+    },
+    {
+      "wallSeconds": 87.042,
+      "output": "  /reflect | QUERY q | HTML_TEXT\r\n"
+    },
+    {
+      "wallSeconds": 87.043,
+      "output": "    HTML script element witness\r\n      Payload sent (terminal-safe display):\r\n"
+    },
+    {
+      "wallSeconds": 87.043,
+      "output": "      <script>window.__huntassistProof('f7d8d044cfd942eda650a3aebf9ffd54')</script>\r\n"
+    },
+    {
+      "wallSeconds": 87.043,
+      "output": "      Plan: 3b6fdbe4-81ed-4628-9f9b-446aabf7bf54  Run: cf81fa48-94a5-4815-a130-a0cb70409d2f\r\nOpen the scan in the browser interface for its encoded request, response, and DOM evidence.\r\n"
+    },
+    {
+      "wallSeconds": 87.043,
+      "output": "\r\n"
+    },
+    {
+      "wallSeconds": 87.043,
+      "output": "huntassist> "
+    },
+    {
+      "wallSeconds": 87.392,
+      "output": "Test http://127.0.0.1:8878/csp?q=hello for XSS\r\n"
+    },
+    {
+      "wallSeconds": 87.398,
+      "output": "Testing the site for XSS from the supplied page with workspace Local lab - 127.0.0.1.\r\n"
+    },
+    {
+      "wallSeconds": 87.398,
+      "output": "I will crawl a bounded set of same-origin pages, discover eligible inputs, use the XSS memory,\r\n"
+    },
+    {
+      "wallSeconds": 87.398,
+      "output": "and save bounded browser evidence.\r\n"
+    },
+    {
+      "wallSeconds": 113.034,
+      "output": "\r\nXSS scan 84c8ee3a-17ce-4415-87c4-b09079ee5245 [COMPLETED]\r\nPage: http://127.0.0.1:8878/csp?q=hello\r\nInputs discovered: 1  Tested: 1  Omitted: 0\r\n"
+    },
+    {
+      "wallSeconds": 113.036,
+      "output": "Candidate attempts: 1  Reflections: 1  Execution witnesses: 0\r\nLead: reflection was observed, but reflection alone is not proof of XSS.\r\n\r\nResults by input:\r\n  Reflection only: /csp | QUERY q | HTML_TEXT\r\nInputs without an execution witness are not established safe.\r\n"
+    },
+    {
+      "wallSeconds": 113.039,
+      "output": "Focused run: 660cf385-5a89-4b50-b222-870ce4736c2a\r\n"
+    },
+    {
+      "wallSeconds": 113.039,
+      "output": "Note: This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.\r\n"
+    },
+    {
+      "wallSeconds": 113.041,
+      "output": "Note: Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.\r\nNote: Exact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.\r\nNote: Program restrictions to check before interpreting the scan: Exact host added from HuntAssist chat at the user's request. Follow the target program's authorization and restrictions.\r\nNote: Crawled 1 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.\r\n\r\nhuntassist> "
+    },
+    {
+      "wallSeconds": 113.506,
+      "output": "show payloads\r\n"
+    },
+    {
+      "wallSeconds": 113.512,
+      "output": "No payload in the last scan produced a saved browser execution witness.\r\nReflection-only and incomplete attempts remain available with: show the last result\r\n"
+    },
+    {
+      "wallSeconds": 113.512,
+      "output": "huntassist> "
+    },
+    {
+      "wallSeconds": 113.858,
+      "output": "help\r\nYou can talk to me like this:\r\n  test https://example.test/search?q=hello for XSS\r\n  add it to the scope   (after I refuse an unscoped page)\r\n  show the last result\r\n  show payloads   (exact canaries that produced execution witnesses)\r\n  list workspaces\r\n  use workspace Local lab\r\n  use session file /private/path/session.json\r\n  sign in at https://example.test/login\r\n  clear session\r\n  which workspace am I using?\r\n  exit\r\nI only perform the supported HuntAssist actions. I do not run shell commands or code.\r\nhuntassist> "
+    },
+    {
+      "wallSeconds": 114.247,
+      "output": "echo SHOULD_NOT_EXECUTE && pwd\r\n"
+    },
+    {
+      "wallSeconds": 114.248,
+      "output": "I do not run shell commands or code. Ask me to test one complete page URL for XSS.\r\n"
+    },
+    {
+      "wallSeconds": 114.248,
+      "output": "huntassist> "
+    },
+    {
+      "wallSeconds": 114.615,
+      "output": "clear session\r\n"
+    },
+    {
+      "wallSeconds": 114.615,
+      "output": "The session file values were cleared, along with any captured sign-in from this chat.\r\n"
+    },
+    {
+      "wallSeconds": 114.615,
+      "output": "huntassist> "
+    },
+    {
+      "wallSeconds": 115.215,
+      "output": "exit\r\n"
+    },
+    {
+      "wallSeconds": 115.216,
+      "output": "Goodbye.\r\n"
+    }
+  ]
+}

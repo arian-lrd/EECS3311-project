@@ -1,0 +1,282 @@
+Automatic scan result
+RUNNING
+
+Page: http://127.0.0.1:18787/practice/xss
+
+Inputs discovered
+23
+Reflected inputs
+11
+Memory-backed tests run
+12
+Browser execution observed
+5
+Scan
+fe1e4168-e71a-4a53-8616-4dc60e0b0c7d
+
+“Browser execution observed” means a unique witness ran for that input and context. Reflection alone is a lead; a negative result does not establish that the page is safe.
+
+This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.
+Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.
+Exact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.
+Program restrictions to check before interpreting the scan: Synthetic course fixtures only; loopback testing.
+The page did not finish its bounded navigation; discovery may be incomplete.
+Unsafe or non-GET API calls, frames, redirects, downloads, or sockets were blocked; inputs created only by those responses may not appear in this bounded scan.
+The page returned HTTP 303; automatic testing will not continue from this response.
+A linked page returned HTTP 303 and was not actively tested.
+Hidden, session-like, password, and file controls, plus ambiguous or potentially state-changing POST forms, were excluded from automatic testing.
+Invalid, cross-origin, or out-of-scope form and link targets were excluded.
+Additional inputs were omitted to keep discovery within the eight-input limit.
+Potentially state-changing paths were excluded from automatic testing.
+Additional same-origin pages were omitted by the twenty-four-page crawl limit.
+Crawled 24 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.
+13 additional candidate inputs were omitted by the discovery limit.
+URL fragment
+EXECUTION OBSERVED
+
+http://127.0.0.1:18787/practice/live#Welcome
+
+LINK_FRAGMENT DOM HTML
+
+Unique browser execution was observed for this memory-backed test.
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/xss
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 8; cited references: [Map reflected input to its context, Inspect quoted HTML attribute boundaries]
+URL fragment
+TESTED
+
+http://127.0.0.1:18787/practice/safe/live#Welcome
+
+LINK_FRAGMENT DOM HTML
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/xss
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 9; cited references: [Map reflected input to its context, Inspect quoted HTML attribute boundaries]
+q
+EXECUTION OBSERVED
+
+http://127.0.0.1:18787/practice/search?q=huntassist
+
+GET_FORM HTML TEXT
+
+Unique browser execution was observed for this memory-backed test.
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/search
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 10; cited references: [Map reflected input to its context, Inspect quoted HTML attribute boundaries, Inspect a single-quoted JavaScript string]
+q
+EXECUTION OBSERVED
+
+http://127.0.0.1:18787/practice/filter?q=huntassist
+
+GET_FORM HTML ATTRIBUTE DOUBLE
+
+Unique browser execution was observed for this memory-backed test.
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/filter
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 11; cited references: [Inspect quoted HTML attribute boundaries, Inspect a single-quoted JavaScript string]
+q
+EXECUTION OBSERVED
+
+http://127.0.0.1:18787/practice/preview?q=huntassist
+
+GET_FORM JS STRING SINGLE
+
+Unique browser execution was observed for this memory-backed test.
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/preview
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 12; cited references: [Inspect quoted HTML attribute boundaries, Inspect a single-quoted JavaScript string]
+searchQuery
+INSPECTION ERROR
+
+http://127.0.0.1:18787/practice/post-search
+
+POST_FORM
+
+Discovered on: http://127.0.0.1:18787/practice/post-search
+Browser POST execution could not complete. Install Google Chrome or configure HUNTASSIST_BROWSER with a Chromium executable.
+message
+INSPECTION ERROR
+
+http://127.0.0.1:18787/practice/board
+
+STORED_FORM
+
+Discovered on: http://127.0.0.1:18787/practice/board
+Browser POST execution could not complete. Install Google Chrome or configure HUNTASSIST_BROWSER with a Chromium executable.
+q
+TEST ERROR
+
+http://127.0.0.1:18787/practice/textarea?q=huntassist
+
+GET_FORM RCDATA TEXTAREA
+
+Discovered on: http://127.0.0.1:18787/practice/textarea
+The memory-backed test could not complete: No supported tests match this memory and input context. Add relevant knowledge or choose another context..
+q
+TEST INCOMPLETE
+
+http://127.0.0.1:18787/practice/safe/search?q=huntassist
+
+GET_FORM HTML TEXT
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/safe/search
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Some tests had blocked requests or HTTP errors; inspect their coverage limits.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 13; cited references: [Map reflected input to its context, Inspect quoted HTML attribute boundaries, Inspect a single-quoted JavaScript string]
+q
+TESTED
+
+http://127.0.0.1:18787/practice/safe/search?q=huntassist
+
+GET_FORM HTML ATTRIBUTE SINGLE
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/safe/search
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 14; cited references: [Inspect quoted HTML attribute boundaries, Inspect a single-quoted JavaScript string]
+q
+TESTED
+
+http://127.0.0.1:18787/practice/csp?q=huntassist
+
+GET_FORM HTML TEXT
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/csp
+The final DOM could not be inspected.
+Content-Security-Policy was observed and respected; it was not disabled.
+Requests, frames, redirects, downloads or sockets outside the bounded test were blocked.
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 15; cited references: [Map reflected input to its context, Inspect quoted HTML attribute boundaries, Inspect a single-quoted JavaScript string]
+q
+TESTED
+
+http://127.0.0.1:18787/practice/csp?q=huntassist
+
+GET_FORM HTML ATTRIBUTE SINGLE
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/csp
+The final DOM could not be inspected.
+Content-Security-Policy was observed and respected; it was not disabled.
+Requests, frames, redirects, downloads or sockets outside the bounded test were blocked.
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 16; cited references: [Inspect quoted HTML attribute boundaries, Inspect a single-quoted JavaScript string]
+category
+TEST INCOMPLETE
+
+http://127.0.0.1:18787/practice/catalog?category=huntassist
+
+GET_FORM HTML ATTRIBUTE SINGLE
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/catalog
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Some tests had blocked requests or HTTP errors; inspect their coverage limits.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 17; cited references: [Inspect quoted HTML attribute boundaries, Inspect a single-quoted JavaScript string]
+name
+NOT REFLECTED
+
+http://127.0.0.1:18787/practice/download?name=huntassist
+
+GET_FORM
+
+Discovered on: http://127.0.0.1:18787/practice/files
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+name
+NOT REFLECTED
+
+http://127.0.0.1:18787/practice/safe/download?name=welcome.txt
+
+LINK
+
+Discovered on: http://127.0.0.1:18787/practice/files
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+category
+TESTED
+
+http://127.0.0.1:18787/practice/safe/catalog?category=huntassist
+
+GET_FORM HTML ATTRIBUTE SINGLE
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/practice/safe/catalog
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 18; cited references: [Inspect quoted HTML attribute boundaries, Inspect a single-quoted JavaScript string]
+URL fragment
+NOT REFLECTED
+
+http://127.0.0.1:18787/discover?direct=hello#fixture
+
+LINK_FRAGMENT
+
+Discovered on: http://127.0.0.1:18787/fixtures
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+direct
+NOT REFLECTED
+
+http://127.0.0.1:18787/discover?direct=hello#fixture
+
+LINK
+
+Discovered on: http://127.0.0.1:18787/fixtures
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+q
+EXECUTION OBSERVED
+
+http://127.0.0.1:18787/reflect?q=hello
+
+LINK HTML TEXT
+
+Unique browser execution was observed for this memory-backed test.
+
+Review its test plan
+
+Open its browser evidence
+
+Discovered on: http://127.0.0.1:18787/fixtures
+Observation window: 650 ms after DOM ready. Delayed or interaction-dependent execution may remain unobserved.
+Planner: MEMORY_RULES_MODEL_DISABLED; memory revision 19; cited references: [Map reflected input to its context, Inspect quoted HTML attribute boundaries, Inspect a single-quoted JavaScript string]

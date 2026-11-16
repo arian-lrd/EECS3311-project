@@ -171,14 +171,31 @@ HUNTASSIST_OLLAMA_MODEL=qwen3:4b java -jar target/huntassist.jar serve
 ## Implementation and testing
 
 - [Stage 2 implementation report](docs/stage-2/stage2-report.pdf) and [editable report source](docs/stage-2/report.md)
-- [Stage 2 submission checklist](docs/stage-2/submission-checklist.md)
-- [Supplemental demonstration recording plan](docs/stage-2/demo-recording-plan.md)
+- [Stage 2 submission checklist](docs/stage-2/submission-checklist.md) and [per-suite verification summary](docs/stage-2/verification-summary.json)
+- [Demonstration recording and reproduction guide](docs/stage-2/demo-recording-plan.md)
 - [AI usage record worksheet](docs/stage-2/ai-usage-record.md)
 - [Browser demonstration](docs/stage-2/browser-demo.mp4) and [CLI demonstration](docs/stage-2/cli-demo.mp4)
+- [Supplemental GUI demonstration](docs/stage-2/supplemental-gui-demo.mp4) and [chapter/provenance index](docs/stage-2/supplemental-gui-index.json)
+- [Conversational CLI demonstration](docs/stage-2/supplemental-cli-demo.mp4) and [chapter index](docs/stage-2/supplemental-cli-index.json)
+- [Real local-model planning demonstration](docs/stage-2/model-cli-demo.mp4) and [chapter/outcome index](docs/stage-2/model-cli-index.json)
+
+The supplemental recordings use synthetic loopback fixtures. D01/D02 demonstrate the explicit Java fallback. D03 shows an actual `qwen3:4b` proposal retained with `MODEL_PARTIAL`, followed by an incomplete browser run with no execution witness. The broad GUI scan is shown at saved `RUNNING` progress; its complete coverage is not claimed. Authentication footage covers a one-run synthetic bearer header, not private interactive sign-in. The report and indexes state these limits and disclose idle-time editing.
 - [Stage 3 behavior and verification notes](docs/stage-3/README.md)
 - [Active XSS workflow verification](docs/stage-3/active-xss-verification.md)
 - [KUMA evaluation instructions](evaluation/)
 - [Synthetic walkthrough fixtures](samples/)
+
+## Rebuild the implementation report
+
+The report source is `docs/stage-2/report.md`. Its PDF renderer has a separate small Python environment:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements-report.txt
+.venv/bin/python scripts/render_stage2_report.py
+```
+
+Add `--final` to reject unresolved demonstration placeholders. The generated file is `docs/stage-2/stage2-report.pdf`.
 
 ## Security and repository hygiene
 

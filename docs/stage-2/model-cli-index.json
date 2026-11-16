@@ -1,0 +1,95 @@
+{
+  "durationSeconds": 228.0,
+  "captureMethod": "Actual typed commands and output from a dedicated shell pseudo-terminal; no synthesized program output",
+  "configuredModel": "qwen3:4b",
+  "outcome": {
+    "planningAttempts": 2,
+    "plannerStatus": "MODEL_PARTIAL",
+    "planId": "6c1d40f8-a29f-47b7-ac86-e42ac5f19238",
+    "executionWitnessObserved": false,
+    "runId": "1e0f24a0-61a8-4006-8da7-20984a77fa11",
+    "runStatus": "INCOMPLETE",
+    "browserLimitation": "Harmless marker baseline ERROR; 0 requests; browser execution could not complete."
+  },
+  "videoEditing": "Actual PTY events replayed in recorded order; long output events scroll progressively; idle waits limited to 3 seconds; completed output held for reading",
+  "coverageLimitations": [
+    "Uses the bundled /reflect loopback fixture with the known HTML_TEXT parser context.",
+    "The recorded plan output is authoritative about model use or fallback; configuration alone does not prove model use.",
+    "No authenticated session or external target was used.",
+    "No audio narration; feature labels and exact terminal output appear on screen."
+  ],
+  "chapters": [
+    {
+      "features": [
+        "F06",
+        "F13"
+      ],
+      "title": "Start an isolated local-model demonstration",
+      "startSeconds": 0.0,
+      "actualElapsedSeconds": 0.046,
+      "endSeconds": 6.666666666666667
+    },
+    {
+      "features": [
+        "F06",
+        "F13"
+      ],
+      "title": "Verify the configured local model",
+      "startSeconds": 6.666666666666667,
+      "actualElapsedSeconds": 0.017,
+      "endSeconds": 15.666666666666666
+    },
+    {
+      "features": [
+        "F04",
+        "F13"
+      ],
+      "title": "Import only the repository's synthetic XSS memory",
+      "startSeconds": 15.666666666666666,
+      "actualElapsedSeconds": 15.692,
+      "endSeconds": 62.666666666666664
+    },
+    {
+      "features": [
+        "F01",
+        "F13"
+      ],
+      "title": "Create an exact-loopback demonstration workspace",
+      "startSeconds": 62.666666666666664,
+      "actualElapsedSeconds": 16.402,
+      "endSeconds": 92.0
+    },
+    {
+      "features": [
+        "F05",
+        "F06",
+        "F13"
+      ],
+      "title": "Ask qwen3:4b to propose a constrained recipe (attempt 1)",
+      "startSeconds": 92.0,
+      "actualElapsedSeconds": 148.485,
+      "endSeconds": 150.66666666666666
+    },
+    {
+      "features": [
+        "F05",
+        "F06",
+        "F13"
+      ],
+      "title": "Ask qwen3:4b to propose a constrained recipe (attempt 2)",
+      "startSeconds": 150.66666666666666,
+      "actualElapsedSeconds": 110.264,
+      "endSeconds": 183.33333333333334
+    },
+    {
+      "features": [
+        "F06",
+        "F13"
+      ],
+      "title": "Execute the saved plan and check its unique browser proof",
+      "startSeconds": 183.33333333333334,
+      "actualElapsedSeconds": 121.486,
+      "endSeconds": 228.0
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "recordedAt": "2026-11-16T05:29:27.526Z",
+  "video": "supplemental-gui-demo.mp4",
+  "mode": "real GUI; synthetic loopback data; no mocked outputs",
+  "modelStatus": "Java fallback; local model deliberately disabled",
+  "durationSecondsApproximate": 308,
+  "editing": {
+    "description": "The initial recording shows the actual scan start. Its 600-second browser navigation wait timed out while the server continued scanning. Only its first 78 seconds are used, followed chronologically by a separate recording of saved RUNNING scan progress and completed GUI interactions. Idle waiting and the unrecorded gap are omitted; no result is substituted or sped up.",
+    "initialRetainedIntervalSeconds": [
+      0,
+      78
+    ],
+    "continuationRetainedIntervalSeconds": [
+      0,
+      230
+    ],
+    "initialNavigationError": "locator.click: Timeout 600000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Scan this site for XSS', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"submit\">Scan this site for XSS</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - performing click action\u001b[22m\n\u001b[2m    - click action done\u001b[22m\n\u001b[2m    - waiting for scheduled navigations to finish\u001b[22m\n",
+    "continuationRecordedAt": "2026-11-16T05:37:53.442Z",
+    "omittedIncompleteTailChapters": [
+      {
+        "id": "F01 / F10",
+        "title": "Scope refusal and limitations",
+        "seconds": 232,
+        "status": "failed",
+        "error": "locator.click: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Scan this site for XSS', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"submit\">Scan this site for XSS</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - performing click action\u001b[22m\n\u001b[2m    - click action done\u001b[22m\n\u001b[2m    - waiting for scheduled navigations to finish\u001b[22m\n",
+        "endSeconds": 298
+      }
+    ]
+  },
+  "sourceRecordings": [
+    {
+      "directory": "target/supplemental-gui-demo-v3",
+      "video": "page@dbf5be14b8a7b9f7039c5fc617ab3e45.webm",
+      "sha256": "b888e80a6b224e2d4c7c8d4cd0e2d58564ba3091d955899db78ca17b3715e405",
+      "recordedAt": "2026-11-16T05:29:27.526Z",
+      "rawChapterDurationSeconds": 730
+    },
+    {
+      "directory": "target/supplemental-gui-demo-v3-tail",
+      "video": "page@4baee88423562679d3ce736016c1ffbd.webm",
+      "sha256": "a1e1004afb2bace341aed290b37cb4392c8c7d98846eb0658cd995511fc5e7e4",
+      "recordedAt": "2026-11-16T05:37:53.442Z",
+      "rawChapterDurationSeconds": 359
+    }
+  ],
+  "limitations": [
+    "No spoken narration; visible feature labels and explanations are captions.",
+    "F14 shows saved RUNNING progress with incomplete/error cases; the overall scan was not complete at that recorded snapshot.",
+    "F15 demonstrates one-run synthetic bearer input only; private interactive sign-in is not shown.",
+    "Only synthetic fixtures and loopback services are used. A negative result does not prove safety."
+  ],
+  "chapters": [
+    {
+      "id": "F18",
+      "title": "Harbor Desk synthetic practice website",
+      "seconds": 0,
+      "status": "passed",
+      "endSeconds": 7,
+      "evidence": "Real Harbor Desk home and lab guide rendered on loopback.",
+      "source": "initial",
+      "originalStartSeconds": 0,
+      "originalEndSeconds": 7
+    },
+    {
+      "id": "F04 / F16",
+      "title": "Bug-type memory and reviewed lessons",
+      "seconds": 8,
+      "status": "passed",
+      "endSeconds": 26,
+      "evidence": "Imported memory, retrieved context, created draft, and explicitly accepted lesson.",
+      "source": "initial",
+      "originalStartSeconds": 8,
+      "originalEndSeconds": 26
+    },
+    {
+      "id": "F12",
+      "title": "Local source-template review",
+      "seconds": 26,
+      "status": "passed",
+      "endSeconds": 33,
+      "evidence": "Template review returned actual unescaped-output findings with source coordinates.",
+      "source": "initial",
+      "originalStartSeconds": 26,
+      "originalEndSeconds": 33
+    },
+    {
+      "id": "F17",
+      "title": "Select an exact captured request",
+      "seconds": 33,
+      "status": "passed",
+      "endSeconds": 44,
+      "evidence": "Synthetic HAR read and scoped query selected into plan form.",
+      "source": "initial",
+      "originalStartSeconds": 33,
+      "originalEndSeconds": 44
+    },
+    {
+      "id": "F13 / F05 / F06",
+      "title": "Memory-backed plans and browser evidence",
+      "seconds": 44,
+      "status": "passed",
+      "endSeconds": 66,
+      "evidence": "Actual memory-backed plan and contained browser run produced a unique execution witness.",
+      "source": "initial",
+      "originalStartSeconds": 44,
+      "originalEndSeconds": 66
+    },
+    {
+      "id": "F14",
+      "title": "Saved automatic-scan progress",
+      "seconds": 66,
+      "status": "progress_observed",
+      "endSeconds": 87,
+      "evidence": "Automatic scan result\nRUNNING\n\nPage: http://127.0.0.1:18787/practice/xss\n\nInputs discovered\n23\nReflected inputs\n11\nMemory-backed tests run\n12\nBrowser execution observed\n5\nScan\nfe1e4168-e71a-4a53-8616-4dc60e0b0c7d\n\n\u201cBrowser execution observed\u201d means a unique witness ran for that input and context. Reflection alone is a lead; a negative result does not establish that the page is safe.\n\nThis automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.\nHarmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.\nExact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.\nProgram restrictions to check before interpreting the scan: Synthetic course fixtures only; loopback testing.\nThe page did not finish its bounded navigation; discovery may be incomplete.\nUnsafe or non-GET API calls, frames, redirects, downloads, or sockets were blocked; inputs created only by those responses may not appear in this bounded scan.\nThe page returned HTTP 303; automatic testing will not continue from this response.\nA linked page returned HTTP 303 and was not actively tested.\nHidden, session-like, password, and file controls, plus ambiguous or potentially state-changing POST forms, were excluded from automatic testing.\nInvalid, cross-origin, or out-of-scope form and link targets were excluded.\nAdditional inputs were omitted to keep discovery within the eight-input limit.\nPotentially state-changing paths were excluded from automatic testing.\nAdditional same-origin pages were omitted by the twenty-four-page crawl limit.\nCrawled 24 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.\n13 additional candidate inputs were omitted by the discovery limit.\nURL fragment\nEXECUTION OBSERVED\n\nhttp://127.0.0.1:18787/practice/live#Welcom",
+      "source": "continuation",
+      "originalStartSeconds": 1,
+      "originalEndSeconds": 9,
+      "originalSegments": [
+        {
+          "source": "initial",
+          "startSeconds": 66,
+          "endSeconds": 78
+        },
+        {
+          "source": "continuation",
+          "startSeconds": 1,
+          "endSeconds": 9
+        }
+      ],
+      "coverageStatus": "RUNNING at the recorded snapshot; complete coverage is not claimed"
+    },
+    {
+      "id": "F15 / F10",
+      "title": "Ephemeral session for one run",
+      "seconds": 87,
+      "status": "passed",
+      "endSeconds": 191,
+      "evidence": "One-run synthetic bearer session accepted; session form cleared and value absent from rendered saved evidence. Private interactive sign-in is not shown.",
+      "source": "continuation",
+      "originalStartSeconds": 9,
+      "originalEndSeconds": 113
+    },
+    {
+      "id": "F11 / F08 / F16",
+      "title": "Reviewed playbook and result learning",
+      "seconds": 202,
+      "status": "passed",
+      "endSeconds": 308,
+      "evidence": "Drafted, approved and matched playbook card; recorded actual synthetic manual observation and verified memory draft.",
+      "source": "continuation",
+      "originalStartSeconds": 124,
+      "originalEndSeconds": 230,
+      "verification": "Drafting, approval, matching, and the tester result were exercised in the GUI. Delivery of the specific manual-observation lesson was verified by a rendered-DOM assertion; its entry was below the visible viewport. The final view visibly shows other draft and approved lesson states."
+    }
+  ],
+  "automaticScanSnapshot": "supplemental-gui-scan-snapshot.txt"
+}

@@ -1,0 +1,1643 @@
+{
+  "schemaVersion": 1,
+  "captureMethod": "Actual typed commands and output from a dedicated shell pseudo-terminal; no synthesized program output",
+  "videoEditing": "Actual PTY events replayed in recorded order with progressive scrolling and compressed idle waits",
+  "jarSha256": "d3692a2a8bd552c27bb68c03192a29edce496383d3a5ef386a3bfe8d126fe9b9",
+  "target": "http://127.0.0.1:8879",
+  "configuredModel": "qwen3:4b",
+  "planningAttemptLimit": 2,
+  "outcome": {
+    "planningAttempts": 2,
+    "plannerStatus": "MODEL_PARTIAL",
+    "planId": "6c1d40f8-a29f-47b7-ac86-e42ac5f19238",
+    "executionWitnessObserved": false,
+    "runId": "1e0f24a0-61a8-4006-8da7-20984a77fa11",
+    "runStatus": "INCOMPLETE",
+    "browserLimitation": "Harmless marker baseline ERROR; 0 requests; browser execution could not complete."
+  },
+  "chapters": [
+    {
+      "features": [
+        "F06",
+        "F13"
+      ],
+      "title": "Start an isolated local-model demonstration",
+      "command": null,
+      "wallStart": 0.0,
+      "wallEnd": 0.046,
+      "eventStart": 0,
+      "eventEnd": 2,
+      "output": "\r\nThe default interactive shell is now zsh.\r\nTo update your account to use zsh, please run `chsh -s /bin/zsh`.\r\nFor more details, please visit https://support.apple.com/kb/HT208050.\r\ndemo$ "
+    },
+    {
+      "features": [
+        "F06",
+        "F13"
+      ],
+      "title": "Verify the configured local model",
+      "command": "printenv HUNTASSIST_OLLAMA_MODEL",
+      "wallStart": 0.65,
+      "wallEnd": 0.667,
+      "eventStart": 2,
+      "eventEnd": 14,
+      "output": "printenv HUNTASSIST_OLLAMA_MODEL\r\nqwen3:4b\r\ndemo$ "
+    },
+    {
+      "features": [
+        "F04",
+        "F13"
+      ],
+      "title": "Import only the repository's synthetic XSS memory",
+      "command": "java -jar huntassist.jar --store demo-store memory import samples/memory/xss.json",
+      "wallStart": 1.081,
+      "wallEnd": 16.773,
+      "eventStart": 14,
+      "eventEnd": 88,
+      "output": "java -jar huntassist.jar --store demo-store memory import samples/memory/xss.json\r\nschemaVersion      1\r\nbugType            xss\r\nrevision           1\r\nsources            [{\"id\":\"synthetic-context-guide\",\"title\":\"Synthetic context-mapping example\",\"url\":\"\",\"parentId\":\"\",\"lastEditedAt\":\"\",\"sha256\":\"34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd\",\"path\":\"sources/synthetic-context-guide/34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"id\":\"synthetic-attribute-guide\",\"title\":\"Synthetic HTML attribute context example\",\"url\":\"\",\"parentId\":\"synthetic-context-guide\",\"lastEditedAt\":\"\",\"sha256\":\"f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264\",\"path\":\"sources/synthetic-attribute-guide/f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"id\":\"synthetic-js-string-guide\",\"title\":\"Synthetic JavaScript string context example\",\"url\":\"\",\"parentId\":\"synthetic-context-guide\",\"lastEditedAt\":\"\",\"sha256\":\"bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88\",\"path\":\"sources/synthetic-js-string-guide/bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"id\":\"synthetic-template-literal-guide\",\"title\":\"Synthetic template literal context example\",\"url\":\"\",\"parentId\":\"synthetic-context-guide\",\"lastEditedAt\":\"\",\"sha256\":\"b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff\",\"path\":\"sources/synthetic-template-literal-guide/b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:20:27.694903Z\"}]\r\nmethods            [{\"key\":\"synthetic-context-mapping\",\"title\":\"Map reflected input to its context\",\"appliesWhen\":[\"User input appears in a page.\"],\"prerequisites\":[\"Response source and rendered DOM are available.\"],\"steps\":[\"Locate each marker occurrence.\",\"Compare the response source with the DOM.\",\"Record enclosing syntax and encoding.\"],\"observations\":[\"Reflection locations, transformations and surrounding syntax.\"],\"limitations\":[\"A reflection alone is not a confirmed vulnerability.\"],\"sourceIds\":[\"synthetic-context-guide\"],\"sourceHashes\":{\"synthetic-context-guide\":\"34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"key\":\"synthetic-attribute-context\",\"title\":\"Inspect quoted HTML attribute boundaries\",\"appliesWhen\":[\"Controlled input is rendered inside a single-quoted or double-quoted HTML attribute.\"],\"prerequisites\":[\"The attribute delimiter and authorized test input are known.\"],\"steps\":[\"Record the quoted attribute syntax and encoding.\",\"Choose a canary for the observed delimiter.\",\"Compare the response and DOM and require a unique browser execution witness.\"],\"observations\":[\"Delimiter handling, transformed markup, browser witness, and blocked requests.\"],\"limitations\":[\"These checks do not cover every attribute type or interaction-dependent event.\"],\"sourceIds\":[\"synthetic-attribute-guide\"],\"sourceHashes\":{\"synthetic-attribute-guide\":\"f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"key\":\"synthetic-js-string-context\",\"title\":\"Inspect a single-quoted JavaScript string\",\"appliesWhen\":[\"Controlled input reaches a single-quoted JavaScript string.\"],\"prerequisites\":[\"The script source and exact GET input are available.\"],\"steps\":[\"Record the script string delimiter and escaping.\",\"Run the supported script string canary.\",\"Require a unique browser witness and inspect script errors and CSP.\"],\"observations\":[\"Observed execution, reflection, JavaScript errors, and CSP behavior.\"],\"limitations\":[\"Double-quoted JavaScript strings and other script grammar require separate checks.\"],\"sourceIds\":[\"synthetic-js-string-guide\"],\"sourceHashes\":{\"synthetic-js-string-guide\":\"bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"key\":\"synthetic-template-literal-context\",\"title\":\"Inspect JavaScript template literal interpolation\",\"appliesWhen\":[\"Controlled input reaches a JavaScript template literal.\"],\"prerequisites\":[\"The backtick-delimited script context has been identified.\"],\"steps\":[\"Record whether expression placeholder syntax is escaped.\",\"Run the supported template literal canary.\",\"Require a unique browser witness and qualify negative results with the observed context.\"],\"observations\":[\"Expression evaluation, reflection, CSP, and parsing failures.\"],\"limitations\":[\"This does not model every transformation or delayed rendering path.\"],\"sourceIds\":[\"synthetic-template-literal-guide\"],\"sourceHashes\":{\"synthetic-template-literal-guide\":\"b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:20:27.694903Z\"}]\r\nlessons            []\r\nupdatedAt          2026-11-16T05:20:27.694903Z\r\ndemo$ "
+    },
+    {
+      "features": [
+        "F01",
+        "F13"
+      ],
+      "title": "Create an exact-loopback demonstration workspace",
+      "command": "java -jar huntassist.jar --store demo-store project create --name \"D03 model demonstration\" --include 127.0.0.1",
+      "wallStart": 17.386,
+      "wallEnd": 33.788,
+      "eventStart": 88,
+      "eventEnd": 149,
+      "output": "java -jar huntassist.jar --store demo-store project create --name \"D03 model demonstration\" --include 127.0.0.1\r\nid                 d9c421b6-2e27-4275-b1f0-6aca6afb559a\r\nname               D03 model demonstration\r\nincludes           [\"127.0.0.1\"]\r\nexcludes           []\r\nrestrictions       \r\ncreatedAt          2026-11-16T05:20:44.610713Z\r\ndemo$ "
+    },
+    {
+      "features": [
+        "F05",
+        "F06",
+        "F13"
+      ],
+      "title": "Ask qwen3:4b to propose a constrained recipe (attempt 1)",
+      "command": "java -jar huntassist.jar --store demo-store test plan --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --url 'http://127.0.0.1:8879/reflect?q=hello' --parameter q --context HTML_TEXT",
+      "wallStart": 34.525,
+      "wallEnd": 183.01,
+      "eventStart": 149,
+      "eventEnd": 279,
+      "output": "java -jar huntassist.jar --store demo-store test plan --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --url 'http://127.0.0.1:8879/reflect?q=h\r<est plan --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --url 'http://127.0.0.1:8879/reflect?q=he                                                 \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\bllo' --parameter q --context HTML_TEXT\r\nSaved test plan 946c19db-cb16-4877-ae28-1875f078f276\r\nTarget: http://127.0.0.1:8879/reflect?q=hello\r\nInput: QUERY q\r\nContext: HTML_TEXT\r\nMemory: xss revision 1\r\nPlanner: MEMORY_RULES_MODEL_UNAVAILABLE\r\nPlanner meaning: The configured local model could not be reached; Java used a limited fallback set.\r\nRequest limit: 64\r\nNote: Every executable preview is rendered by a fixed Java grammar. Note text and model text are never executed directly.\r\nNote: An execution witness applies only to this input and browser context. Reflection alone is a lead; no signal does not prove the page safe.\r\nNote: The local model could not complete planning. The local model request did not complete. Java-built fallback recipes were used.\r\nNote: This plan mutates only the selected GET query or fragment input.\r\nNote: Each probe opens a fresh browser context. Only the target origin can load; third-party dependencies may be blocked.\r\nNote: The exact target/action URL and bounded response/DOM excerpts are saved locally. Form bodies and session credentials are not saved.\r\n\r\nmemory-html-script-b52e4652b6da [HTML_TEXT] HTML script element witness\r\nOrigin: BUILT_IN_FALLBACK\r\nWhy: The cited memory discusses this parser boundary or syntax. Java rendered a fixed local proof witness; no note payload was copied into execution.\r\nTemplate: <script>window.__huntassistProof('{{NONCE}}')</script>\r\nMemory references: synthetic-context-mapping, synthetic-attribute-context, synthetic-js-string-context\r\nRecipe fingerprint: b52e4652b6da64c56bff008479f90db2e634a2eff14a68bbdc3df66577c828c8\r\nCanonical recipe: xss-recipe/v1 context=HTML boundary=NONE carrier=SCRIPT_ELEMENT syntax=STANDARD encoding=STANDARD location=QUERY references=synthetic-attribute-context,synthetic-context-mapping,synthetic-js-string-context payload-sha256=5d118649a37e1d002ac1562f6bd8dfbcb81ee73db54550ae032f1864416ebeae\r\n\r\nMemory provenance:\r\nsynthetic-context-mapping [METHOD] Map reflected input to its context\r\n  Source: synthetic-context-guide  SHA-256: 34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd\r\nsynthetic-attribute-context [METHOD] Inspect quoted HTML attribute boundaries\r\n  Source: synthetic-attribute-guide  SHA-256: f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264\r\nsynthetic-js-string-context [METHOD] Inspect a single-quoted JavaScript string\r\n  Source: synthetic-js-string-guide  SHA-256: bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88\r\n\r\nNo website requests have been sent by planning.\r\nRun after reviewing: test run --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --plan 946c19db-cb16-4877-ae28-1875f078f276\r\ndemo$ "
+    },
+    {
+      "features": [
+        "F05",
+        "F06",
+        "F13"
+      ],
+      "title": "Ask qwen3:4b to propose a constrained recipe (attempt 2)",
+      "command": "java -jar huntassist.jar --store demo-store test plan --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --url 'http://127.0.0.1:8879/reflect?q=hello' --parameter q --context HTML_TEXT",
+      "wallStart": 189.532,
+      "wallEnd": 299.796,
+      "eventStart": 279,
+      "eventEnd": 298,
+      "output": "java -jar huntassist.jar --store demo-store test plan --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --url 'http://127.0.0.1:8879/reflect?q=h\r<est plan --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --url 'http://127.0.0.1:8879/reflect?q=he                                                 \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\bllo' --parameter q --context HTML_TEXT\r\nSaved test plan 6c1d40f8-a29f-47b7-ac86-e42ac5f19238\r\nTarget: http://127.0.0.1:8879/reflect?q=hello\r\nInput: QUERY q\r\nContext: HTML_TEXT\r\nMemory: xss revision 1\r\nPlanner: MODEL_PARTIAL\r\nPlanner meaning: Java retained valid model recipes and reported techniques or records that could not be used.\r\nRequest limit: 64\r\nNote: Every executable preview is rendered by a fixed Java grammar. Note text and model text are never executed directly.\r\nNote: An execution witness applies only to this input and browser context. Reflection alone is a lead; no signal does not prove the page safe.\r\nNote: Model recipe not used: Unsupported technique 1 rejected: Unsupported record contradicts an executable recipe citation.\r\nNote: Model recipe not used: Unsupported technique 2 rejected: Unsupported record contradicts an executable recipe citation.\r\nNote: This plan mutates only the selected GET query or fragment input.\r\nNote: Each probe opens a fresh browser context. Only the target origin can load; third-party dependencies may be blocked.\r\nNote: The exact target/action URL and bounded response/DOM excerpts are saved locally. Form bodies and session credentials are not saved.\r\n\r\nmemory-svg-onload-html-reflect-762aa601a4c6 [HTML_TEXT] SVG_ONLOAD for HTML context reflection check with standard syntax and encoding validation\r\nOrigin: MODEL_COMPILED\r\nWhy: Use SVG_ONLOAD for immediate DOM response checks in HTML context with standard syntax and encoding, leveraging synthetic context mapping for reflection location and attribute boundary checks for delimiter handling and encoding validation. This ensures a unique browser witness without persistent writes or later readback, aligning with immediate response or DOM workflow constraints. (178 characters)\r\nTemplate: <svg onload=\"window.__huntassistProof('{{NONCE}}')\"></svg>\r\nMemory references: synthetic-attribute-context, synthetic-template-literal-context, synthetic-context-mapping, synthetic-js-string-context\r\nRecipe fingerprint: 762aa601a4c61f99397558525de9e1b971142a3c3209ba68c2b13d8801f88bec\r\nCanonical recipe: xss-recipe/v1 context=HTML boundary=NONE carrier=SVG_ONLOAD syntax=STANDARD encoding=STANDARD location=QUERY references=synthetic-attribute-context,synthetic-context-mapping,synthetic-js-string-context,synthetic-template-literal-context payload-sha256=905919f13f393f3d65f48c2bc676314a4a3beb9924f6814c71b8040725a87550\r\n\r\nMemory provenance:\r\nsynthetic-context-mapping [METHOD] Map reflected input to its context\r\n  Source: synthetic-context-guide  SHA-256: 34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd\r\nsynthetic-attribute-context [METHOD] Inspect quoted HTML attribute boundaries\r\n  Source: synthetic-attribute-guide  SHA-256: f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264\r\nsynthetic-js-string-context [METHOD] Inspect a single-quoted JavaScript string\r\n  Source: synthetic-js-string-guide  SHA-256: bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88\r\nsynthetic-template-literal-context [METHOD] Inspect JavaScript template literal interpolation\r\n  Source: synthetic-template-literal-guide  SHA-256: b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff\r\n\r\nNo website requests have been sent by planning.\r\nRun after reviewing: test run --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --plan 6c1d40f8-a29f-47b7-ac86-e42ac5f19238\r\ndemo$ "
+    },
+    {
+      "features": [
+        "F06",
+        "F13"
+      ],
+      "title": "Execute the saved plan and check its unique browser proof",
+      "command": "java -jar huntassist.jar --store demo-store test run --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --plan 6c1d40f8-a29f-47b7-ac86-e42ac5f19238",
+      "wallStart": 301.132,
+      "wallEnd": 422.618,
+      "eventStart": 298,
+      "eventEnd": 382,
+      "output": "java -jar huntassist.jar --store demo-store test run --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --plan 6c1d40f8-a29f-47b7-ac86-e42ac5f192\r<est run --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --plan 6c1d40f8-a29f-47b7-ac86-e42ac5f1923                                                 \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b8\r\nRunning the saved browser test plan.\r\nTest run 1e0f24a0-61a8-4006-8da7-20984a77fa11 [INCOMPLETE]\r\nPlan: 6c1d40f8-a29f-47b7-ac86-e42ac5f19238\r\nStarted: 2026-11-16T05:26:29.982902Z  Finished: 2026-11-16T05:27:12.802666Z\r\n\r\nHarmless marker baseline [ERROR]\r\nRequest: http://127.0.0.1:8879/reflect?q=huntassist-68d43f73239d463eac1bf07aa549bc6b\r\nHTTP: 0  Reflection: false  Unique browser proof: false\r\nRequests attempted: 0  Blocked: 0\r\nObservation: Browser execution could not complete. Install Google Chrome or configure HUNTASSIST_BROWSER with a Chromium executable.\r\nNote: A browser test could not complete; inspect its diagnostics.\r\nA reflection alone is a lead. No observed execution does not establish that the page is safe.\r\ndemo$ "
+    }
+  ],
+  "events": [
+    {
+      "wallSeconds": 0.045,
+      "output": "\r\nThe default interactive shell is now zsh.\r\nTo update your account to use zsh, please run `chsh -s /bin/zsh`.\r\nFor more details, please visit https://support.apple.com/kb/HT208050.\r\n"
+    },
+    {
+      "wallSeconds": 0.046,
+      "output": "demo$ "
+    },
+    {
+      "wallSeconds": 0.65,
+      "output": "pr"
+    },
+    {
+      "wallSeconds": 0.651,
+      "output": "intenv HU"
+    },
+    {
+      "wallSeconds": 0.651,
+      "output": "NT"
+    },
+    {
+      "wallSeconds": 0.651,
+      "output": "A"
+    },
+    {
+      "wallSeconds": 0.651,
+      "output": "S"
+    },
+    {
+      "wallSeconds": 0.651,
+      "output": "SIS"
+    },
+    {
+      "wallSeconds": 0.651,
+      "output": "T_OL"
+    },
+    {
+      "wallSeconds": 0.651,
+      "output": "L"
+    },
+    {
+      "wallSeconds": 0.651,
+      "output": "AMA"
+    },
+    {
+      "wallSeconds": 0.651,
+      "output": "_MODEL\r\n"
+    },
+    {
+      "wallSeconds": 0.666,
+      "output": "qwen3:4b\r\n"
+    },
+    {
+      "wallSeconds": 0.667,
+      "output": "demo$ "
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "java "
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "-ja"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "r "
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "hunta"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "ss"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "i"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "s"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": ".j"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "a"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "r"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": " "
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "-s"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 1.081,
+      "output": "re"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": " de"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "m"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "st"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "r"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": " "
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "m"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "m"
+    },
+    {
+      "wallSeconds": 1.082,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": "r"
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": "y"
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": " "
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": "i"
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": "m"
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": "p"
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": "r"
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": " "
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": "s"
+    },
+    {
+      "wallSeconds": 1.083,
+      "output": "a"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "m"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "p"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "l"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "s"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "/"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "m"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "m"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 1.084,
+      "output": "r"
+    },
+    {
+      "wallSeconds": 1.085,
+      "output": "y"
+    },
+    {
+      "wallSeconds": 1.085,
+      "output": "/"
+    },
+    {
+      "wallSeconds": 1.085,
+      "output": "x"
+    },
+    {
+      "wallSeconds": 1.085,
+      "output": "s"
+    },
+    {
+      "wallSeconds": 1.085,
+      "output": "s"
+    },
+    {
+      "wallSeconds": 1.085,
+      "output": "."
+    },
+    {
+      "wallSeconds": 1.085,
+      "output": "j"
+    },
+    {
+      "wallSeconds": 1.085,
+      "output": "s"
+    },
+    {
+      "wallSeconds": 1.085,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 1.086,
+      "output": "n\r\n"
+    },
+    {
+      "wallSeconds": 16.691,
+      "output": "schemaVersion      1\r\nbugType            xss\r\n"
+    },
+    {
+      "wallSeconds": 16.696,
+      "output": "revision           1\r\n"
+    },
+    {
+      "wallSeconds": 16.703,
+      "output": "sources            [{\"id\":\"synthetic-context-guide\",\"title\":\"Synthetic context-mapping example\",\"url\":\"\",\"parentId\":\"\",\"lastEditedAt\":\"\",\"sha256\":\"34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd\",\"path\":\"sources/synthetic-context-guide/34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"id\":\"synthetic-attribute-guide\",\"title\":\"Synthetic HTML attribute context example\",\"url\":\"\",\"parentId\":\"synthetic-context-guide\",\"lastEditedAt\":\"\",\"sha256\":\"f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264\",\"path\":\"sources/synthetic-attribute-guide/f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"id\":\"synthetic-js-string-guide\",\"title\":\"Synthetic JavaScript string context example\",\"url\":\"\",\"parentId\":\"synthetic-context-guide\",\"lastEditedAt\":\"\",\"sha256\":\"bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88\",\"path\":\"sources/synthetic-js-s"
+    },
+    {
+      "wallSeconds": 16.703,
+      "output": "tring-guide/bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"id\":\"synthetic-template-literal-guide\",\"title\":\"Synthetic template literal context example\",\"url\":\"\",\"parentId\":\"synthetic-context-guide\",\"lastEditedAt\":\"\",\"sha256\":\"b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff\",\"path\":\"sources/synthetic-template-literal-guide/b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff.md\",\"gaps\":[],\"importedAt\":\"2026-11-16T05:20:27.694903Z\"}]\r\n"
+    },
+    {
+      "wallSeconds": 16.707,
+      "output": "methods            [{\"key\":\"synthetic-context-mapping\",\"title\":\"Map reflected input to its context\",\"appliesWhen\":[\"User input appears in a page.\"],\"prerequisites\":[\"Response source and rendered DOM are available.\"],\"steps\":[\"Locate each marker occurrence.\",\"Compare the response source with the DOM.\",\"Record enclosing syntax and encoding.\"],\"observations\":[\"Reflection locations, transformations and surrounding syntax.\"],\"limitations\":[\"A reflection alone is not a confirmed vulnerability.\"],\"sourceIds\":[\"synthetic-context-guide\"],\"sourceHashes\":{\"synthetic-context-guide\":\"34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"key\":\"synthetic-attribute-context\",\"title\":\"Inspect quoted HTML attribute boundaries\",\"appliesWhen\":[\"Controlled input is rendered inside a single-quoted or double-quoted HTML attribute.\"],\"prerequisites\":[\"The attribute delimiter and authorized test input are known.\"],\"steps\":[\"Record the quoted a"
+    },
+    {
+      "wallSeconds": 16.71,
+      "output": "ttribute syntax and encoding.\",\"Choose a canary for the observed delimiter.\",\"Compare the response and DOM and require a unique browser execution witness.\"],\"observations\":[\"Delimiter handling, transformed markup, browser witness, and blocked requests.\"],\"limitations\":[\"These checks do not cover every attribute type or interaction-dependent event.\"],\"sourceIds\":[\"synthetic-attribute-guide\"],\"sourceHashes\":{\"synthetic-attribute-guide\":\"f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"key\":\"synthetic-js-string-context\",\"title\":\"Inspect a single-quoted JavaScript string\",\"appliesWhen\":[\"Controlled input reaches a single-quoted JavaScript string.\"],\"prerequisites\":[\"The script source and exact GET input are available.\"],\"steps\":[\"Record the script string delimiter and escaping.\",\"Run the supported script string canary.\",\"Require a unique browser witness and inspect script errors and CSP.\"],\"observations\":[\"Observed e"
+    },
+    {
+      "wallSeconds": 16.71,
+      "output": "xecution, reflection, JavaScript errors, and CSP behavior.\"],\"limitations\":[\"Double-quoted JavaScript strings and other script grammar require separate checks.\"],\"sourceIds\":[\"synthetic-js-string-guide\"],\"sourceHashes\":{\"synthetic-js-string-guide\":\"bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:20:27.694903Z\"},{\"key\":\"synthetic-template-literal-context\",\"title\":\"Inspect JavaScript template literal interpolation\",\"appliesWhen\":[\"Controlled input reaches a JavaScript template literal.\"],\"prerequisites\":[\"The backtick-delimited script context has been identified.\"],\"steps\":[\"Record whether expression placeholder syntax is escaped.\",\"Run the supported template literal canary.\",\"Require a unique browser witness and qualify negative results with the observed context.\"],\"observations\":[\"Expression evaluation, reflection, CSP, and parsing failures.\"],\"limitations\":[\"This does not model every transformation or delayed rendering path.\"],\""
+    },
+    {
+      "wallSeconds": 16.711,
+      "output": "sourceIds\":[\"synthetic-template-literal-guide\"],\"sourceHashes\":{\"synthetic-template-literal-guide\":\"b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff\"},\"origin\":\"IMPORTED_INTERPRETATION\",\"updatedAt\":\"2026-11-16T05:20:27.694903Z\"}]\r\n"
+    },
+    {
+      "wallSeconds": 16.711,
+      "output": "lessons            []\r\n"
+    },
+    {
+      "wallSeconds": 16.711,
+      "output": "updatedAt          2026-11-16T05:20:27.694903Z\r\n"
+    },
+    {
+      "wallSeconds": 16.773,
+      "output": "demo$ "
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "java -j"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "a"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "r "
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "huntas"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "sis"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "t.ja"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "r "
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "-s"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "re "
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "d"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "em"
+    },
+    {
+      "wallSeconds": 17.387,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 17.388,
+      "output": "-st"
+    },
+    {
+      "wallSeconds": 17.388,
+      "output": "or"
+    },
+    {
+      "wallSeconds": 17.388,
+      "output": "e pr"
+    },
+    {
+      "wallSeconds": 17.388,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 17.388,
+      "output": "j"
+    },
+    {
+      "wallSeconds": 17.389,
+      "output": "ect creat"
+    },
+    {
+      "wallSeconds": 17.392,
+      "output": "e --name"
+    },
+    {
+      "wallSeconds": 17.392,
+      "output": " "
+    },
+    {
+      "wallSeconds": 17.392,
+      "output": "\""
+    },
+    {
+      "wallSeconds": 17.392,
+      "output": "D"
+    },
+    {
+      "wallSeconds": 17.392,
+      "output": "0"
+    },
+    {
+      "wallSeconds": 17.392,
+      "output": "3"
+    },
+    {
+      "wallSeconds": 17.393,
+      "output": " "
+    },
+    {
+      "wallSeconds": 17.393,
+      "output": "m"
+    },
+    {
+      "wallSeconds": 17.393,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 17.393,
+      "output": "d"
+    },
+    {
+      "wallSeconds": 17.394,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 17.394,
+      "output": "l"
+    },
+    {
+      "wallSeconds": 17.394,
+      "output": " "
+    },
+    {
+      "wallSeconds": 17.394,
+      "output": "d"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "m"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "ons"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "r"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "a"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "i"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "n"
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": "\""
+    },
+    {
+      "wallSeconds": 17.395,
+      "output": " "
+    },
+    {
+      "wallSeconds": 17.396,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 17.396,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 17.396,
+      "output": "i"
+    },
+    {
+      "wallSeconds": 17.396,
+      "output": "n"
+    },
+    {
+      "wallSeconds": 17.396,
+      "output": "c"
+    },
+    {
+      "wallSeconds": 17.396,
+      "output": "l"
+    },
+    {
+      "wallSeconds": 17.398,
+      "output": "ude 1"
+    },
+    {
+      "wallSeconds": 17.398,
+      "output": "27"
+    },
+    {
+      "wallSeconds": 17.401,
+      "output": ".0.0."
+    },
+    {
+      "wallSeconds": 17.401,
+      "output": "1\r\n"
+    },
+    {
+      "wallSeconds": 33.681,
+      "output": "id                 d9c421b6-2e27-4275-b1f0-6aca6afb559a\r\nname               D03 model demonstration\r\n"
+    },
+    {
+      "wallSeconds": 33.706,
+      "output": "includes           [\"127.0.0.1\"]\r\n"
+    },
+    {
+      "wallSeconds": 33.713,
+      "output": "excludes           []\r\nrestrictions       \r\ncreatedAt          2026-11-16T05:20:44.610713Z\r\n"
+    },
+    {
+      "wallSeconds": 33.788,
+      "output": "demo$ "
+    },
+    {
+      "wallSeconds": 34.525,
+      "output": "java -j"
+    },
+    {
+      "wallSeconds": 34.526,
+      "output": "ar"
+    },
+    {
+      "wallSeconds": 34.526,
+      "output": " "
+    },
+    {
+      "wallSeconds": 34.526,
+      "output": "h"
+    },
+    {
+      "wallSeconds": 34.526,
+      "output": "un"
+    },
+    {
+      "wallSeconds": 34.526,
+      "output": "tassist.jar --store"
+    },
+    {
+      "wallSeconds": 34.527,
+      "output": " de"
+    },
+    {
+      "wallSeconds": 34.527,
+      "output": "m"
+    },
+    {
+      "wallSeconds": 34.527,
+      "output": "o-st"
+    },
+    {
+      "wallSeconds": 34.527,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 34.527,
+      "output": "re"
+    },
+    {
+      "wallSeconds": 34.527,
+      "output": " "
+    },
+    {
+      "wallSeconds": 34.528,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 34.528,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 34.528,
+      "output": "s"
+    },
+    {
+      "wallSeconds": 34.528,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 34.528,
+      "output": " "
+    },
+    {
+      "wallSeconds": 34.528,
+      "output": "plan"
+    },
+    {
+      "wallSeconds": 34.528,
+      "output": " -"
+    },
+    {
+      "wallSeconds": 34.529,
+      "output": "-p"
+    },
+    {
+      "wallSeconds": 34.529,
+      "output": "roject d"
+    },
+    {
+      "wallSeconds": 34.529,
+      "output": "9"
+    },
+    {
+      "wallSeconds": 34.529,
+      "output": "c4"
+    },
+    {
+      "wallSeconds": 34.529,
+      "output": "2"
+    },
+    {
+      "wallSeconds": 34.529,
+      "output": "1"
+    },
+    {
+      "wallSeconds": 34.53,
+      "output": "b"
+    },
+    {
+      "wallSeconds": 34.53,
+      "output": "6"
+    },
+    {
+      "wallSeconds": 34.53,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 34.53,
+      "output": "2"
+    },
+    {
+      "wallSeconds": 34.53,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 34.53,
+      "output": "2"
+    },
+    {
+      "wallSeconds": 34.531,
+      "output": "7-4"
+    },
+    {
+      "wallSeconds": 34.531,
+      "output": "275-b1"
+    },
+    {
+      "wallSeconds": 34.531,
+      "output": "f"
+    },
+    {
+      "wallSeconds": 34.531,
+      "output": "0"
+    },
+    {
+      "wallSeconds": 34.532,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 34.532,
+      "output": "6"
+    },
+    {
+      "wallSeconds": 34.532,
+      "output": "aca"
+    },
+    {
+      "wallSeconds": 34.532,
+      "output": "6"
+    },
+    {
+      "wallSeconds": 34.532,
+      "output": "afb"
+    },
+    {
+      "wallSeconds": 34.532,
+      "output": "5"
+    },
+    {
+      "wallSeconds": 34.532,
+      "output": "5"
+    },
+    {
+      "wallSeconds": 34.532,
+      "output": "9"
+    },
+    {
+      "wallSeconds": 34.533,
+      "output": "a"
+    },
+    {
+      "wallSeconds": 34.533,
+      "output": " "
+    },
+    {
+      "wallSeconds": 34.533,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 34.533,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 34.533,
+      "output": "u"
+    },
+    {
+      "wallSeconds": 34.533,
+      "output": "r"
+    },
+    {
+      "wallSeconds": 34.533,
+      "output": "l"
+    },
+    {
+      "wallSeconds": 34.533,
+      "output": " '"
+    },
+    {
+      "wallSeconds": 34.533,
+      "output": "h"
+    },
+    {
+      "wallSeconds": 34.534,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 34.534,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 34.534,
+      "output": "p"
+    },
+    {
+      "wallSeconds": 34.534,
+      "output": ":"
+    },
+    {
+      "wallSeconds": 34.534,
+      "output": "/"
+    },
+    {
+      "wallSeconds": 34.534,
+      "output": "/"
+    },
+    {
+      "wallSeconds": 34.535,
+      "output": "1"
+    },
+    {
+      "wallSeconds": 34.535,
+      "output": "2"
+    },
+    {
+      "wallSeconds": 34.535,
+      "output": "7"
+    },
+    {
+      "wallSeconds": 34.536,
+      "output": "."
+    },
+    {
+      "wallSeconds": 34.537,
+      "output": "0."
+    },
+    {
+      "wallSeconds": 34.537,
+      "output": "0"
+    },
+    {
+      "wallSeconds": 34.542,
+      "output": ".1:88"
+    },
+    {
+      "wallSeconds": 34.542,
+      "output": "7"
+    },
+    {
+      "wallSeconds": 34.543,
+      "output": "9"
+    },
+    {
+      "wallSeconds": 34.544,
+      "output": "/"
+    },
+    {
+      "wallSeconds": 34.544,
+      "output": "r"
+    },
+    {
+      "wallSeconds": 34.544,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 34.544,
+      "output": "f"
+    },
+    {
+      "wallSeconds": 34.545,
+      "output": "l"
+    },
+    {
+      "wallSeconds": 34.545,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 34.546,
+      "output": "c"
+    },
+    {
+      "wallSeconds": 34.546,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 34.546,
+      "output": "?"
+    },
+    {
+      "wallSeconds": 34.547,
+      "output": "q"
+    },
+    {
+      "wallSeconds": 34.547,
+      "output": "="
+    },
+    {
+      "wallSeconds": 34.548,
+      "output": "h\r<est plan --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --url 'http://127.0.0.1:8879/reflect?q=he                                                 \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b"
+    },
+    {
+      "wallSeconds": 34.548,
+      "output": "l"
+    },
+    {
+      "wallSeconds": 34.548,
+      "output": "l"
+    },
+    {
+      "wallSeconds": 34.549,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 34.549,
+      "output": "'"
+    },
+    {
+      "wallSeconds": 34.554,
+      "output": " --para"
+    },
+    {
+      "wallSeconds": 34.557,
+      "output": "met"
+    },
+    {
+      "wallSeconds": 34.557,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 34.558,
+      "output": "r q"
+    },
+    {
+      "wallSeconds": 34.559,
+      "output": " "
+    },
+    {
+      "wallSeconds": 34.559,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 34.56,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 34.561,
+      "output": "c"
+    },
+    {
+      "wallSeconds": 34.561,
+      "output": "ont"
+    },
+    {
+      "wallSeconds": 34.561,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 34.562,
+      "output": "x"
+    },
+    {
+      "wallSeconds": 34.562,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 34.562,
+      "output": " "
+    },
+    {
+      "wallSeconds": 34.563,
+      "output": "H"
+    },
+    {
+      "wallSeconds": 34.563,
+      "output": "T"
+    },
+    {
+      "wallSeconds": 34.563,
+      "output": "M"
+    },
+    {
+      "wallSeconds": 34.563,
+      "output": "L"
+    },
+    {
+      "wallSeconds": 34.564,
+      "output": "_"
+    },
+    {
+      "wallSeconds": 34.564,
+      "output": "T"
+    },
+    {
+      "wallSeconds": 34.564,
+      "output": "E"
+    },
+    {
+      "wallSeconds": 34.564,
+      "output": "X"
+    },
+    {
+      "wallSeconds": 34.565,
+      "output": "T\r\n"
+    },
+    {
+      "wallSeconds": 182.482,
+      "output": "Saved test plan 946c19db-cb16-4877-ae28-1875f078f276\r\n"
+    },
+    {
+      "wallSeconds": 182.483,
+      "output": "Target: http://127.0.0.1:8879/reflect?q=hello\r\n"
+    },
+    {
+      "wallSeconds": 182.492,
+      "output": "Input: QUERY q\r\nContext: HTML_TEXT\r\n"
+    },
+    {
+      "wallSeconds": 182.502,
+      "output": "Memory: xss revision 1\r\nPlanner: MEMORY_RULES_MODEL_UNAVAILABLE\r\n"
+    },
+    {
+      "wallSeconds": 182.502,
+      "output": "Planner meaning: The configured local model could not be reached; Java used a limited fallback set.\r\n"
+    },
+    {
+      "wallSeconds": 182.509,
+      "output": "Request limit: 64\r\n"
+    },
+    {
+      "wallSeconds": 182.511,
+      "output": "Note: Every executable preview is rendered by a fixed Java grammar. Note text and model text are never executed directly.\r\nNote: An execution witness applies only to this input and browser context. Reflection alone is a lead; no signal does not prove the page safe.\r\n"
+    },
+    {
+      "wallSeconds": 182.512,
+      "output": "Note: The local model could not complete planning. The local model request did not complete. Java-built fallback recipes were used.\r\n"
+    },
+    {
+      "wallSeconds": 182.512,
+      "output": "Note: This plan mutates only the selected GET query or fragment input.\r\n"
+    },
+    {
+      "wallSeconds": 182.513,
+      "output": "Note: Each probe opens a fresh browser context. Only the target origin can load; third-party dependencies may be blocked.\r\n"
+    },
+    {
+      "wallSeconds": 182.515,
+      "output": "Note: The exact target/action URL and bounded response/DOM excerpts are saved locally. Form bodies and session credentials are not saved.\r\n"
+    },
+    {
+      "wallSeconds": 182.515,
+      "output": "\r\nmemory-html-script-b52e4652b6da [HTML_TEXT] HTML script element witness\r\n"
+    },
+    {
+      "wallSeconds": 182.516,
+      "output": "Origin: BUILT_IN_FALLBACK\r\n"
+    },
+    {
+      "wallSeconds": 182.516,
+      "output": "Why: The cited memory discusses this parser boundary or syntax. Java rendered a fixed local proof witness; no note payload was copied into execution.\r\n"
+    },
+    {
+      "wallSeconds": 182.519,
+      "output": "Template: <script>window.__huntassistProof('{{NONCE}}')</script>\r\n"
+    },
+    {
+      "wallSeconds": 182.523,
+      "output": "Memory references: synthetic-context-mapping, synthetic-attribute-context, synthetic-js-string-context\r\n"
+    },
+    {
+      "wallSeconds": 182.524,
+      "output": "Recipe fingerprint: b52e4652b6da64c56bff008479f90db2e634a2eff14a68bbdc3df66577c828c8\r\n"
+    },
+    {
+      "wallSeconds": 182.526,
+      "output": "Canonical recipe: xss-recipe/v1 context=HTML boundary=NONE carrier=SCRIPT_ELEMENT syntax=STANDARD encoding=STANDARD location=QUERY references=synthetic-attribute-context,synthetic-context-mapping,synthetic-js-string-context payload-sha256=5d118649a37e1d002ac1562f6bd8dfbcb81ee73db54550ae032f1864416ebeae\r\n"
+    },
+    {
+      "wallSeconds": 182.526,
+      "output": "\r\nMemory provenance:\r\n"
+    },
+    {
+      "wallSeconds": 182.527,
+      "output": "synthetic-context-mapping [METHOD] Map reflected input to its context\r\n"
+    },
+    {
+      "wallSeconds": 182.528,
+      "output": "  Source: synthetic-context-guide  SHA-256: 34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd\r\n"
+    },
+    {
+      "wallSeconds": 182.528,
+      "output": "synthetic-attribute-context [METHOD] Inspect quoted HTML attribute boundaries\r\n"
+    },
+    {
+      "wallSeconds": 182.528,
+      "output": "  Source: synthetic-attribute-guide  SHA-256: f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264\r\n"
+    },
+    {
+      "wallSeconds": 182.529,
+      "output": "synthetic-js-string-context [METHOD] Inspect a single-quoted JavaScript string\r\n  Source: synthetic-js-string-guide  SHA-256: bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88\r\n\r\nNo website requests have been sent by planning.\r\nRun after reviewing: test run --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --plan 946c19db-cb16-4877-ae28-1875f078f276\r\n"
+    },
+    {
+      "wallSeconds": 183.01,
+      "output": "demo$ "
+    },
+    {
+      "wallSeconds": 189.679,
+      "output": "java -jar huntassist.jar --store demo-store test plan --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --url 'http://127."
+    },
+    {
+      "wallSeconds": 189.695,
+      "output": "0.0.1:8879/reflect"
+    },
+    {
+      "wallSeconds": 189.728,
+      "output": "?q=h\r<est plan --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --url 'http://127.0.0.1:8879/reflect?q=he                                                 \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\bllo' --parameter q --context"
+    },
+    {
+      "wallSeconds": 189.757,
+      "output": " HTML_TEXT\r\n"
+    },
+    {
+      "wallSeconds": 299.666,
+      "output": "Saved test plan 6c1d40f8-a29f-47b7-ac86-e42ac5f19238\r\nTarget: http://127.0.0.1:8879/reflect?q=hello\r\nInput: QUERY q\r\nContext: HTML_TEXT\r\nMemory: xss revision 1\r\nPlanner: MODEL_PARTIAL\r\nPlanner meaning: Java retained valid model recipes and reported techniques or records that could not be used.\r\nRequest limit: 64\r\nNote: Every executable preview is rendered by a fixed Java grammar. Note text and model text are never executed directly.\r\nNote: An execution witness applies only to this input and browser context. Reflection alone is a lead; no signal does not prove the page safe.\r\nNote: Model recipe not used: Unsupported technique 1 rejected: Unsupported record contradicts an executable recipe citation.\r\nNote: Model recipe not used: Unsupported technique 2 rejected: Unsupported record contradicts an executable recipe citation.\r\nNote: This plan mutates only the selected GET query or fragment input.\r\nNote: Each probe opens a fresh browser context. Only the target origin can load; third-party dependencies may be block"
+    },
+    {
+      "wallSeconds": 299.666,
+      "output": "ed.\r\n"
+    },
+    {
+      "wallSeconds": 299.669,
+      "output": "Note: The exact target/action URL and bounded response/DOM excerpts are saved locally. Form bodies and session credentials are not saved.\r\n\r\nmemory-svg-onload-html-reflect-762aa601a4c6 [HTML_TEXT] SVG_ONLOAD for HTML context reflection check with standard syntax and encoding validation\r\nOrigin: MODEL_COMPILED\r\n"
+    },
+    {
+      "wallSeconds": 299.681,
+      "output": "Why: Use SVG_ONLOAD for immediate DOM response checks in HTML context with standard syntax and encoding, leveraging synthetic context mapping for reflection location and attribute boundary checks for delimiter handling and encoding validation. This ensures a unique browser witness without persistent writes or later readback, aligning with immediate response or DOM workflow constraints. (178 characters)\r\nTemplate: <svg onload=\"window.__huntassistProof('{{NONCE}}')\"></svg>\r\nMemory references: synthetic-attribute-context, synthetic-template-literal-context, synthetic-context-mapping, synthetic-js-string-context\r\nRecipe fingerprint: 762aa601a4c61f99397558525de9e1b971142a3c3209ba68c2b13d8801f88bec\r\nCanonical recipe: xss-recipe/v1 context=HTML boundary=NONE carrier=SVG_ONLOAD syntax=STANDARD encoding=STANDARD location=QUERY references=synthetic-attribute-context,synthetic-context-mapping,synthetic-js-string-context,synthetic-template-literal-context payload-sha256=905919f13f393f3d65f48c2bc676314a4a3beb9924f6814c71b"
+    },
+    {
+      "wallSeconds": 299.683,
+      "output": "8040725a87550\r\n\r\nMemory provenance:\r\n"
+    },
+    {
+      "wallSeconds": 299.684,
+      "output": "synthetic-context-mapping [METHOD] Map reflected input to its context\r\n"
+    },
+    {
+      "wallSeconds": 299.685,
+      "output": "  Source: synthetic-context-guide  SHA-256: 34150fa49f5dc3e4c4a2152871359e2477d15f760a2f513f0d0acd16df5aaccd\r\n"
+    },
+    {
+      "wallSeconds": 299.685,
+      "output": "synthetic-attribute-context [METHOD] Inspect quoted HTML attribute boundaries\r\n"
+    },
+    {
+      "wallSeconds": 299.685,
+      "output": "  Source: synthetic-attribute-guide  SHA-256: f945f335291a55d911f7c4c34afe4addada05e5bded29ba05bfba74a02f1f264\r\n"
+    },
+    {
+      "wallSeconds": 299.686,
+      "output": "synthetic-js-string-context [METHOD] Inspect a single-quoted JavaScript string\r\n"
+    },
+    {
+      "wallSeconds": 299.686,
+      "output": "  Source: synthetic-js-string-guide  SHA-256: bb23eb5fafaf51a44fbfa33df2f4dabf61259803081cbc1f9f207fbad8daea88\r\n"
+    },
+    {
+      "wallSeconds": 299.688,
+      "output": "synthetic-template-literal-context [METHOD] Inspect JavaScript template literal interpolation\r\n"
+    },
+    {
+      "wallSeconds": 299.688,
+      "output": "  Source: synthetic-template-literal-guide  SHA-256: b52290c3501888354a580173697df97002a215b9f301449727217f2e99df70ff\r\n\r\nNo website requests have been sent by planning.\r\n"
+    },
+    {
+      "wallSeconds": 299.689,
+      "output": "Run after reviewing: test run --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --plan 6c1d40f8-a29f-47b7-ac86-e42ac5f19238\r\n"
+    },
+    {
+      "wallSeconds": 299.796,
+      "output": "demo$ "
+    },
+    {
+      "wallSeconds": 301.132,
+      "output": "j"
+    },
+    {
+      "wallSeconds": 301.132,
+      "output": "av"
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "a "
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "-ja"
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "r hunta"
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "ssis"
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "t.ja"
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "r "
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "s"
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "to"
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": "re demo-store"
+    },
+    {
+      "wallSeconds": 301.133,
+      "output": " "
+    },
+    {
+      "wallSeconds": 301.134,
+      "output": "t"
+    },
+    {
+      "wallSeconds": 301.134,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 301.134,
+      "output": "st"
+    },
+    {
+      "wallSeconds": 301.134,
+      "output": " "
+    },
+    {
+      "wallSeconds": 301.134,
+      "output": "r"
+    },
+    {
+      "wallSeconds": 301.135,
+      "output": "un --"
+    },
+    {
+      "wallSeconds": 301.135,
+      "output": "pr"
+    },
+    {
+      "wallSeconds": 301.135,
+      "output": "o"
+    },
+    {
+      "wallSeconds": 301.135,
+      "output": "ject "
+    },
+    {
+      "wallSeconds": 301.14,
+      "output": "d9c421"
+    },
+    {
+      "wallSeconds": 301.141,
+      "output": "b"
+    },
+    {
+      "wallSeconds": 301.143,
+      "output": "6-2e27-42"
+    },
+    {
+      "wallSeconds": 301.143,
+      "output": "7"
+    },
+    {
+      "wallSeconds": 301.143,
+      "output": "5-"
+    },
+    {
+      "wallSeconds": 301.144,
+      "output": "b"
+    },
+    {
+      "wallSeconds": 301.144,
+      "output": "1"
+    },
+    {
+      "wallSeconds": 301.144,
+      "output": "f"
+    },
+    {
+      "wallSeconds": 301.145,
+      "output": "0"
+    },
+    {
+      "wallSeconds": 301.145,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 301.145,
+      "output": "6"
+    },
+    {
+      "wallSeconds": 301.145,
+      "output": "ac"
+    },
+    {
+      "wallSeconds": 301.145,
+      "output": "a"
+    },
+    {
+      "wallSeconds": 301.145,
+      "output": "6"
+    },
+    {
+      "wallSeconds": 301.145,
+      "output": "a"
+    },
+    {
+      "wallSeconds": 301.145,
+      "output": "f"
+    },
+    {
+      "wallSeconds": 301.145,
+      "output": "b"
+    },
+    {
+      "wallSeconds": 301.146,
+      "output": "5"
+    },
+    {
+      "wallSeconds": 301.146,
+      "output": "5"
+    },
+    {
+      "wallSeconds": 301.146,
+      "output": "9a"
+    },
+    {
+      "wallSeconds": 301.147,
+      "output": " -"
+    },
+    {
+      "wallSeconds": 301.153,
+      "output": "-pla"
+    },
+    {
+      "wallSeconds": 301.153,
+      "output": "n"
+    },
+    {
+      "wallSeconds": 301.153,
+      "output": " "
+    },
+    {
+      "wallSeconds": 301.153,
+      "output": "6"
+    },
+    {
+      "wallSeconds": 301.154,
+      "output": "c"
+    },
+    {
+      "wallSeconds": 301.154,
+      "output": "1"
+    },
+    {
+      "wallSeconds": 301.154,
+      "output": "d"
+    },
+    {
+      "wallSeconds": 301.154,
+      "output": "4"
+    },
+    {
+      "wallSeconds": 301.156,
+      "output": "0f8"
+    },
+    {
+      "wallSeconds": 301.157,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 301.157,
+      "output": "a"
+    },
+    {
+      "wallSeconds": 301.158,
+      "output": "2"
+    },
+    {
+      "wallSeconds": 301.158,
+      "output": "9"
+    },
+    {
+      "wallSeconds": 301.158,
+      "output": "f"
+    },
+    {
+      "wallSeconds": 301.158,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 301.158,
+      "output": "4"
+    },
+    {
+      "wallSeconds": 301.158,
+      "output": "7"
+    },
+    {
+      "wallSeconds": 301.159,
+      "output": "b"
+    },
+    {
+      "wallSeconds": 301.159,
+      "output": "7"
+    },
+    {
+      "wallSeconds": 301.159,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 301.16,
+      "output": "a"
+    },
+    {
+      "wallSeconds": 301.161,
+      "output": "c"
+    },
+    {
+      "wallSeconds": 301.161,
+      "output": "8"
+    },
+    {
+      "wallSeconds": 301.161,
+      "output": "6"
+    },
+    {
+      "wallSeconds": 301.161,
+      "output": "-"
+    },
+    {
+      "wallSeconds": 301.162,
+      "output": "e"
+    },
+    {
+      "wallSeconds": 301.162,
+      "output": "4"
+    },
+    {
+      "wallSeconds": 301.162,
+      "output": "2"
+    },
+    {
+      "wallSeconds": 301.162,
+      "output": "a"
+    },
+    {
+      "wallSeconds": 301.163,
+      "output": "c"
+    },
+    {
+      "wallSeconds": 301.163,
+      "output": "5"
+    },
+    {
+      "wallSeconds": 301.163,
+      "output": "f"
+    },
+    {
+      "wallSeconds": 301.163,
+      "output": "1"
+    },
+    {
+      "wallSeconds": 301.163,
+      "output": "9"
+    },
+    {
+      "wallSeconds": 301.164,
+      "output": "2"
+    },
+    {
+      "wallSeconds": 301.165,
+      "output": "\r<est run --project d9c421b6-2e27-4275-b1f0-6aca6afb559a --plan 6c1d40f8-a29f-47b7-ac86-e42ac5f1923                                                 \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b"
+    },
+    {
+      "wallSeconds": 301.165,
+      "output": "8\r\n"
+    },
+    {
+      "wallSeconds": 375.688,
+      "output": "Running the saved browser test plan.\r\n"
+    },
+    {
+      "wallSeconds": 422.127,
+      "output": "Test run 1e0f24a0-61a8-4006-8da7-20984a77fa11 [INCOMPLETE]\r\nPlan: 6c1d40f8-a29f-47b7-ac86-e42ac5f19238\r\nStarted: 2026-11-16T05:26:29.982902Z  Finished: 2026-11-16T05:27:12.802666Z\r\n\r\nHarmless marker baseline [ERROR]\r\nRequest: http://127.0.0.1:8879/reflect?q=huntassist-68d43f73239d463eac1bf07aa549bc6b\r\nHTTP: 0  Reflection: false  Unique browser proof: false\r\nRequests attempted: 0  Blocked: 0\r\nObservation: Browser execution could not complete. Install Google Chrome or configure HUNTASSIST_BROWSER with a Chromium executable.\r\nNote: A browser test could not complete; inspect its diagnostics.\r\nA reflection alone is a lead. No observed execution does not establish that the page is safe.\r\n"
+    },
+    {
+      "wallSeconds": 422.617,
+      "output": "demo$ "
+    }
+  ]
+}

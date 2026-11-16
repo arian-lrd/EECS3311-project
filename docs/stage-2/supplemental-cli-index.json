@@ -1,0 +1,126 @@
+{
+  "durationSeconds": 125.3,
+  "captureMethod": "Actual executable Java process connected to a pseudo-terminal; no synthesized output",
+  "videoEditing": "Actual PTY events replayed in recorded order; long output events scroll progressively; idle waits limited to 3 seconds; completed output held for reading",
+  "chapters": [
+    {
+      "features": [
+        "F09"
+      ],
+      "title": "Start the conversational terminal",
+      "startSeconds": 0.0,
+      "actualElapsedSeconds": 41.844,
+      "endSeconds": 10.4
+    },
+    {
+      "features": [
+        "F01",
+        "F09"
+      ],
+      "title": "Refuse a page outside every workspace",
+      "startSeconds": 10.4,
+      "actualElapsedSeconds": 0.016,
+      "endSeconds": 18.1
+    },
+    {
+      "features": [
+        "F01",
+        "F09",
+        "F13",
+        "F14"
+      ],
+      "title": "Add only the exact host and resume the one-URL scan",
+      "startSeconds": 18.1,
+      "actualElapsedSeconds": 43.231,
+      "endSeconds": 39.3
+    },
+    {
+      "features": [
+        "F09",
+        "F13",
+        "F14"
+      ],
+      "title": "Retrieve the saved result",
+      "startSeconds": 39.3,
+      "actualElapsedSeconds": 0.023,
+      "endSeconds": 54.9
+    },
+    {
+      "features": [
+        "F09",
+        "F13"
+      ],
+      "title": "Reconstruct the exact execution-witness payload",
+      "startSeconds": 54.9,
+      "actualElapsedSeconds": 0.037,
+      "endSeconds": 65.8
+    },
+    {
+      "features": [
+        "F10",
+        "F13",
+        "F14"
+      ],
+      "title": "Run the CSP-protected synthetic control",
+      "startSeconds": 65.8,
+      "actualElapsedSeconds": 25.649,
+      "endSeconds": 85.5
+    },
+    {
+      "features": [
+        "F09",
+        "F10",
+        "F13"
+      ],
+      "title": "Do not promote reflection to a confirmed payload",
+      "startSeconds": 85.5,
+      "actualElapsedSeconds": 0.006,
+      "endSeconds": 93.3
+    },
+    {
+      "features": [
+        "F09",
+        "F10"
+      ],
+      "title": "Show the bounded conversation commands",
+      "startSeconds": 93.3,
+      "actualElapsedSeconds": 0.003,
+      "endSeconds": 105.5
+    },
+    {
+      "features": [
+        "F09",
+        "F10"
+      ],
+      "title": "Refuse shell-like input without execution",
+      "startSeconds": 105.5,
+      "actualElapsedSeconds": 0.001,
+      "endSeconds": 112.9
+    },
+    {
+      "features": [
+        "F10",
+        "F15"
+      ],
+      "title": "Clear the chat's ephemeral session",
+      "startSeconds": 112.9,
+      "actualElapsedSeconds": 0.0,
+      "endSeconds": 120.3
+    },
+    {
+      "features": [
+        "F09"
+      ],
+      "title": "Exit the conversational terminal",
+      "startSeconds": 120.3,
+      "actualElapsedSeconds": 0.295,
+      "endSeconds": 125.3
+    }
+  ],
+  "coverageLimitations": [
+    "Uses the bundled /auto and /csp loopback fixtures, not a complete Harbor Desk crawl.",
+    "Local-model use was explicitly disabled; this recording demonstrates the deterministic fallback.",
+    "The clear-session command is shown with an empty session; this is not evidence of interactive sign-in or authenticated session capture.",
+    "No audio narration; feature labels and exact terminal output appear on screen."
+  ]
+}
