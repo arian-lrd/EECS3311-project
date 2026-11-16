@@ -1,0 +1,83 @@
+package ca.yorku.eecs3311.huntassist.presentation.cli;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class ChatIntentParserTest {
+    private final ChatIntentParser parser = new ChatIntentParser();
+
+    @Test
+    void understandsNaturalXssRequestsWithoutTurningThemIntoCommands() {
+        assertThat(parser.parse("Please test https://shop.example.test/search?q=coat for XSS"))
+                .isEqualTo(new ChatIntentParser.Scan(
+                        "https://shop.example.test/search?q=coat", "xss"));
+        assertThat(parser.parse("Can you assess http://127.0.0.1:8787/reflect?q=hello for cross-site scripting?"))
+                .isEqualTo(new ChatIntentParser.Scan(
+                        "http://127.0.0.1:8787/reflect?q=hello", "xss"));
+        assertThat(parser.parse("Look for XSS on https://shop.example.test/search?q=coat"))
+                .isEqualTo(new ChatIntentParser.Scan(
+                        "https://shop.example.test/search?q=coat", "xss"));
+    }
+
+    @Test
+    void requiresOneExplicitUrlAndAnExplicitSupportedBugType() {
+        assertThat(parser.parse("test for xss")).isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("test https://one.example.test https://two.example.test for xss"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("test https://example.test for sql injection"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("https://example.test/search?q=hello"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("test https://user:secret@example.test/ for xss"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+    }
+
+    @Test
+    void recognizesSessionNavigationPhrases() {
+        assertThat(parser.parse("list my workspaces"))
+                .isEqualTo(ChatIntentParser.Simple.LIST_WORKSPACES);
+        assertThat(parser.parse("which workspace am I using?"))
+                .isEqualTo(ChatIntentParser.Simple.CURRENT_WORKSPACE);
+        assertThat(parser.parse("use workspace Local lab"))
+                .isEqualTo(new ChatIntentParser.SelectWorkspace("Local lab"));
+        assertThat(parser.parse("show me the latest scan result"))
+                .isEqualTo(ChatIntentParser.Simple.SHOW_LAST_RESULT);
+        assertThat(parser.parse("show payloads"))
+                .isEqualTo(ChatIntentParser.Simple.SHOW_LAST_PAYLOADS);
+        assertThat(parser.parse("what payloads did you use?"))
+                .isEqualTo(ChatIntentParser.Simple.SHOW_LAST_PAYLOADS);
+        assertThat(parser.parse("which payload found the bug?"))
+                .isEqualTo(ChatIntentParser.Simple.SHOW_LAST_PAYLOADS);
+        assertThat(parser.parse("add it to the scope"))
+                .isEqualTo(ChatIntentParser.Simple.ADD_PENDING_SCOPE);
+        assertThat(parser.parse("include that host in scope"))
+                .isEqualTo(ChatIntentParser.Simple.ADD_PENDING_SCOPE);
+        assertThat(parser.parse("please allow this site in the workspace"))
+                .isEqualTo(ChatIntentParser.Simple.ADD_PENDING_SCOPE);
+        assertThat(parser.parse("use session file '/private/path/session.json'"))
+                .isEqualTo(new ChatIntentParser.SessionFile("/private/path/session.json"));
+        assertThat(parser.parse("clear the session"))
+                .isEqualTo(ChatIntentParser.Simple.CLEAR_SESSION);
+        assertThat(parser.parse("sign me in at https://shop.example.test/login"))
+                .isEqualTo(new ChatIntentParser.SignIn("https://shop.example.test/login"));
+        assertThat(parser.parse("log in https://shop.example.test/auth"))
+                .isEqualTo(new ChatIntentParser.SignIn("https://shop.example.test/auth"));
+        assertThat(parser.parse("what can you do?"))
+                .isEqualTo(ChatIntentParser.Simple.HELP);
+        assertThat(parser.parse("goodbye"))
+                .isEqualTo(ChatIntentParser.Simple.EXIT);
+    }
+
+    @Test
+    void neverTreatsShellOrCodeAsAnAction() {
+        assertThat(parser.parse("curl https://example.test/search?q=hello"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("rm -rf local-data"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("test https://example.test/ for xss && rm -rf local-data"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("Runtime.getRuntime().exec('whoami')"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+    }
+}

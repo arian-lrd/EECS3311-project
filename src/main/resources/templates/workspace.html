@@ -20,9 +20,13 @@
         <a th:href="@{/projects/{id}/inventory(id=${project.id})}" th:attr="aria-current=${view == 'inventory' ? 'page' : null}">Endpoint inventory</a>
         <a th:href="@{/projects/{id}/compare(id=${project.id})}" th:attr="aria-current=${view == 'compare' ? 'page' : null}">Compare profiles</a>
         <a th:href="@{/projects/{id}/knowledge(id=${project.id})}" th:attr="aria-current=${view == 'knowledge' ? 'page' : null}">Remediation notes</a>
+        <a th:href="@{/projects/{id}/playbook(id=${project.id})}" th:attr="aria-current=${view == 'playbook' ? 'page' : null}">Test playbook</a>
+        <a th:href="@{/projects/{id}/testing(id=${project.id})}" th:attr="aria-current=${view == 'testing' ? 'page' : null}">Test a page</a>
         <a th:href="@{/projects/{id}/review(id=${project.id})}" th:attr="aria-current=${view == 'review' ? 'page' : null}">Defensive review</a>
+        <a th:href="@{/projects/{id}/source-review(id=${project.id})}" th:attr="aria-current=${view == 'source-review' ? 'page' : null}">Source review</a>
         <a th:href="@{/projects/{id}/coverage(id=${project.id})}" th:attr="aria-current=${view == 'coverage' ? 'page' : null}">Coverage</a>
     </nav>
+    <a class="workspace-back" th:href="@{/memory}">Vulnerability memory</a>
     <a class="workspace-back" th:href="@{/}">← All workspaces</a>
     <span class="local-status"><span aria-hidden="true"></span> Local workspace</span>
 </aside>
@@ -135,7 +139,11 @@
             <section class="panel" id="evidence" th:if="${selectedEndpoint != null}">
                 <div class="panel-heading">
                     <h2>Recorded observations</h2>
-                    <a class="button secondary" th:href="@{/projects/{id}/review(id=${project.id},endpoint=${selectedEndpoint})}">Review endpoint</a>
+                    <div class="actions">
+                        <a class="button secondary" th:href="@{/projects/{id}/review(id=${project.id},endpoint=${selectedEndpoint})}">Review endpoint</a>
+                        <a class="button secondary" th:href="@{/projects/{id}/testing(id=${project.id},endpoint=${selectedEndpoint})}">Test this page</a>
+                        <a class="button secondary" th:href="@{/projects/{id}/source-review(id=${project.id})}">Review template source</a>
+                    </div>
                 </div>
                 <p class="muted" th:text="|Endpoint ${selectedEndpoint}|">Endpoint identifier</p>
                 <p class="muted" th:if="${observationCount > 250}">Showing the first 250 observations. Use the CLI for a full export of sanitized metadata.</p>
@@ -198,7 +206,10 @@
         </div>
 
         <div th:case="'knowledge'" th:insert="~{workbench-views :: knowledge}"></div>
+        <div th:case="'playbook'" th:insert="~{workbench-views :: playbook}"></div>
+        <div th:case="'testing'" th:insert="~{testing :: testing}"></div>
         <div th:case="'review'" th:insert="~{workbench-views :: review}"></div>
+        <div th:case="'source-review'" th:insert="~{workbench-views :: sourceReview}"></div>
         <div th:case="'coverage'" th:insert="~{workbench-views :: coverage}"></div>
     </div>
 </main>

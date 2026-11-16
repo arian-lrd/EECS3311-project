@@ -63,9 +63,10 @@ class BrowserSessionProtection implements WebMvcConfigurer {
                                 submitted.getBytes(StandardCharsets.UTF_8))) {
                     return forbidden(response, "Open the workspace again and resubmit the form.");
                 }
+                request.setAttribute("csrfToken", expected);
                 return true;
             }
-        }).addPathPatterns("/", "/projects", "/projects/**");
+        }).addPathPatterns("/", "/projects", "/projects/**", "/memory", "/memory/**");
     }
 
     private static boolean forbidden(HttpServletResponse response, String message) throws java.io.IOException {

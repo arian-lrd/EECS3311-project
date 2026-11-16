@@ -123,6 +123,15 @@ public class EvidenceService {
                 (rs, row) -> mapImport(rs, false), projectId);
     }
 
+    /** Associates a full request with its saved route without pretending metadata retains exact request values. */
+    public boolean correspondsToGetEndpoint(UUID projectId, UUID endpointId, String url) {
+        evidence(projectId, endpointId);
+        var route = EvidenceNormalizer.route("GET", url, 200);
+        return route.isPresent() && inventory(projectId).stream().anyMatch(endpoint -> endpoint.id().equals(endpointId)
+                && endpoint.host().equals(route.get().host()) && endpoint.method().equals("GET")
+                && endpoint.path().equals(route.get().path()));
+    }
+
     public List<Observation> evidence(UUID projectId, UUID endpointId) {
         projects.require(projectId);
         List<Observation> observations = jdbc.query("""

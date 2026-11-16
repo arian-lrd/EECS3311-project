@@ -93,6 +93,9 @@ small { display: block; color: var(--muted); font-size: .82rem; font-weight: 400
 .token-list code { display: inline-block; border: 1px solid var(--line); border-radius: 5px; padding: .08rem .35rem; background: var(--field); }
 .muted { color: var(--muted); }
 .preserve { white-space: pre-wrap; }
+.testing-evidence { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 25rem; overflow: auto; padding: .75rem; background: var(--field); border: 1px solid var(--line); border-radius: 7px; }
+.memory-page .preserve { overflow-wrap: anywhere; max-height: 40rem; overflow: auto; }
+.memory-page .sidebar { align-self: start; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
 
 .fields { display: grid; gap: .83rem; }
 .fields > button, .fields > .button { justify-self: start; }
@@ -140,6 +143,8 @@ summary { color: var(--accent); cursor: pointer; }
 @media (max-width: 800px) {
     .workspace-shell { grid-template-columns: minmax(0, 1fr); }
     .sidebar { border-right: 0; border-bottom: 1px solid var(--line); padding: .8rem 1rem; gap: .6rem; }
+    .memory-page .sidebar { position: static; max-height: none; }
+    .memory-page .nav { max-height: 12rem; overflow-y: auto; }
     .workspace-context { padding: .45rem .25rem 0; }
     .nav { flex-direction: row; flex-wrap: wrap; gap: .18rem; }
     .sidebar > .local-status { display: none; }

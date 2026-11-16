@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="testing">
+    <header class="page-header">
+        <p class="eyebrow">Discover · test · observe · learn</p>
+        <h1>Scan a site for XSS</h1>
+        <p>Give HuntAssist one authorized starting page. It follows a bounded exact-origin crawl, finds likely inputs—including controls rendered by same-origin GET APIs—checks them with harmless markers, and applies relevant techniques from your XSS memory.</p>
+    </header>
+
+    <section class="panel">
+        <div class="panel-heading"><h2>Quick XSS scan</h2><span class="tag">Recommended</span></div>
+        <p>Give HuntAssist a starting page. It discovers nearby pages and inputs, uses your XSS memory, and verifies execution in a browser. Eligible search forms and simple comment/message forms are supported; stored checks create canary entries and inspect a later page load.</p>
+        <details><summary>Sign in with a private browser <span class="optional">optional</span></summary>
+            <p>HuntAssist opens a separate browser. Complete the site's login, MFA, or SSO yourself, then close every sign-in window. In-scope cookies and site storage stay in memory for this workspace and are reused automatically. Password and form values are not collected, and captured session state is not written to HuntAssist's database.</p>
+            <form method="post" th:action="@{/projects/{id}/testing/session/login(id=${project.id})}" class="fields">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                <label>Sign-in URL <input name="loginUrl" type="url" required maxlength="8192" placeholder="https://authorized.example/login" autocomplete="off"></label>
+                <button type="submit" class="secondary">Open sign-in browser</button>
+            </form>
+            <form method="post" th:action="@{/projects/{id}/testing/session/clear(id=${project.id})}">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                <button type="submit" class="secondary">Clear captured session</button>
+            </form>
+        </details>
+        <form method="post" th:action="@{/projects/{id}/testing/scans(id=${project.id})}" class="fields">
+            <input type="hidden" name="_csrf" th:value="${csrfToken}">
+            <label>Starting page URL <input name="url" type="url" th:value="${testingUrl}" required maxlength="8192" placeholder="http://127.0.0.1:8787/discover" autocomplete="off" aria-describedby="quick-scan-help"></label>
+            <small id="quick-scan-help">The host must already be included in this workspace. Only use pages the program author has authorized you to test.</small>
+            <details><summary>Use an existing signed-in session <span class="optional">optional</span></summary>
+                <p>These values are used only while this scan runs. They are not stored or shown again.</p>
+                <label>Cookie header <span class="optional">optional</span><input type="password" name="cookie" autocomplete="off" maxlength="4096"></label>
+                <label>Authorization header <span class="optional">optional</span><input type="password" name="authorization" autocomplete="off" maxlength="4096"></label>
+            </details>
+            <button type="submit">Scan this site for XSS</button>
+        </form>
+        <p class="muted">Up to 24 pages, three link levels, and 90 seconds of discovery. At most three eligible POST forms are tested. Stored test content may remain until you remove it. Account changes, payments, uploads, ambiguous forms, and other origins are excluded.</p>
+    </section>
+
+    <section class="panel" id="scan-result" th:if="${testingScan != null}">
+        <div class="panel-heading"><h2>Automatic scan result</h2><span class="tag" th:text="${#strings.replace(testingScan.status, '_', ' ')}">Completed</span></div>
+        <p><strong>Page:</strong> <code th:text="${testingScan.pageUrl}">Page URL</code></p>
+        <dl class="details compact">
+            <dt>Inputs discovered</dt><dd th:text="${testingScan.discoveredCount}">0</dd>
+            <dt>Reflected inputs</dt><dd th:text="${testingScan.reflectedCount()}">0</dd>
+            <dt>Memory-backed tests run</dt><dd th:text="${testingScan.testedCount()}">0</dd>
+            <dt>Browser execution observed</dt><dd th:text="${testingScan.executionObservedCount()}">0</dd>
+            <dt>Scan</dt><dd><code th:text="${testingScan.id}">Scan ID</code></dd>
+        </dl>
+        <p>“Browser execution observed” means a unique witness ran for that input and context. Reflection alone is a lead; a negative result does not establish that the page is safe.</p>
+        <ul th:unless="${#lists.isEmpty(testingScan.warnings)}"><li th:each="warning : ${testingScan.warnings}" th:text="${warning}">Coverage limit</li></ul>
+        <p class="empty" th:if="${#lists.isEmpty(testingScan.attempts)}">No supported input was available for a harmless marker check.</p>
+        <ol class="review-list" th:unless="${#lists.isEmpty(testingScan.attempts)}">
+            <li th:each="attempt : ${testingScan.attempts}">
+                <div class="panel-heading"><h3 th:text="${#strings.isEmpty(attempt.parameter) ? 'URL fragment' : attempt.parameter}">Input</h3><span class="tag" th:text="${#strings.replace(attempt.status, '_', ' ')}">Status</span></div>
+                <p><code th:text="${attempt.url}">Candidate URL</code></p>
+                <p><span class="tag" th:text="${attempt.source}">Source</span>
+                    <span class="tag" th:unless="${#strings.isEmpty(attempt.context)}" th:text="${#strings.replace(attempt.context, '_', ' ')}">Context</span></p>
+                <p th:if="${attempt.executionObserved}"><strong>Unique browser execution was observed for this memory-backed test.</strong></p>
+                <p th:if="${attempt.planId != null}"><a th:href="@{/projects/{id}/testing(id=${project.id},plan=${attempt.planId})} + '#test-plan'">Review its test plan</a></p>
+                <p th:if="${attempt.runId != null}"><a th:href="@{/projects/{id}/testing(id=${project.id},run=${attempt.runId})} + '#test-result'">Open its browser evidence</a></p>
+                <ul th:unless="${#lists.isEmpty(attempt.notes)}"><li th:each="note : ${attempt.notes}" th:text="${note}">Observation</li></ul>
+            </li>
+        </ol>
+    </section>
+
+    <details class="panel">
+        <summary><strong>Advanced testing controls</strong> — choose exact requests, parameters, contexts, plans, and sessions yourself</summary>
+    <section class="panel">
+        <details><summary>Choose a request from Burp XML or HAR</summary>
+            <p>Upload the capture to select an exact GET URL and its parameters. This reads the file locally without sending requests. Session headers and request bodies are not imported for execution.</p>
+            <form method="post" enctype="multipart/form-data" th:action="@{/projects/{id}/testing/capture(id=${project.id})}" class="fields">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                <label>Capture file <input type="file" name="file" required></label>
+                <button type="submit" class="secondary">Read request choices</button>
+            </form>
+        </details>
+        <div th:if="${capturedChoices != null}">
+            <p th:text="|${#lists.size(capturedChoices.requests)} choices from ${capturedChoices.totalEntries} entries. Skipped: ${capturedChoices.skippedUnsupported} unsupported, ${capturedChoices.skippedOutOfScope} out of scope, ${capturedChoices.skippedInvalid} invalid. Omitted beyond the limit: ${capturedChoices.omitted}.|">Capture selection counts</p>
+            <ol class="review-list"><li th:each="choice : ${capturedChoices.requests}">
+                <p><span class="tag" th:text="|Entry ${choice.sourceIndex} · ${choice.method}|">Capture entry</span> <code th:text="${choice.url}">Full captured URL</code></p>
+                <p class="muted" th:unless="${#strings.isEmpty(choice.limitation)}" th:text="${choice.limitation}">Capture limitation</p>
+                <form method="post" th:action="@{/projects/{id}/testing/choose(id=${project.id})}" class="form-grid">
+                    <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                    <input type="hidden" name="url" th:value="${choice.url}">
+                    <label>Query parameter <select name="parameter"><option value="">Choose later / use fragment</option><option th:each="name : ${choice.queryParameters}" th:value="${name}" th:text="${name}">q</option></select></label>
+                    <button type="submit" class="secondary">Use this request</button>
+                </form>
+            </li></ol>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading"><h2>Prepare a test plan</h2></div>
+        <p>Planning reads your memory and prepares probes. Website requests begin only when you run the saved plan.</p>
+        <form method="post" th:action="@{/projects/{id}/testing/plans(id=${project.id})}" class="fields">
+            <input type="hidden" name="_csrf" th:value="${csrfToken}">
+            <div class="form-grid two-fields">
+                <label>Bug type <select name="module" required>
+                    <option th:each="module : ${testingModules}" th:value="${module.id}" th:text="${module.title}">XSS</option>
+                </select></label>
+                <label>Captured endpoint <span class="optional">optional</span><select name="endpoint">
+                    <option value="">No captured endpoint selected</option>
+                    <option th:each="item : ${testingEndpoints}" th:value="${item.id}"
+                            th:selected="${item.id == testingEndpoint}" th:text="|${item.method} ${item.host}${item.path}|">Captured route</option>
+                </select></label>
+            </div>
+            <label>Full page URL <input name="url" type="url" th:value="${testingUrl}" required maxlength="8192" placeholder="http://127.0.0.1:8787/reflect?q=hello" autocomplete="off" aria-describedby="testing-url-help"></label>
+            <small id="testing-url-help">Paste the complete GET URL from Burp, including its port and query values. The captured inventory contains only normalized routes, so it cannot reconstruct the original request. Keep credentials out of the URL; supply a session only when running.</small>
+            <div class="form-grid">
+                <label>Input location <select name="location"><option value="QUERY">Query parameter</option><option value="FRAGMENT">URL fragment</option></select></label>
+                <label>Parameter name <span class="optional">query only</span><input name="parameter" th:value="${testingParameter}" maxlength="120" placeholder="q" autocomplete="off"></label>
+                <label>Known rendering context <select name="contextHint"><option th:each="hint : ${testingContexts}" th:value="${hint}" th:text="${#strings.replace(hint, '_', ' ')}">AUTO</option></select></label>
+            </div>
+            <small>For query inputs, the named parameter must occur once in the URL. Fragment testing replaces the complete fragment, is limited to DOM HTML recipes, and leaves the parameter name blank. AUTO prepares supported context checks when the sink is not yet known.</small>
+            <button type="submit">Prepare plan from memory</button>
+        </form>
+    </section>
+    </details>
+
+    <section class="panel" id="test-result" th:if="${testingRun != null}">
+        <div class="panel-heading"><h2>Test result</h2><span class="tag" th:text="${#strings.replace(testingRun.status, '_', ' ')}">Result</span></div>
+        <p><strong>Run:</strong> <code th:text="${testingRun.id}">Run ID</code></p>
+        <p class="muted" th:text="|Started ${testingRun.startedAt} · finished ${testingRun.finishedAt}|">Run times</p>
+        <p>Confirmed execution requires this run's unique browser proof. A reflection alone is a lead, and no observed execution does not establish that the page is safe.</p>
+        <ul th:unless="${#lists.isEmpty(testingRun.warnings)}"><li th:each="warning : ${testingRun.warnings}" th:text="${warning}">Coverage limit</li></ul>
+        <ol class="review-list">
+            <li th:each="outcome : ${testingRun.outcomes}">
+                <div class="panel-heading"><h3 th:text="${outcome.title}">Probe</h3><span class="tag" th:text="${#strings.replace(outcome.outcome, '_', ' ')}">Outcome</span></div>
+                <dl class="details compact">
+                    <dt>Request</dt><dd><code th:text="${outcome.requestUrl}">Test URL</code></dd>
+                    <dt>HTTP status</dt><dd th:text="${outcome.httpStatus == 0 ? 'No response recorded' : outcome.httpStatus}">200</dd>
+                    <dt>Reflection observed</dt><dd th:text="${outcome.reflected ? 'Yes' : 'No'}">No</dd>
+                    <dt>Unique execution proof</dt><dd th:text="${outcome.executed ? 'Observed in the browser' : 'Not observed'}">Not observed</dd>
+                    <dt>Requests</dt><dd th:text="|${outcome.requestCount} attempted · ${outcome.blockedRequests} blocked|">Requests</dd>
+                </dl>
+                <details th:unless="${#strings.isEmpty(outcome.responseExcerpt)}"><summary>Response evidence</summary><pre class="testing-evidence" th:text="${outcome.responseExcerpt}">Response excerpt</pre></details>
+                <details th:unless="${#strings.isEmpty(outcome.domExcerpt)}"><summary>Browser DOM evidence</summary><pre class="testing-evidence" th:text="${outcome.domExcerpt}">DOM excerpt</pre></details>
+                <ul th:unless="${#lists.isEmpty(outcome.diagnostics)}"><li th:each="diagnostic : ${outcome.diagnostics}" th:text="${diagnostic}">Diagnostic</li></ul>
+            </li>
+        </ol>
+        <p th:if="${testingRun.lessonId != null and !#strings.isEmpty(testingRun.lessonId)}">A draft lesson was saved from this run. <a th:href="@{/memory/{type}(type=${testingPlan.bugType})} + '#lessons'">Review it in memory</a> before accepting it for future use. <code th:text="${testingRun.lessonId}">Lesson ID</code></p>
+    </section>
+
+    <section class="panel" id="test-plan" th:if="${testingPlan != null}">
+        <div class="panel-heading"><h2>Saved test plan</h2><span class="tag" th:text="${#strings.replace(testingPlan.plannerStatus, '_', ' ')}">Planning status</span></div>
+        <p th:if="${testingPlan.plannerStatus == 'MODEL_COMPILED'}">The local model proposed constrained recipes from your cited memory. Java validated them and created the executable previews below.</p>
+        <p th:if="${testingPlan.plannerStatus == 'MODEL_PARTIAL'}">The local model proposed constrained recipes, but some note-backed techniques could not be represented or were rejected. Only the Java-validated recipes below can run.</p>
+        <p th:if="${testingPlan.plannerStatus == 'MEMORY_RULES_MODEL_DISABLED'}">No local planning model was configured, so Java prepared a limited fallback set from matching memory terms.</p>
+        <p th:if="${testingPlan.plannerStatus == 'MEMORY_RULES_MODEL_UNAVAILABLE'}">The configured local model could not be reached, so Java prepared a limited fallback set.</p>
+        <p th:if="${testingPlan.plannerStatus == 'MEMORY_RULES_MODEL_INVALID'}">The configured local model did not return valid constrained recipes, so Java prepared a limited fallback set.</p>
+        <dl class="details compact">
+            <dt>Target</dt><dd><code th:text="${testingPlan.url}">Target URL</code></dd>
+            <dt>Input</dt><dd th:text="|${testingPlan.location} ${testingPlan.parameter}|">Input location</dd>
+            <dt>Context</dt><dd th:text="${#strings.replace(testingPlan.contextHint, '_', ' ')}">AUTO</dd>
+            <dt>Memory used</dt><dd><a th:href="@{/memory/{type}(type=${testingPlan.bugType})}" th:text="|${#strings.toUpperCase(testingPlan.bugType)} revision ${testingPlan.memoryRevision}|">Memory revision</a></dd>
+            <dt>Request limit</dt><dd th:text="${testingPlan.maxRequests}">Limit</dd>
+            <dt>Plan</dt><dd><code th:text="${testingPlan.id}">Plan ID</code></dd>
+            <dt>Created</dt><dd th:text="${testingPlan.createdAt}">Created</dd>
+        </dl>
+        <ul th:unless="${#lists.isEmpty(testingPlan.warnings)}"><li th:each="warning : ${testingPlan.warnings}" th:text="${warning}">Plan qualification</li></ul>
+        <h3>Selected tests</h3>
+        <p>The model can choose only a finite recipe—not executable code. Java renders the exact preview and replaces <code>{{NONCE}}</code> with a fresh run-specific proof. Text from your notes is never executed directly.</p>
+        <ol class="review-list">
+            <li th:each="probe : ${testingPlan.probes}">
+                <h3 th:text="${probe.title}">Probe title</h3>
+                <p th:text="${probe.rationale}">Why this test was selected</p>
+                <p><span class="tag" th:text="${probe.context}">Context</span>
+                    <span class="tag" th:text="${#strings.replace(probe.origin, '_', ' ')}">Origin</span>
+                    <code th:text="${probe.id}">Probe ID</code></p>
+                <pre class="testing-evidence" th:text="${probe.payloadTemplate}">Probe template</pre>
+                <p class="muted" th:text="|Memory references: ${#strings.listJoin(probe.referenceIds, ', ')}|">References</p>
+                <details><summary>Validated recipe identity</summary>
+                    <p>Fingerprint: <code th:text="${probe.recipeFingerprint}">Recipe fingerprint</code></p>
+                    <pre class="testing-evidence" th:text="${probe.recipeSpec}">Canonical recipe</pre>
+                </details>
+            </li>
+        </ol>
+        <details><summary>Memory references and source versions</summary>
+            <ul class="citation-list"><li th:each="reference : ${testingPlan.references}">
+                <strong th:text="${reference.title}">Reference title</strong>
+                <small th:text="|${reference.kind} · ${reference.id}|">Reference identity</small>
+                <ul><li th:each="sourceId : ${reference.sourceIds}"><a th:href="@{/memory/{type}(type=${testingPlan.bugType},source=${sourceId})} + '#original'" th:text="${sourceId}">Source</a> <code th:text="${reference.sourceHashes[sourceId]}">Source fingerprint</code></li></ul>
+            </li></ul>
+        </details>
+        <h3>Run the saved plan</h3>
+        <p th:if="${testingPlan.form == null}">The browser will send these GET requests to the scoped target. It uses a new isolated session and blocks off-origin traffic. Only run against pages you are permitted to test.</p>
+        <p th:if="${testingPlan.form != null}">The browser reloads and checks the form before each submission. The plan has at most two active probes plus a marker baseline. Content forms are checked on a later GET page load; test entries may remain. AJAX and arbitrary multi-step workflows are not covered.</p>
+        <form method="post" th:action="@{/projects/{project}/testing/plans/{plan}/run(project=${project.id},plan=${testingPlan.id})}" class="fields">
+            <input type="hidden" name="_csrf" th:value="${csrfToken}">
+            <details><summary>Supply a session for this run</summary>
+                <p>Optional session values are passed to the runner for this run and are not saved in the plan. They are never prefilled on this page.</p>
+                <label>Cookie header <span class="optional">optional</span><input type="password" name="cookie" autocomplete="off" maxlength="4096"></label>
+                <label>Authorization header <span class="optional">optional</span><input type="password" name="authorization" autocomplete="off" maxlength="4096"></label>
+            </details>
+            <button type="submit" th:disabled="${#lists.isEmpty(testingPlan.probes)}">Run these tests</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading"><h2>Automatic scan history</h2><span class="count" th:text="${#lists.size(testingScans)}">0</span></div>
+        <p class="empty" th:if="${#lists.isEmpty(testingScans)}">One-click scans appear here after they finish.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(testingScans)}"><table>
+            <thead><tr><th>Started</th><th>Page</th><th>Status</th><th>Inputs</th><th>Scan</th></tr></thead>
+            <tbody><tr th:each="item : ${testingScans}"><td th:text="${item.startedAt}">Time</td><td><code th:text="${item.pageUrl}">URL</code></td><td th:text="${#strings.replace(item.status, '_', ' ')}">Status</td><td th:text="${item.discoveredCount}">0</td><td><a th:href="@{/projects/{id}/testing(id=${project.id},scan=${item.id})} + '#scan-result'">Open scan</a></td></tr></tbody>
+        </table></div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading"><h2>Run history</h2><span class="count" th:text="${#lists.size(testingRuns)}">0</span></div>
+        <p class="empty" th:if="${#lists.isEmpty(testingRuns)}">Runs appear here after you execute a saved plan.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(testingRuns)}"><table>
+            <thead><tr><th>Started</th><th>Outcome</th><th>Probe results</th><th>Run</th></tr></thead>
+            <tbody><tr th:each="item : ${testingRuns}"><td th:text="${item.startedAt}">Time</td><td th:text="${#strings.replace(item.status, '_', ' ')}">Outcome</td><td th:text="${#lists.size(item.outcomes)}">0</td><td><a th:href="@{/projects/{id}/testing(id=${project.id},run=${item.id})} + '#test-result'" th:text="${item.id}">Open run</a></td></tr></tbody>
+        </table></div>
+    </section>
+    <section class="panel">
+        <div class="panel-heading"><h2>Saved plans</h2><span class="count" th:text="${#lists.size(testingPlans)}">0</span></div>
+        <p class="empty" th:if="${#lists.isEmpty(testingPlans)}">Prepare a plan to select methods from your memory.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(testingPlans)}"><table>
+            <thead><tr><th>Created</th><th>Target</th><th>Input</th><th>Plan</th></tr></thead>
+            <tbody><tr th:each="item : ${testingPlans}"><td th:text="${item.createdAt}">Time</td><td><code th:text="${item.url}">URL</code></td><td th:text="|${item.location} ${item.parameter}|">Input</td><td><a th:href="@{/projects/{id}/testing(id=${project.id},plan=${item.id})} + '#test-plan'">Review plan</a></td></tr></tbody>
+        </table></div>
+    </section>
+</div>
+</body>
+</html>

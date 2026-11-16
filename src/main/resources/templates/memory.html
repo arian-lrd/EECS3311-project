@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${memoryState == null ? 'Vulnerability memory · HuntAssist' : #strings.toUpperCase(memoryState.bugType) + ' memory · HuntAssist'}">Vulnerability memory · HuntAssist</title>
+    <link rel="stylesheet" th:href="@{/huntassist.css}">
+</head>
+<body class="workspace-shell memory-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<aside class="sidebar">
+    <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">H</span> HuntAssist</a>
+    <div class="workspace-context"><p class="eyebrow">Personal knowledge</p><strong>Vulnerability memory</strong></div>
+    <nav aria-label="Memory libraries" class="nav">
+        <a th:href="@{/memory}" th:attr="aria-current=${memoryState == null ? 'page' : null}">All bug types</a>
+        <a th:each="library : ${libraries}" th:href="@{/memory/{type}(type=${library.bugType})}"
+           th:attr="aria-current=${memoryState != null and memoryState.bugType == library.bugType ? 'page' : null}"
+           th:text="${#strings.toUpperCase(#strings.replace(library.bugType, '-', ' '))}">XSS</a>
+    </nav>
+    <a class="workspace-back" th:href="@{/}">← All workspaces</a>
+    <span class="local-status"><span aria-hidden="true"></span> Local memory</span>
+</aside>
+<main id="main" class="workspace-main" tabindex="-1">
+    <div class="notice" role="status" th:if="${notice != null}" th:text="${notice}">Memory saved.</div>
+
+    <header class="page-header">
+        <p class="eyebrow">Originals · methodologies · lessons</p>
+        <h1 th:text="${memoryState == null ? 'Vulnerability memory' : #strings.toUpperCase(memoryState.bugType) + ' memory'}">Vulnerability memory</h1>
+        <p th:if="${memoryState == null}">Your notes and experience, organized by bug type and available across workspaces.</p>
+        <p th:unless="${memoryState == null}" th:text="|Revision ${memoryState.revision} · updated ${memoryState.updatedAt}|">Revision and last update</p>
+    </header>
+
+    <p>Completed playbook results with your testing notes are added as draft lessons at startup and within 30 seconds while HuntAssist is running. Review and accept useful lessons before they guide future reviews.</p>
+    <p th:if="${learningStatus.pending > 0}" th:text="|${learningStatus.pending} testing result(s) waiting to be added to memory; ${learningStatus.retrying} waiting for another attempt.|">Pending lessons</p>
+
+    <section class="panel" th:if="${memoryState == null}">
+        <div class="panel-heading"><h2>Memory libraries</h2><span class="count" th:text="${#lists.size(libraries)}">0</span></div>
+        <p class="empty" th:if="${#lists.isEmpty(libraries)}">Import a memory bundle or teach your first lesson to begin. Each bug type keeps its own original sources, structured methods, and lessons.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(libraries)}">
+            <table>
+                <thead><tr><th scope="col">Bug type</th><th scope="col">Sources</th><th scope="col">Methods</th><th scope="col">Lessons</th><th scope="col">Revision</th></tr></thead>
+                <tbody><tr th:each="library : ${libraries}">
+                    <th scope="row"><a th:href="@{/memory/{type}(type=${library.bugType})}" th:text="${#strings.toUpperCase(library.bugType)}">XSS</a></th>
+                    <td class="number" th:text="${library.sources}">0</td>
+                    <td class="number" th:text="${library.methods}">0</td>
+                    <td class="number" th:text="${library.lessons}">0</td>
+                    <td class="number" th:text="${library.revision}">1</td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel" th:if="${memoryState == null}">
+        <div class="panel-heading"><h2>Import notes and structured knowledge</h2></div>
+        <form method="post" enctype="multipart/form-data" th:action="@{/memory/import}" class="fields">
+            <input type="hidden" name="_csrf" th:value="${csrfToken}">
+            <label>Memory bundle <input type="file" name="file" accept=".json,application/json" required></label>
+            <small>A bundle contains original source text, source links, and the structured interpretation for one bug type. New imports retain previous revisions.</small>
+            <button type="submit">Import memory bundle</button>
+        </form>
+    </section>
+
+    <section class="panel" th:if="${memoryState == null}">
+        <div class="panel-heading"><h2>Teach a bug type</h2></div>
+        <p>Add a lesson to an existing library or start a new bug type.</p>
+        <form method="post" th:action="@{/memory/teach}" class="fields">
+            <input type="hidden" name="_csrf" th:value="${csrfToken}">
+            <label>Bug type <input name="bugType" required maxlength="50" pattern="[a-z][a-z0-9-]*" placeholder="xss, idor, or another bug type"></label>
+            <small>Use lowercase letters, numbers, and hyphens.</small>
+            <label>Lesson title <input name="title" required maxlength="1000" placeholder="What we learned"></label>
+            <label>Explanation or correction <textarea name="text" required rows="5" maxlength="100000" placeholder="Describe the technique, context, and what should change in future reviews."></textarea></label>
+            <button type="submit">Save lesson for review</button>
+        </form>
+    </section>
+
+    <th:block th:if="${memoryState != null}">
+        <div class="metrics">
+            <a class="metric" href="#sources"><strong th:text="${#lists.size(memoryState.sources)}">0</strong><span>Original sources</span></a>
+            <a class="metric" href="#methods"><strong th:text="${#lists.size(memoryState.methods)}">0</strong><span>Structured methods</span></a>
+            <a class="metric" href="#lessons"><strong th:text="${#lists.size(memoryState.lessons)}">0</strong><span>Lessons</span></a>
+            <a class="metric" href="#teach"><strong>+</strong><span>Teach a lesson</span></a>
+        </div>
+
+        <section class="panel">
+            <div class="panel-heading"><h2>Find relevant knowledge</h2></div>
+            <form method="get" th:action="@{/memory/{type}(type=${memoryState.bugType})}" class="filter-bar">
+                <label>Question or keywords <input name="q" th:value="${q}" maxlength="500" placeholder="Rendering context, ownership checks, lessons from testing"></label>
+                <button type="submit" class="secondary">Find context</button>
+            </form>
+            <div class="table-wrap" th:if="${memoryContext != null}"><pre class="preserve" th:text="${memoryContext}">Relevant context</pre></div>
+        </section>
+
+        <section class="panel" th:if="${interpretation != null}">
+            <div class="panel-heading"><h2>Local model interpretation</h2><span class="tag" th:text="${#strings.replace(interpretation.status, '_', ' ')}">Status</span></div>
+            <p th:text="|Processed ${interpretation.processedChunks} of ${interpretation.totalChunks} source chunks.|">Coverage</p>
+            <ul th:unless="${#lists.isEmpty(interpretation.warnings)}"><li th:each="warning : ${interpretation.warnings}" th:text="${warning}">Interpretation note</li></ul>
+            <details th:unless="${#lists.isEmpty(interpretation.coverage)}"><summary>Source coverage and continuation positions</summary>
+                <div class="table-wrap"><table><thead><tr><th>Position</th><th>Source</th><th>Source slice</th><th>Result</th></tr></thead>
+                    <tbody><tr th:each="chunk, position : ${interpretation.coverage}">
+                        <td th:text="${position.index}">0</td><td th:text="${chunk.sourceId}">Source ID</td>
+                        <td th:text="|${chunk.startOffset}–${chunk.endOffset}|">Character range</td><td th:text="${chunk.status}">Result</td>
+                    </tr></tbody>
+                </table></div>
+                <p>To continue, use the position of the first unfinished slice below. Positions refer to this source list; restart from zero if the originals change.</p>
+            </details>
+            <details th:unless="${#lists.isEmpty(interpretation.methods)}"><summary>Methods returned by this run</summary>
+                <ol><li th:each="method : ${interpretation.methods}"><strong th:text="${method.title}">Method</strong>
+                    <ol><li th:each="step : ${method.steps}" th:text="${step}">Step</li></ol>
+                    <ul><li th:each="limit : ${method.limitations}" th:text="${limit}">Limitation</li></ul>
+                </li></ol>
+            </details>
+        </section>
+
+        <section class="panel" id="methods">
+            <div class="panel-heading"><h2>Structured methodologies</h2><span class="count" th:text="${#lists.size(memoryState.methods)}">0</span></div>
+            <p class="empty" th:if="${#lists.isEmpty(memoryState.methods)}">The original sources are retained. Import an interpretation or use a configured local model to structure them.</p>
+            <ol class="review-list" th:unless="${#lists.isEmpty(memoryState.methods)}">
+                <li th:each="method : ${memoryState.methods}">
+                    <h3 th:text="${method.title}">Method title</h3>
+                    <small th:text="|${method.origin} · ${method.updatedAt}|">Interpretation origin</small>
+                    <p class="notice" th:if="${staleMethodKeys.contains(method.key)}">A source changed after this interpretation was created. Review the original before relying on this method.</p>
+                    <dl class="details compact">
+                        <th:block th:unless="${#lists.isEmpty(method.appliesWhen)}"><dt>When it applies</dt><dd><ul><li th:each="item : ${method.appliesWhen}" th:text="${item}">Context</li></ul></dd></th:block>
+                        <th:block th:unless="${#lists.isEmpty(method.prerequisites)}"><dt>Prerequisites</dt><dd><ul><li th:each="item : ${method.prerequisites}" th:text="${item}">Prerequisite</li></ul></dd></th:block>
+                        <th:block th:unless="${#lists.isEmpty(method.steps)}"><dt>Method</dt><dd><ol><li th:each="item : ${method.steps}" th:text="${item}">Step</li></ol></dd></th:block>
+                        <th:block th:unless="${#lists.isEmpty(method.observations)}"><dt>What to observe</dt><dd><ul><li th:each="item : ${method.observations}" th:text="${item}">Observation</li></ul></dd></th:block>
+                        <th:block th:unless="${#lists.isEmpty(method.limitations)}"><dt>Limits and uncertainty</dt><dd><ul><li th:each="item : ${method.limitations}" th:text="${item}">Limitation</li></ul></dd></th:block>
+                        <dt>Original references</dt><dd><ul class="token-list"><li th:each="sourceId : ${method.sourceIds}"><a class="data-link" th:href="@{/memory/{type}(type=${memoryState.bugType},source=${sourceId})} + '#original'" th:text="${sourceId}">Source</a></li></ul></dd>
+                    </dl>
+                </li>
+            </ol>
+            <details class="module-details">
+                <summary>Refresh structured interpretation with a local model</summary>
+                <p>The configured local model reads the retained source text in bounded slices. A complete interpretation is saved as a new revision. Incomplete results are shown for review; saving their successful slices requires the option below.</p>
+                <form method="post" th:action="@{/memory/{type}/interpret(type=${memoryState.bugType})}" class="fields">
+                    <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                    <label>Starting coverage position <input name="fromChunk" type="number" min="0" value="0" required></label>
+                    <label><input name="savePartial" type="checkbox" value="true"> Save methods from successful slices even if this run is incomplete</label>
+                    <small>Use this option to build a large library over several runs. Review each run’s coverage before choosing the next starting position.</small>
+                    <button type="submit" class="secondary">Interpret original notes</button>
+                </form>
+            </details>
+        </section>
+
+        <section class="panel" id="sources">
+            <div class="panel-heading"><h2>Original sources</h2><span class="count" th:text="${#lists.size(memoryState.sources)}">0</span></div>
+            <p>The captured source text is preserved, including code blocks. Missing embedded content is listed beside the source when the connector reports it.</p>
+            <p class="empty" th:if="${#lists.isEmpty(memoryState.sources)}">No original source pages are stored for this bug type yet.</p>
+            <ul class="citation-list" th:unless="${#lists.isEmpty(memoryState.sources)}">
+                <li th:each="source : ${memoryState.sources}">
+                    <strong><a th:href="@{/memory/{type}(type=${memoryState.bugType},source=${source.id})} + '#original'" th:text="${source.title}">Source page</a></strong>
+                    <small th:text="|Source edited: ${source.lastEditedAt} · imported: ${source.importedAt}|">Source timestamps</small>
+                    <small th:if="${sourceLinks.containsKey(source.id)}"><a th:href="${sourceLinks.get(source.id)}" rel="noreferrer" th:text="${source.url}">Open source</a></small>
+                    <small th:unless="${sourceLinks.containsKey(source.id)}" th:text="${source.url}">Source reference</small>
+                    <small th:unless="${#strings.isEmpty(source.parentId)}" th:text="|Parent page: ${source.parentId}|">Parent reference</small>
+                    <details><summary>Stored copy and integrity</summary><p><code th:text="${source.path}">Original path</code></p><small th:text="|SHA-256: ${source.sha256}|">Integrity digest</small></details>
+                    <ul th:unless="${#lists.isEmpty(source.gaps)}"><li th:each="gap : ${source.gaps}" th:text="${gap}">Unavailable embedded content</li></ul>
+                </li>
+            </ul>
+        </section>
+
+        <section class="panel" id="original" th:if="${selectedSource != null}">
+            <div class="panel-heading"><h2 th:text="${selectedSource.title}">Original source text</h2><span class="tag">ORIGINAL TEXT</span></div>
+            <div class="table-wrap"><pre class="preserve" th:text="${sourceContent}">Original content</pre></div>
+        </section>
+
+        <section class="panel" id="teach">
+            <div class="panel-heading"><h2>Teach this memory</h2></div>
+            <p>Add a technique, explain an exception, or correct a previous interpretation. Include the context that made the lesson useful.</p>
+            <form method="post" th:action="@{/memory/{type}/teach(type=${memoryState.bugType})}" class="fields">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                <label>Lesson title <input name="title" required maxlength="1000" placeholder="What we learned"></label>
+                <label>Explanation or correction <textarea name="text" required rows="6" maxlength="100000" placeholder="Describe the circumstances, what we observed, and what should change in future reviews."></textarea></label>
+                <label>Testing result reference <span class="optional">optional</span><input name="sourceResultId" maxlength="200" placeholder="Result ID or reference"></label>
+                <button type="submit">Save lesson for review</button>
+            </form>
+        </section>
+
+        <section class="panel" id="lessons">
+            <div class="panel-heading"><h2>Lessons and corrections</h2><span class="count" th:text="${#lists.size(memoryState.lessons)}">0</span></div>
+            <p class="empty" th:if="${#lists.isEmpty(memoryState.lessons)}">New lessons and proposals from testing will appear here. Accepted lessons become part of the memory context.</p>
+            <ul class="citation-list" th:unless="${#lists.isEmpty(memoryState.lessons)}">
+                <li th:each="lesson : ${memoryState.lessons}">
+                    <div class="panel-heading"><strong th:text="${lesson.title}">Lesson</strong><span class="tag" th:text="${lesson.state}">DRAFT</span></div>
+                    <div class="table-wrap"><pre class="preserve" th:text="${lesson.text}">Lesson text</pre></div>
+                    <small th:text="|Added ${lesson.createdAt}|">Date</small>
+                    <small th:unless="${#strings.isEmpty(lesson.sourceResultId)}" th:text="|Testing result: ${lesson.sourceResultId}|">Result link</small>
+                    <form th:if="${lesson.state == 'DRAFT'}" method="post" th:action="@{/memory/{type}/lessons/{lessonId}/decision(type=${memoryState.bugType},lessonId=${lesson.id})}" class="actions">
+                        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                        <button type="submit" name="decision" value="APPROVE">Accept lesson</button>
+                        <button type="submit" name="decision" value="REJECT" class="secondary">Reject proposal</button>
+                    </form>
+                    <form th:if="${lesson.state == 'APPROVED'}" method="post" th:action="@{/memory/{type}/lessons/{lessonId}/decision(type=${memoryState.bugType},lessonId=${lesson.id})}">
+                        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                        <button type="submit" name="decision" value="RETIRE" class="secondary">Retire outdated lesson</button>
+                    </form>
+                </li>
+            </ul>
+        </section>
+    </th:block>
+
+    <details class="module-details"><summary>Memory location</summary><p><code th:text="${memoryLocation}">Local memory directory</code></p><p>Each bug type has a readable MEMORY.md, structured state, original sources, and revision history.</p></details>
+</main>
+</body>
+</html>

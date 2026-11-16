@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Announcement</title>
+</head>
+<body>
+    <main>
+        <h1 th:text="${announcement.title}">Announcement</h1>
+        <p th:utext="${announcement.summary}">Summary</p>
+        <p>[(${announcement.note})]</p>
+        <footer>[[${announcement.author}]]</footer>
+    </main>
+</body>
+</html>

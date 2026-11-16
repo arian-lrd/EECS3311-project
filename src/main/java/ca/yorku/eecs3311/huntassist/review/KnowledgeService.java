@@ -51,6 +51,9 @@ public class KnowledgeService {
 
     public record Citation(UUID id, String source, int version, String section, String excerpt) {}
 
+    public record SectionReference(UUID id, UUID documentId, String source, int version,
+                                   String heading, String body, boolean current) {}
+
     private final JdbcTemplate database;
     private final ProjectService projects;
     private final NoteParser parser = new NoteParser();
@@ -121,6 +124,65 @@ public class KnowledgeService {
                 from note_document where project_id = ?
                 order by source, version desc
                 """, NOTE_MAPPER, projectId);
+    }
+
+    public List<Note> latest(UUID projectId) {
+        projects.require(projectId);
+        return database.query("""
+                select id, source, version, sha256, imported_at, section_count
+                from note_document d where project_id = ? and not exists (
+                    select 1 from note_document newer
+                    where newer.project_id = d.project_id and newer.source = d.source
+                        and newer.version > d.version
+                ) order by source, version desc
+                """, NOTE_MAPPER, projectId);
+    }
+
+    public List<SectionReference> sections(UUID projectId, UUID documentId) {
+        projects.require(projectId);
+        if (documentId == null) {
+            throw AppException.invalid("A note version is required.");
+        }
+        List<SectionReference> sections = database.query("""
+                select s.id, d.id as document_id, d.source, d.version, s.heading, s.body,
+                    case when exists (
+                        select 1 from note_document newer
+                        where newer.project_id = d.project_id and newer.source = d.source
+                            and newer.version > d.version
+                    ) then false else true end as current_version
+                from note_section s join note_document d on d.id = s.document_id
+                where d.project_id = ? and d.id = ?
+                order by s.ordinal_no, s.id
+                """, (row, index) -> new SectionReference(
+                row.getObject("id", UUID.class), row.getObject("document_id", UUID.class),
+                row.getString("source"), row.getInt("version"), row.getString("heading"),
+                row.getString("body"), row.getBoolean("current_version")), projectId, documentId);
+        if (sections.isEmpty()) {
+            throw AppException.notFound("The note version was not found in the project.");
+        }
+        return sections;
+    }
+
+    public SectionReference requireSection(UUID projectId, UUID sectionId) {
+        projects.require(projectId);
+        if (sectionId == null) {
+            throw AppException.invalid("A note section is required.");
+        }
+        return database.query("""
+                select s.id, d.id as document_id, d.source, d.version, s.heading, s.body,
+                    case when exists (
+                        select 1 from note_document newer
+                        where newer.project_id = d.project_id and newer.source = d.source
+                            and newer.version > d.version
+                    ) then false else true end as current_version
+                from note_section s join note_document d on d.id = s.document_id
+                where d.project_id = ? and s.id = ?
+                """, (row, index) -> new SectionReference(
+                row.getObject("id", UUID.class), row.getObject("document_id", UUID.class),
+                row.getString("source"), row.getInt("version"), row.getString("heading"),
+                row.getString("body"), row.getBoolean("current_version")), projectId, sectionId)
+                .stream().findFirst()
+                .orElseThrow(() -> AppException.notFound("The note section was not found in the project."));
     }
 
     public List<Citation> search(UUID projectId, String query) {

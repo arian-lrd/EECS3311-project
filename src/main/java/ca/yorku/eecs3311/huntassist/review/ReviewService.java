@@ -3,6 +3,7 @@ package ca.yorku.eecs3311.huntassist.review;
 import ca.yorku.eecs3311.huntassist.application.AppException;
 import ca.yorku.eecs3311.huntassist.application.ProjectService;
 import ca.yorku.eecs3311.huntassist.evidence.EvidenceService;
+import ca.yorku.eecs3311.huntassist.memory.MemoryService;
 import ca.yorku.eecs3311.huntassist.review.KnowledgeService.Citation;
 import ca.yorku.eecs3311.huntassist.review.VulnerabilityModule.Assessment;
 import ca.yorku.eecs3311.huntassist.review.VulnerabilityModule.Candidate;
@@ -31,10 +32,10 @@ public class ReviewService {
     public record Action(String code, String title, String remediation, List<UUID> evidenceIds) {}
 
     public record Analysis(UUID endpointId, String module, String status, int observedResponses,
-                           List<Action> actions, List<Citation> citations) {}
+                           List<Action> actions, List<Citation> citations, String memoryReference) {}
 
     public record Plan(UUID runId, UUID endpointId, String module, String status, List<Action> actions,
-                       List<Citation> citations, Instant generatedAt) {}
+                       List<Citation> citations, Instant generatedAt, String memoryReference) {}
 
     public record Answer(String question, Analysis analysis, List<Citation> citations) {}
 
@@ -67,7 +68,7 @@ public class ReviewService {
     }
 
     private record Context(UUID projectId, UUID endpointId, String module, int observationCount,
-                           Assessment assessment, List<Citation> citations) {}
+                           Assessment assessment, List<Citation> citations, String memoryReference) {}
 
     private final ProjectService projects;
     private final EvidenceService evidence;
@@ -75,15 +76,18 @@ public class ReviewService {
     private final VulnerabilityModuleRegistry modules;
     private final LocalRanker ranker;
     private final ReviewRepository repository;
+    private final MemoryService memory;
 
     public ReviewService(ProjectService projects, EvidenceService evidence, KnowledgeService knowledge,
-                         VulnerabilityModuleRegistry modules, LocalRanker ranker, ReviewRepository repository) {
+                         VulnerabilityModuleRegistry modules, LocalRanker ranker, ReviewRepository repository,
+                         MemoryService memory) {
         this.projects = projects;
         this.evidence = evidence;
         this.knowledge = knowledge;
         this.modules = modules;
         this.ranker = ranker;
         this.repository = repository;
+        this.memory = memory;
     }
 
     public List<ModuleInfo> modules() {
@@ -158,7 +162,17 @@ public class ReviewService {
         Assessment assessment = module.assess(observations);
         List<Citation> citations = assessment.applicable() && includeModuleCitations
                 ? knowledge.search(projectId, module.knowledgeQuery()) : List.of();
-        return new Context(projectId, endpointId, module.info().id(), observations.size(), assessment, citations);
+        return new Context(projectId, endpointId, module.info().id(), observations.size(), assessment, citations,
+                memoryReference(module.info().id()));
+    }
+
+    private String memoryReference(String module) {
+        try {
+            return memory.context(module, "");
+        } catch (AppException failure) {
+            if (failure.code() == AppException.Code.NOT_FOUND) return "";
+            throw failure;
+        }
     }
 
     private Plan plan(Context context, String operation, List<Candidate> candidates, List<Citation> citations) {
@@ -187,7 +201,7 @@ public class ReviewService {
             }
         }
         Plan plan = new Plan(UUID.randomUUID(), context.endpointId(), context.module(),
-                status, ordered, citations, Instant.now());
+                status, ordered, citations, Instant.now(), context.memoryReference());
         repository.saveRun(context.projectId(), operation, context.observationCount(), plan);
         return plan;
     }
@@ -199,7 +213,8 @@ public class ReviewService {
     }
 
     private static Analysis analysis(Context context, String status, List<Action> actions, List<Citation> citations) {
-        return new Analysis(context.endpointId(), context.module(), status, context.observationCount(), actions, citations);
+        return new Analysis(context.endpointId(), context.module(), status, context.observationCount(), actions, citations,
+                context.memoryReference());
     }
 
     private static List<Action> actions(List<Candidate> candidates) {

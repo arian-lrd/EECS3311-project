@@ -3,6 +3,7 @@ package ca.yorku.eecs3311.huntassist.review;
 import ca.yorku.eecs3311.huntassist.application.AppException;
 import ca.yorku.eecs3311.huntassist.application.ProjectService;
 import ca.yorku.eecs3311.huntassist.evidence.EvidenceService;
+import ca.yorku.eecs3311.huntassist.memory.MemoryService;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -18,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,6 +31,7 @@ class ReviewServiceTest {
     private final EvidenceService evidence = mock(EvidenceService.class);
     private final KnowledgeService knowledge = mock(KnowledgeService.class);
     private final ReviewRepository repository = mock(ReviewRepository.class);
+    private final MemoryService memory = mock(MemoryService.class);
 
     @Test
     void ranksOnlyExistingActionsAndPreservesTheirEvidence() {
@@ -113,7 +116,22 @@ class ReviewServiceTest {
 
     private ReviewService service(LocalRanker ranker) {
         return new ReviewService(mock(ProjectService.class), evidence, knowledge,
-                new VulnerabilityModuleRegistry(List.of(new XssMitigationModule())), ranker, repository);
+                new VulnerabilityModuleRegistry(List.of(new XssMitigationModule())), ranker, repository, memory);
+    }
+
+    @Test
+    void includesVersionedMemoryInReviewAndAuditWithoutTurningItIntoFindings() {
+        when(evidence.evidence(project, endpoint)).thenReturn(List.of(observation("text/html", true, true)));
+        when(memory.context("xss", "")).thenReturn("REFERENCE DATA revision 4: accepted contextual lesson");
+        var service = service((signals, actions) -> new LocalRanker.Ranking(LocalRanker.Status.MODEL_DISABLED, List.of()));
+        var plan = service.plan(project, endpoint, "xss");
+        assertThat(plan.memoryReference()).contains("revision 4");
+        assertThat(plan.actions()).extracting(ReviewService.Action::code).containsExactly("REVIEW_OUTPUT_ENCODING");
+        verify(repository).saveRun(project, "PLAN", 1, plan);
+        when(memory.context("xss", "")).thenThrow(AppException.notFound("No memory"));
+        assertThat(service.analyze(project, endpoint, "xss").memoryReference()).isEmpty();
+        doThrow(AppException.conflict("Changed source")).when(memory).context("xss", "");
+        assertThatThrownBy(() -> service.plan(project, endpoint, "xss")).isInstanceOf(AppException.class);
     }
 
     private EvidenceService.Observation observation(String contentType, boolean csp, boolean nosniff) {

@@ -3,7 +3,7 @@ package ca.yorku.eecs3311.huntassist.evidence;
 import java.util.List;
 
 /** Strategy for translating a capture format into transient, passive metadata. */
-interface TrafficImporter {
+public interface TrafficImporter {
     int MAX_ENTRIES = 20_000;
 
     boolean supports(int firstByte);

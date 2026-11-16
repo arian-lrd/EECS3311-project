@@ -30,10 +30,10 @@ class ReviewRepository {
     public void saveRun(UUID projectId, String operation, int observedResponses, Plan plan) {
         database.update("""
                 insert into review_run
-                (id, project_id, endpoint_id, module_id, operation, status, observed_responses, action_count, generated_at)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (id, project_id, endpoint_id, module_id, operation, status, observed_responses, action_count, generated_at, memory_reference)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, plan.runId(), projectId, plan.endpointId(), plan.module(), operation, plan.status(),
-                observedResponses, plan.actions().size(), plan.generatedAt().atOffset(ZoneOffset.UTC));
+                observedResponses, plan.actions().size(), plan.generatedAt().atOffset(ZoneOffset.UTC), plan.memoryReference());
         for (int position = 0; position < plan.actions().size(); position++) {
             var action = plan.actions().get(position);
             database.update("""

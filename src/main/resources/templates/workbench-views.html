@@ -42,6 +42,153 @@
     </section>
 </div>
 
+<div th:fragment="playbook">
+    <header class="page-header">
+        <p class="eyebrow">Approval-gated memory</p>
+        <h1>Test playbook</h1>
+        <p>Turn your imported methodology into reviewed check cards, use them as a manual checklist, and promote verified lessons into future memory.</p>
+    </header>
+
+    <div class="columns">
+        <section class="panel">
+            <div class="panel-heading"><h2>1. Draft cards from a note</h2></div>
+            <p class="empty" th:if="${#lists.isEmpty(notes)}">Import a Notion export or local note before creating playbook cards.</p>
+            <form th:unless="${#lists.isEmpty(notes)}" method="post" th:action="@{/projects/{id}/playbook/draft-note(id=${project.id})}" class="fields">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                <label><span id="playbook-note-label">Latest note version</span>
+                    <select name="note" aria-labelledby="playbook-note-label" required>
+                        <option value="">Choose a note</option>
+                        <option th:each="item : ${notes}" th:value="${item.id}" th:text="|${item.source} · version ${item.version} · ${item.sectionCount} sections|"></option>
+                    </select>
+                </label>
+                <label><span id="draft-module-label">Vulnerability module</span>
+                    <select name="module" aria-labelledby="draft-module-label" required>
+                        <option th:each="module : ${modules}" th:value="${module.id}" th:text="${module.title}" th:selected="${module.id == selectedModule}"></option>
+                    </select>
+                </label>
+                <label><span id="applicability-label">When should each card appear?</span>
+                    <select name="applicability" aria-labelledby="applicability-label" required>
+                        <option th:each="option : ${applicabilities}" th:value="${option.id}" th:text="${option.label}" th:selected="${option.id == 'HTML_RESPONSE_OBSERVED'}"></option>
+                    </select>
+                </label>
+                <small>One manual-only draft is created per indexed prose section. Fenced code and HTML preformatted blocks are not imported. Nothing becomes active until you approve it.</small>
+                <button type="submit">Create draft cards</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading"><h2>2. Build an endpoint checklist</h2></div>
+            <p class="empty" th:if="${#lists.isEmpty(endpoints)}">Import scoped traffic before matching approved cards to an endpoint.</p>
+            <form th:unless="${#lists.isEmpty(endpoints)}" method="get" th:action="@{/projects/{id}/playbook(id=${project.id})}" class="fields">
+                <div th:replace="~{workbench-views :: endpointChoice}"></div>
+                <label><span id="checklist-module-label">Vulnerability module</span>
+                    <select name="module" aria-labelledby="checklist-module-label" required>
+                        <option th:each="module : ${modules}" th:value="${module.id}" th:text="${module.title}" th:selected="${module.id == selectedModule}"></option>
+                    </select>
+                </label>
+                <button type="submit">Build checklist</button>
+                <small>HuntAssist matches approved knowledge to already captured metadata. The tester performs and records the authorized test.</small>
+            </form>
+        </section>
+    </div>
+
+    <section class="panel" th:if="${checklist != null}">
+        <div class="panel-heading">
+            <h2>Endpoint checklist</h2>
+            <span class="tag" th:text="${#strings.replace(checklist.status, '_', ' ')}">READY</span>
+        </div>
+        <p class="empty" th:if="${#lists.isEmpty(checklist.matches)}"
+           th:text="${checklist.status == 'NO_APPROVED_CARDS' ? 'No approved cards exist for this module. Approve a draft first.' : 'Approved cards exist, but none match the recorded endpoint metadata.'}">No cards matched.</p>
+        <ol class="review-list" th:unless="${#lists.isEmpty(checklist.matches)}">
+            <li th:each="match : ${checklist.matches}">
+                <div class="panel-heading">
+                    <strong th:text="${match.card.title}">Check title</strong>
+                    <span class="tag" th:text="|revision ${match.card.revision}|">revision 1</span>
+                </div>
+                <p class="preserve" th:text="${match.card.guidance}">Manual testing guidance</p>
+                <p><strong>Record</strong> <span th:text="${match.card.expectedObservation}">Expected observation</span></p>
+                <small th:text="${match.reason}">Why this card matched</small>
+                <small th:if="${match.card.source != null}" th:text="|Source: ${match.card.source} · version ${match.card.sourceVersion} · ${match.card.sourceHeading}|">Source provenance</small>
+                <small th:unless="${match.card.sourceCurrent}">A newer source-note version is available; this approved snapshot remains active until reviewed.</small>
+                <details th:unless="${#lists.isEmpty(match.evidenceIds)}">
+                    <summary>Why it matched</summary>
+                    <ul class="token-list"><li th:each="evidenceId : ${match.evidenceIds}"><code th:text="${evidenceId}">Evidence identifier</code></li></ul>
+                </details>
+                <form method="post" th:action="@{/projects/{id}/playbook/results(id=${project.id})}" class="fields">
+                    <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                    <input type="hidden" name="endpoint" th:value="${checklist.endpointId}">
+                    <input type="hidden" name="card" th:value="${match.card.id}">
+                    <input type="hidden" name="module" th:value="${checklist.module}">
+                    <label>Tester outcome
+                        <select name="outcome" required>
+                            <option th:each="option : ${outcomes}" th:value="${option.id}" th:text="${option.label}"></option>
+                        </select>
+                    </label>
+                    <label>Observation note <span class="optional">optional</span>
+                        <textarea name="note" maxlength="1000" rows="3" placeholder="Record the sanitized observation, decision, or blocker."></textarea>
+                    </label>
+                    <button type="submit" class="secondary">Record tester result</button>
+                </form>
+            </li>
+        </ol>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading"><h2>Card approval queue and memory</h2><span class="count" th:text="${#lists.size(cards)}">0</span></div>
+        <p class="empty" th:if="${#lists.isEmpty(cards)}">Draft cards from an imported note to start your playbook.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(cards)}">
+            <table>
+                <thead><tr><th scope="col">Card</th><th scope="col">Origin</th><th scope="col">Applies when</th><th scope="col">State</th><th scope="col">Source</th><th scope="col">Decision</th></tr></thead>
+                <tbody><tr th:each="card : ${cards}">
+                    <th scope="row"><strong th:text="${card.title}">Card title</strong><small th:text="|${card.module} · revision ${card.revision} · ${card.executionMode}|"></small><details><summary>Guidance</summary><p class="preserve" th:text="${card.guidance}">Guidance</p><p><strong>Record</strong> <span th:text="${card.expectedObservation}">Expected observation</span></p></details></th>
+                    <td th:text="${card.origin}">NOTE</td>
+                    <td th:text="${#strings.replace(card.applicability, '_', ' ')}">HTML RESPONSE OBSERVED</td>
+                    <td><span class="tag" th:text="${card.state}">DRAFT</span></td>
+                    <td><span th:if="${card.source != null}" th:text="|${card.source} v${card.sourceVersion}|"></span><span th:unless="${card.source != null}">Tester lesson</span><small th:unless="${card.sourceCurrent}">Newer note available</small></td>
+                    <td>
+                        <form th:if="${card.state == 'DRAFT'}" method="post" th:action="@{/projects/{id}/playbook/cards/{cardId}(id=${project.id},cardId=${card.id})}" class="actions">
+                            <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                            <button type="submit" name="decision" value="approve">Approve</button>
+                            <button type="submit" name="decision" value="reject" class="secondary">Reject</button>
+                        </form>
+                        <form th:if="${card.state == 'APPROVED'}" method="post" th:action="@{/projects/{id}/playbook/cards/{cardId}(id=${project.id},cardId=${card.id})}">
+                            <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                            <button type="submit" name="decision" value="retire" class="secondary">Retire</button>
+                        </form>
+                        <span class="muted" th:if="${card.state == 'REJECTED' or card.state == 'RETIRED'}">Historical revision</span>
+                    </td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading"><h2>Tester results and learning drafts</h2><span class="count" th:text="${#lists.size(playbookResults)}">0</span></div>
+        <p class="empty" th:if="${#lists.isEmpty(playbookResults)}">Recorded checklist outcomes appear here.</p>
+        <ol class="review-list" th:unless="${#lists.isEmpty(playbookResults)}">
+            <li th:each="result : ${playbookResults}">
+                <strong th:text="${result.cardTitle}">Card title</strong>
+                <small th:text="|${result.module} · revision ${result.cardRevision} · ${#strings.replace(result.outcome, '_', ' ')} · ${result.recordedAt}|">Result details</small>
+                <p class="preserve" th:text="${#strings.isEmpty(result.note) ? 'No tester note was recorded.' : result.note}">Tester note</p>
+                <details th:unless="${#lists.isEmpty(result.evidenceIds)}"><summary>Recorded evidence snapshot</summary>
+                    <ul class="token-list"><li th:each="evidenceId : ${result.evidenceIds}"><code th:text="${evidenceId}">Evidence identifier</code></li></ul>
+                </details>
+                <details>
+                    <summary>Draft a reusable lesson</summary>
+                    <form method="post" th:action="@{/projects/{id}/playbook/results/{resultId}/lesson(id=${project.id},resultId=${result.id})}" class="fields">
+                        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                        <label>Lesson title <input name="title" maxlength="180" required th:value="|Update: ${result.cardTitle}|"></label>
+                        <label>Reusable guidance <textarea name="guidance" maxlength="2000" rows="4" required placeholder="Describe the reviewed approach to reuse in future testing."></textarea></label>
+                        <label>What should a tester record? <textarea name="expectedObservation" maxlength="1000" rows="2" required placeholder="Describe the observation or decision to capture."></textarea></label>
+                        <small>The lesson enters the approval queue as a new immutable revision. It will not affect future checklists until approved.</small>
+                        <button type="submit" class="secondary">Create lesson draft</button>
+                    </form>
+                </details>
+            </li>
+        </ol>
+    </section>
+</div>
+
 <div th:fragment="review">
     <header class="page-header"><h1>Defensive review</h1><p>Review observed security controls and organize remediation for a captured endpoint.</p></header>
     <section class="panel">
@@ -98,6 +245,40 @@
                 </tr></tbody>
             </table>
         </div>
+    </section>
+</div>
+
+<div th:fragment="sourceReview">
+    <header class="page-header">
+        <h1>Source review</h1>
+        <p>Check a Thymeleaf template for rendering that bypasses HTML escaping.</p>
+    </header>
+    <section class="panel">
+        <div class="panel-heading"><h2>Review a template</h2></div>
+        <form method="post" enctype="multipart/form-data" th:action="@{/projects/{id}/source-review(id=${project.id})}" class="fields">
+            <input type="hidden" name="_csrf" th:value="${csrfToken}">
+            <label>Thymeleaf HTML template <input type="file" name="file" accept=".html,.htm" required aria-describedby="source-review-help"></label>
+            <small id="source-review-help">Choose the source file for a page you maintain. The app checks the file locally and discards the upload after the request.</small>
+            <button type="submit">Check template</button>
+        </form>
+    </section>
+    <section class="panel" th:if="${sourceReport != null}">
+        <div class="panel-heading">
+            <h2>Review findings</h2><span class="count" th:text="${#lists.size(sourceReport.findings)}">0</span>
+        </div>
+        <p>Template <code th:text="${sourceReport.filename}">page.html</code></p>
+        <p class="empty" th:if="${#lists.isEmpty(sourceReport.findings)}">No unescaped dynamic output matched the template checks.</p>
+        <p class="muted" th:unless="${#lists.isEmpty(sourceReport.findings)}">Check where the rendered values come from to decide whether each location needs a fix.</p>
+        <ol class="review-list" th:unless="${#lists.isEmpty(sourceReport.findings)}">
+            <li th:each="finding : ${sourceReport.findings}">
+                <strong th:text="${finding.title}">Unescaped dynamic output</strong>
+                <small><code th:text="|${sourceReport.filename}:${finding.line}:${finding.column}|">page.html:1:1</code> · <code th:text="${finding.ruleId}">Rule ID</code></small>
+                <p th:text="${finding.detail}">Finding detail</p>
+                <p><strong>Suggested fix</strong> <span th:text="${finding.remediation}">Remediation guidance</span></p>
+            </li>
+        </ol>
+        <p class="muted" th:if="${sourceReport.omittedFindings > 0}" th:text="|${sourceReport.omittedFindings} additional matches omitted.|">Additional matches omitted.</p>
+        <p class="muted">This review covers a limited set of Thymeleaf constructs. Inspect the surrounding code and how the values reach the template.</p>
     </section>
 </div>
 
@@ -163,6 +344,12 @@
     </ol>
     <h3 th:unless="${#lists.isEmpty(result.citations)}">Related notes</h3>
     <div th:if="${!#lists.isEmpty(result.citations)}" th:insert="~{workbench-views :: citations(${result.citations})}"></div>
+    <details th:if="${result.memoryReference != null and !#strings.isEmpty(result.memoryReference)}">
+        <summary>Methodology from your bug-type memory</summary>
+        <p class="hint">These are reference methods and accepted lessons for the tester to consider. Their presence does not mean a test ran or a bug was found.</p>
+        <a class="data-link" th:href="@{/memory/{type}(type=${result.module})}">Open and teach this memory</a>
+        <pre class="source-code" style="white-space:pre-wrap;overflow-wrap:anywhere" th:text="${result.memoryReference}">Memory reference</pre>
+    </details>
 </section>
 
 <div th:fragment="citations(items)">

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require(process.env.HUNTASSIST_PLAYWRIGHT || 'playwright');
 
 const root = path.resolve(__dirname, '..');
-const base = new URL(process.env.HUNTASSIST_BROWSER_URL || 'http://127.0.0.1:8080');
+const base = new URL(process.env.HUNTASSIST_BROWSER_URL || 'http://127.0.0.1:8765');
 const output = path.resolve(process.env.HUNTASSIST_DEMO_DIR || path.join(root, 'target/browser-demo'));
 const recording = process.argv.includes('--record');
 const projectName = 'Sample Store · defensive review';

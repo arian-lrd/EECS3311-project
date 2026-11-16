@@ -16,8 +16,15 @@
     <properties>
         <java.version>21</java.version>
         <picocli.version>4.7.7</picocli.version>
+        <playwright.version>1.64.0</playwright.version>
+        <byte-buddy.version>1.17.8</byte-buddy.version>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>${playwright.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
@@ -59,10 +66,43 @@
         <finalName>huntassist</finalName>
         <plugins>
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>remove-generated-conflict-copies</id>
+                        <phase>process-test-classes</phase>
+                        <goals><goal>clean</goal></goals>
+                        <configuration>
+                            <!-- Some synced macOS workspaces restore generated files as "Name 2.class".
+                                 They are never valid Java/resource output and can confuse Surefire/Flyway. -->
+                            <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                            <filesets>
+                                <fileset>
+                                    <directory>${project.build.directory}</directory>
+                                    <includes><include>**/* *.*</include></includes>
+                                    <followSymlinks>false</followSymlinks>
+                                    <useDefaultExcludes>true</useDefaultExcludes>
+                                </fileset>
+                            </filesets>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <mainClass>ca.yorku.eecs3311.huntassist.HuntAssistLauncher</mainClass>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- Mockito requires instrumentation; load it explicitly instead of self-attaching. -->
+                    <argLine>-javaagent:${settings.localRepository}/net/bytebuddy/byte-buddy-agent/${byte-buddy.version}/byte-buddy-agent-${byte-buddy.version}.jar</argLine>
                 </configuration>
             </plugin>
         </plugins>

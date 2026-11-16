@@ -43,6 +43,9 @@ class EvidenceServiceTest {
         assertThat(inventory).extracting(EvidenceService.Endpoint::host).containsOnly("shop.example.test");
 
         EvidenceService.Endpoint catalog = inventory.getLast();
+        assertThat(evidence.correspondsToGetEndpoint(projectId, catalog.id(), "https://shop.example.test/catalog?q=live-value")).isTrue();
+        assertThat(evidence.correspondsToGetEndpoint(projectId, catalog.id(), "https://shop.example.test/other?q=live-value")).isFalse();
+        assertThat(evidence.correspondsToGetEndpoint(projectId, catalog.id(), "https://outside.example.test/catalog?q=live-value")).isFalse();
         assertThat(catalog.observations()).isEqualTo(2);
         List<EvidenceService.Observation> observations = evidence.evidence(projectId, catalog.id());
         assertThat(observations).extracting(EvidenceService.Observation::importId)
