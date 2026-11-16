@@ -5,6 +5,7 @@ import ca.yorku.eecs3311.huntassist.application.ProjectService;
 import ca.yorku.eecs3311.huntassist.testing.browser.BrowserPageInspector;
 import ca.yorku.eecs3311.huntassist.testing.browser.EphemeralBrowserSession;
 import ca.yorku.eecs3311.huntassist.testing.xss.XssContextClassifier;
+import jakarta.annotation.PreDestroy;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -88,6 +89,22 @@ public class XssAutoScanService {
     private final JdbcTemplate database;
     private final JsonMapper json = JsonMapper.builder().findAndAddModules().build();
     private final XssContextClassifier classifier = new XssContextClassifier();
+    private final Object lifecycle = new Object();
+    private volatile boolean closing;
+    private ScanTask activeTask;
+
+    private static final class ScanTask {
+        final Scan initial;
+        final URI target;
+        final EphemeralBrowserSession session;
+        Thread runner;
+
+        ScanTask(Scan initial, URI target, EphemeralBrowserSession session) {
+            this.initial = initial;
+            this.target = target;
+            this.session = session;
+        }
+    }
 
     public XssAutoScanService(ProjectService projects, TestingService testing,
                               BrowserPageInspector inspector, JdbcTemplate database) {
@@ -98,22 +115,53 @@ public class XssAutoScanService {
         database.update("update testing_scan set status = 'INTERRUPTED' where status = 'RUNNING'");
     }
 
-    /** Headers are validated, used only during this call, and never written to the scan record. */
-    public synchronized Scan scan(UUID projectId, String pageUrl,
-                                  Map<String,String> ephemeralHeaders) {
+    /** Synchronous entry point used by the CLI; session material is never persisted. */
+    public Scan scan(UUID projectId, String pageUrl, Map<String,String> ephemeralHeaders) {
         return scan(projectId, pageUrl,
                 EphemeralBrowserSession.fromHeaders(TestingService.sessionHeaders(ephemeralHeaders)));
     }
 
-    /** Captured browser state is used only during this call and never written to a scan record. */
-    public synchronized Scan scan(UUID projectId, String pageUrl,
-                                  EphemeralBrowserSession ephemeralSession) {
+    public Scan scan(UUID projectId, String pageUrl, EphemeralBrowserSession ephemeralSession) {
+        ScanTask task = reserve(projectId, pageUrl, ephemeralSession);
+        synchronized (lifecycle) {
+            if (closing) throw AppException.unavailable("The application is stopping; start a new scan after restarting it.");
+            task.runner = Thread.currentThread();
+        }
+        return execute(task);
+    }
+
+    /** Start a single bounded background scan and return its saved progress immediately. */
+    public Scan start(UUID projectId, String pageUrl, Map<String,String> ephemeralHeaders) {
+        return start(projectId, pageUrl,
+                EphemeralBrowserSession.fromHeaders(TestingService.sessionHeaders(ephemeralHeaders)));
+    }
+
+    public Scan start(UUID projectId, String pageUrl, EphemeralBrowserSession ephemeralSession) {
+        ScanTask task = reserve(projectId, pageUrl, ephemeralSession);
+        synchronized (lifecycle) {
+            if (closing) throw AppException.unavailable("The application is stopping; start a new scan after restarting it.");
+            task.runner = Thread.ofPlatform().daemon(true).name("huntassist-xss-scan-" + task.initial.id())
+                    .unstarted(() -> {
+                        try { execute(task); }
+                        catch (RuntimeException ignored) { /* The terminal state is already saved by execute. */ }
+                    });
+            try { task.runner.start(); }
+            catch (RuntimeException failure) {
+                save(finish(task.initial, "INCOMPLETE", 0, 0, List.of(),
+                        append(task.initial.warnings(), "The scan worker could not start. Retry the scan.")));
+                activeTask = null;
+                throw AppException.unavailable("The scan worker could not start. Retry the scan.");
+            }
+        }
+        return task.initial;
+    }
+
+    private ScanTask reserve(UUID projectId, String pageUrl, EphemeralBrowserSession ephemeralSession) {
         var project = projects.require(projectId);
+        // Scope is checked before the active-scan gate, so excluded targets fail promptly.
         URI target = testing.validateTarget(projectId, pageUrl);
         EphemeralBrowserSession session = ephemeralSession == null
                 ? EphemeralBrowserSession.empty() : ephemeralSession;
-        Instant started = Instant.now();
-        List<Attempt> attempts = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
         warnings.add("This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.");
         warnings.add("Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.");
@@ -122,9 +170,63 @@ public class XssAutoScanService {
             warnings.add("Program restrictions to check before interpreting the scan: " + project.restrictions());
         }
         Scan scan = new Scan(UUID.randomUUID(), projectId, target.toASCIIString(), "RUNNING",
-                started, null, 0, 0, List.of(), List.copyOf(warnings));
-        insert(scan);
+                Instant.now(), null, 0, 0, List.of(), List.copyOf(warnings));
+        synchronized (lifecycle) {
+            if (closing) throw AppException.unavailable("The application is stopping; start a new scan after restarting it.");
+            if (activeTask != null) throw AppException.conflict(
+                    "An automatic scan is already running. Review its saved progress before starting another scan.");
+            insert(scan);
+            activeTask = new ScanTask(scan, target, session);
+            return activeTask;
+        }
+    }
 
+    private Scan execute(ScanTask task) {
+        try {
+            if (closing || Thread.currentThread().isInterrupted())
+                throw new AppException(AppException.Code.CANCELLED, "Automatic XSS scan interrupted.");
+            Scan finished = perform(task.initial, task.target, task.session);
+            return closing ? show(task.initial.projectId(), task.initial.id()) : finished;
+        } catch (RuntimeException failure) {
+            Scan latest = show(task.initial.projectId(), task.initial.id());
+            if (latest.status().equals("RUNNING")) {
+                boolean interrupted = closing || Thread.currentThread().isInterrupted() || cancelled(failure);
+                save(finish(latest, interrupted ? "INTERRUPTED" : "INCOMPLETE",
+                        latest.discoveredCount(), latest.omittedCandidates(), latest.attempts(),
+                        append(latest.warnings(), interrupted ? "The automatic scan was interrupted."
+                                : safeFailure("The automatic scan stopped before completing", failure))));
+            }
+            throw failure;
+        } finally {
+            synchronized (lifecycle) { if (activeTask == task) activeTask = null; }
+        }
+    }
+
+    @PreDestroy
+    void stopWorker() {
+        Thread runner;
+        synchronized (lifecycle) {
+            closing = true;
+            if (activeTask == null) return;
+            Scan latest = show(activeTask.initial.projectId(), activeTask.initial.id());
+            if (latest.status().equals("RUNNING")) save(finish(latest, "INTERRUPTED",
+                    latest.discoveredCount(), latest.omittedCandidates(), latest.attempts(),
+                    append(latest.warnings(), "The application stopped before this scan finished.")));
+            runner = activeTask.runner;
+            if (runner != null) runner.interrupt();
+            activeTask = null;
+        }
+        // Do not hold the lifecycle lock while the worker saves its interrupted outcome.
+        if (runner != null && runner != Thread.currentThread()) {
+            try { runner.join(2_000); }
+            catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+        }
+    }
+
+    private Scan perform(Scan scan, URI target, EphemeralBrowserSession session) {
+        UUID projectId = scan.projectId();
+        List<Attempt> attempts = new ArrayList<>();
+        List<String> warnings = new ArrayList<>(scan.warnings());
         SiteDiscovery site;
         try {
             site = discoverSite(projectId, target, session);
@@ -425,8 +527,15 @@ public class XssAutoScanService {
     }
 
     private void save(Scan scan) {
-        database.update("update testing_scan set status = ?, scan_json = ? where id = ? and project_id = ?",
-                scan.status(), json.writeValueAsString(scan), scan.id(), scan.projectId());
+        synchronized (lifecycle) {
+            // The closing check and write are atomic with stopWorker's final status write.
+            if (closing && !scan.status().equals("INTERRUPTED")) {
+                scan = finish(scan, "INTERRUPTED", scan.discoveredCount(), scan.omittedCandidates(),
+                        scan.attempts(), append(scan.warnings(), "The application stopped before this scan finished."));
+            }
+            database.update("update testing_scan set status = ?, scan_json = ? where id = ? and project_id = ?",
+                    scan.status(), json.writeValueAsString(scan), scan.id(), scan.projectId());
+        }
     }
 
     private static Scan progress(Scan base, int discovered, int omitted, List<Attempt> attempts,

@@ -491,7 +491,8 @@ public final class HuntAssistCommand implements Runnable {
 
         @Command(name = "serve", mixinStandardHelpOptions = true,
                 description = "Start the practice website with XSS, IDOR, and other lab bugs on loopback only.")
-        int serve(@Option(names = "--port", defaultValue = "8787") int port) {
+        int serve(@Option(names = "--port", defaultValue = "8787") int port,
+                  @Option(names = "--focus-xss", description = "Keep Harbor Desk navigation on its XSS exercises and controls; all handlers remain unchanged.") boolean focusXss) {
             if (port < 1 || port > 65535) throw AppException.invalid("Choose a lab port from 1 to 65535.");
             CountDownLatch stop = new CountDownLatch(1);
             CountDownLatch closed = new CountDownLatch(1);
@@ -501,8 +502,10 @@ public final class HuntAssistCommand implements Runnable {
                 catch (InterruptedException failure) { Thread.currentThread().interrupt(); }
             }, "huntassist-lab-shutdown");
             Runtime.getRuntime().addShutdownHook(hook);
-            try (XssLab lab = new XssLab(port)) {
+            try (XssLab lab = new XssLab(port, focusXss)) {
                 root.output.progress("Harbor Desk practice website is listening at " + lab.baseUri() + "/practice/");
+                if (focusXss) root.output.progress("Focused XSS navigation is enabled. Start scans at "
+                        + lab.baseUri() + "/practice/xss; this mode does not represent the entire practice website.");
                 root.output.progress("Demo accounts: alice / lab-alice and bob / lab-bob. Verification code: 123456.");
                 root.output.progress("This deliberately vulnerable app is bound to this computer only. Press Ctrl+C to stop it.");
                 stop.await();

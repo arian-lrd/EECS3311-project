@@ -111,6 +111,7 @@ public class BrowserProbeExecutor {
         String[] excerpts = {"", ""};
         boolean[] navigationFailed = {false};
 
+        BrowserFailureDiagnostics failureContext = new BrowserFailureDiagnostics();
         try (Playwright playwright = Playwright.create(new Playwright.CreateOptions()
                 .setEnv(Map.of("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")))) {
             BrowserType.LaunchOptions launch = new BrowserType.LaunchOptions().setHeadless(true)
@@ -121,7 +122,10 @@ public class BrowserProbeExecutor {
             Browser.NewContextOptions options = session.applyTo(new Browser.NewContextOptions()
                     .setAcceptDownloads(false).setServiceWorkers(ServiceWorkerPolicy.BLOCK)
                     .setIgnoreHTTPSErrors(false).setJavaScriptEnabled(true));
-            try (Browser browser = playwright.chromium().launch(launch);
+            failureContext.at(BrowserFailureDiagnostics.Stage.LAUNCH);
+            Browser opened = playwright.chromium().launch(launch);
+            failureContext.at(BrowserFailureDiagnostics.Stage.CONTEXT);
+            try (Browser browser = opened;
                  BrowserContext context = browser.newContext(options)) {
                 context.setDefaultTimeout(NAVIGATION_TIMEOUT_MS);
                 context.setDefaultNavigationTimeout(NAVIGATION_TIMEOUT_MS);
@@ -130,7 +134,9 @@ public class BrowserProbeExecutor {
                 long probeDeadline = System.nanoTime() + PROBE_TIMEOUT_MS * 1_000_000L;
                 // WebSockets never connect to a server. Service workers are disabled above.
                 context.routeWebSocket("**/*", socket -> { blocked.incrementAndGet(); socket.close(); });
+                failureContext.at(BrowserFailureDiagnostics.Stage.PAGE);
                 Page page = context.newPage();
+                failureContext.at(BrowserFailureDiagnostics.Stage.PROBE);
                 context.onPage(popup -> {
                     if (popup != page) {
                         blocked.incrementAndGet();
@@ -239,11 +245,12 @@ public class BrowserProbeExecutor {
                 } catch (PlaywrightException failure) {
                     diagnostics.add("The final DOM could not be inspected.");
                 }
+                failureContext.at(BrowserFailureDiagnostics.Stage.CLOSE);
             }
         } catch (AppException failure) {
             throw failure;
         } catch (PlaywrightException failure) {
-            diagnostics.add("Browser execution could not complete. Install Google Chrome or configure HUNTASSIST_BROWSER with a Chromium executable.");
+            diagnostics.add(failureContext.message(failure));
             return result(Outcome.ERROR, responseStatus.get(), reflection, proof.get(), excerpts,
                     requests.get(), blocked.get(), diagnostics, evidenceSession[0]);
         }
@@ -320,6 +327,7 @@ public class BrowserProbeExecutor {
         String[] excerpts = {"", ""};
         boolean[] navigationFailed = {false};
 
+        BrowserFailureDiagnostics failureContext = new BrowserFailureDiagnostics();
         try (Playwright playwright = Playwright.create(new Playwright.CreateOptions()
                 .setEnv(Map.of("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")))) {
             BrowserType.LaunchOptions launch = new BrowserType.LaunchOptions().setHeadless(true)
@@ -330,7 +338,10 @@ public class BrowserProbeExecutor {
             Browser.NewContextOptions options = session.applyTo(new Browser.NewContextOptions()
                     .setAcceptDownloads(false).setServiceWorkers(ServiceWorkerPolicy.BLOCK)
                     .setIgnoreHTTPSErrors(false).setJavaScriptEnabled(true));
-            try (Browser browser = playwright.chromium().launch(launch);
+            failureContext.at(BrowserFailureDiagnostics.Stage.LAUNCH);
+            Browser opened = playwright.chromium().launch(launch);
+            failureContext.at(BrowserFailureDiagnostics.Stage.CONTEXT);
+            try (Browser browser = opened;
                  BrowserContext context = browser.newContext(options)) {
                 context.setDefaultTimeout(NAVIGATION_TIMEOUT_MS);
                 context.setDefaultNavigationTimeout(NAVIGATION_TIMEOUT_MS);
@@ -338,7 +349,9 @@ public class BrowserProbeExecutor {
                 context.setExtraHTTPHeaders(session.headers());
                 long deadline = System.nanoTime() + PROBE_TIMEOUT_MS * 1_000_000L;
                 context.routeWebSocket("**/*", socket -> { blocked.incrementAndGet(); socket.close(); });
+                failureContext.at(BrowserFailureDiagnostics.Stage.PAGE);
                 Page page = context.newPage();
+                failureContext.at(BrowserFailureDiagnostics.Stage.PROBE);
                 context.onPage(popup -> {
                     if (popup != page) { blocked.incrementAndGet(); popup.close(); }
                 });
@@ -539,11 +552,12 @@ public class BrowserProbeExecutor {
                 } catch (PlaywrightException failure) {
                     diagnostics.add("The final POST response DOM could not be inspected.");
                 }
+                failureContext.at(BrowserFailureDiagnostics.Stage.CLOSE);
             }
         } catch (AppException failure) {
             throw failure;
         } catch (PlaywrightException failure) {
-            diagnostics.add("Browser POST execution could not complete. Install Google Chrome or configure HUNTASSIST_BROWSER with a Chromium executable.");
+            diagnostics.add(failureContext.message(failure));
             return result(Outcome.ERROR, responseStatus.get(), reflection, proof.get(), excerpts,
                     requests.get(), blocked.get(), diagnostics, evidenceSession[0]);
         }

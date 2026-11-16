@@ -33,6 +33,24 @@ class XssTestingModuleTest {
     }
 
     @Test
+    void bundledDemoMemorySupportsTextareaAndStoredReadbackWithCitations() throws Exception {
+        try (var bundle = java.nio.file.Files.newInputStream(Path.of("samples/memory/xss.json"))) {
+            memory.importBundle(bundle);
+        }
+        var module = new XssTestingModule(memory, "");
+        var textarea = module.propose(new TestingModule.Input(
+                "http://127.0.0.1/practice/textarea?text=marker", "text", "QUERY", "RCDATA_TEXTAREA"));
+        assertThat(textarea.probes()).isNotEmpty()
+                .allSatisfy(probe -> assertThat(probe.context()).isEqualTo("RCDATA_TEXTAREA"));
+        assertThat(textarea.references()).extracting(TestingService.KnowledgeRef::id)
+                .contains("synthetic-textarea-context");
+        assertThat(memory.read("xss").methods()).anySatisfy(method -> {
+            assertThat(method.key()).isEqualTo("synthetic-stored-readback");
+            assertThat(method.steps()).anyMatch(step -> step.contains("subsequent GET"));
+        });
+    }
+
+    @Test
     void validUnsupportedOnlyModelResponseRemainsPartialWithoutFallback() throws Exception {
         String response = """
                 {"recipes":[],"unsupported":[{"referenceId":"method","reason":"OUT_OF_SCOPE",

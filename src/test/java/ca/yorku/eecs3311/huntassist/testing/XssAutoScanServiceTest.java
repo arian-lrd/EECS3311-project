@@ -17,11 +17,16 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.net.URI;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -57,6 +62,157 @@ class XssAutoScanServiceTest {
         project = projects.create("Automatic scan fixture", List.of("127.0.0.1"), List.of(),
                 "Synthetic lab only").id();
         when(testing.validateTarget(project, page.toASCIIString())).thenReturn(page);
+    }
+
+    @Test
+    void backgroundStartReturnsReadableProgressWhileScopeAndConcurrentRequestsFailPromptly() throws Exception {
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(inspector.discover(eq(page), any(EphemeralBrowserSession.class), any())).thenAnswer(call -> {
+            entered.countDown();
+            if (!release.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("Test did not release inspection");
+            return new BrowserPageInspector.Discovery(page.toASCIIString(), 200, List.of(), 0, List.of());
+        });
+        String outside = "http://outside.example.test/";
+        when(testing.validateTarget(project, outside)).thenThrow(AppException.refused("Target is outside workspace scope"));
+        var started = scans.start(project, page.toASCIIString(), Map.of("Authorization", "Bearer synthetic-start-secret"));
+        try {
+            assertThat(entered.await(2, TimeUnit.SECONDS)).isTrue();
+            assertThat(started.status()).isEqualTo("RUNNING");
+            assertTimeoutPreemptively(Duration.ofSeconds(1), () -> {
+                assertThat(scans.show(project, started.id()).status()).isEqualTo("RUNNING");
+                assertThatThrownBy(() -> scans.start(project, outside, Map.of()))
+                        .isInstanceOfSatisfying(AppException.class, e -> assertThat(e.code()).isEqualTo(AppException.Code.REFUSED));
+                assertThatThrownBy(() -> scans.start(project, page.toASCIIString(), Map.of()))
+                        .isInstanceOfSatisfying(AppException.class, e -> assertThat(e.code()).isEqualTo(AppException.Code.CONFLICT));
+                assertThatThrownBy(() -> scans.scan(project, page.toASCIIString(), Map.of()))
+                        .isInstanceOfSatisfying(AppException.class, e -> assertThat(e.code()).isEqualTo(AppException.Code.CONFLICT));
+            });
+            assertThat(database.queryForObject("select count(*) from testing_scan where project_id = ?", Integer.class, project)).isOne();
+            assertThat(database.queryForObject("select scan_json from testing_scan where id = ?", String.class, started.id()))
+                    .doesNotContain("synthetic-start-secret", "Authorization", "Bearer");
+        } finally { release.countDown(); }
+        assertThat(awaitFinished(scans, started).status()).isEqualTo("COMPLETED");
+    }
+
+    @Test
+    void failedBackgroundDiscoveryReleasesTheSingleScanSlot() throws Exception {
+        when(inspector.discover(eq(page), any(EphemeralBrowserSession.class), any()))
+                .thenThrow(AppException.unavailable("Synthetic discovery failure"))
+                .thenReturn(new BrowserPageInspector.Discovery(page.toASCIIString(), 200, List.of(), 0, List.of()));
+        var first = scans.start(project, page.toASCIIString(), Map.of());
+        var failed = awaitFinished(scans, first);
+        assertThat(failed.status()).isEqualTo("INCOMPLETE");
+        assertThat(failed.finishedAt()).isNotNull();
+        assertThat(failed.warnings()).anyMatch(note -> note.contains("Synthetic discovery failure"));
+        XssAutoScanService.Scan next = null;
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        while (next == null && System.nanoTime() < deadline) {
+            try { next = scans.scan(project, page.toASCIIString(), Map.of()); }
+            catch (AppException busy) {
+                if (busy.code() != AppException.Code.CONFLICT) throw busy;
+                Thread.sleep(10);
+            }
+        }
+        assertThat(next).isNotNull();
+        assertThat(next.status()).isEqualTo("COMPLETED");
+    }
+
+    @Test
+    void shutdownInterruptsTheWorkerAndPersistsATerminalStateWithoutSessionMaterial() throws Exception {
+        var owned = new XssAutoScanService(projects, testing, inspector, database);
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch interrupted = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(inspector.discover(eq(page), any(EphemeralBrowserSession.class), any())).thenAnswer(call -> {
+            entered.countDown();
+            try { release.await(5, TimeUnit.SECONDS); }
+            catch (InterruptedException stop) {
+                Thread.currentThread().interrupt();
+                interrupted.countDown();
+                throw new AppException(AppException.Code.CANCELLED, "Synthetic scan interrupted");
+            }
+            return new BrowserPageInspector.Discovery(page.toASCIIString(), 200, List.of(), 0, List.of());
+        });
+        var started = owned.start(project, page.toASCIIString(), Map.of("Cookie", "synthetic-stop-secret=value"));
+        try {
+            assertThat(entered.await(2, TimeUnit.SECONDS)).isTrue();
+            owned.stopWorker();
+            assertThat(interrupted.await(2, TimeUnit.SECONDS)).isTrue();
+            var finished = owned.show(project, started.id());
+            assertThat(finished.status()).isEqualTo("INTERRUPTED");
+            assertThat(finished.finishedAt()).isNotNull();
+            assertThat(database.queryForObject("select scan_json from testing_scan where id = ?", String.class, started.id()))
+                    .doesNotContain("synthetic-stop-secret");
+            assertThatThrownBy(() -> owned.start(project, page.toASCIIString(), Map.of()))
+                    .isInstanceOfSatisfying(AppException.class, e -> assertThat(e.code()).isEqualTo(AppException.Code.UNAVAILABLE));
+        } finally { release.countDown(); owned.stopWorker(); }
+    }
+
+    @Test
+    void shutdownCannotBeOverwrittenByAProgressWriteAlreadyInFlight() throws Exception {
+        CountDownLatch progressEntered = new CountDownLatch(1);
+        CountDownLatch releaseProgress = new CountDownLatch(1);
+        CountDownLatch shutdownWrite = new CountDownLatch(1);
+        CountDownLatch holdInspection = new CountDownLatch(1);
+        var heldDatabase = new JdbcTemplate(database.getDataSource()) {
+            @Override public int update(String sql, Object... args) {
+                if (sql.startsWith("update testing_scan set status = ?")) {
+                    if (args[0].equals("RUNNING") && progressEntered.getCount() > 0) {
+                        progressEntered.countDown();
+                        boolean interrupted = false;
+                        while (true) {
+                            try { releaseProgress.await(); break; }
+                            catch (InterruptedException stop) { interrupted = true; }
+                        }
+                        if (interrupted) Thread.currentThread().interrupt();
+                    } else if (args[0].equals("INTERRUPTED")) shutdownWrite.countDown();
+                }
+                return super.update(sql, args);
+            }
+        };
+        var owned = new XssAutoScanService(projects, testing, inspector, heldDatabase);
+        var candidate = new BrowserPageInspector.Candidate(page + "?q=hello", "q", "QUERY", "GET_FORM");
+        when(inspector.discover(eq(page), any(EphemeralBrowserSession.class), any()))
+                .thenReturn(new BrowserPageInspector.Discovery(page.toASCIIString(), 200, List.of(candidate), 0, List.of()));
+        when(testing.inspect(eq(project), eq("xss"), eq(candidate.url()), eq("q"), eq("QUERY"),
+                any(EphemeralBrowserSession.class))).thenAnswer(call -> {
+                    try { holdInspection.await(5, TimeUnit.SECONDS); }
+                    catch (InterruptedException stopped) { Thread.currentThread().interrupt(); }
+                    throw new AppException(AppException.Code.CANCELLED, "Synthetic inspection stopped");
+                });
+        var started = owned.start(project, page.toASCIIString(), Map.of());
+        Thread shutdown = null;
+        try {
+            assertThat(progressEntered.await(2, TimeUnit.SECONDS)).isTrue();
+            shutdown = Thread.ofPlatform().start(owned::stopWorker);
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+            while (shutdown.getState() != Thread.State.BLOCKED && shutdownWrite.getCount() > 0
+                    && System.nanoTime() < deadline) Thread.sleep(1);
+            // Shutdown must wait for the in-flight write, then persist INTERRUPTED last.
+            assertThat(shutdown.getState()).isEqualTo(Thread.State.BLOCKED);
+            assertThat(shutdownWrite.getCount()).isOne();
+        } finally {
+            releaseProgress.countDown();
+            if (shutdown != null) shutdown.join(3_000);
+            holdInspection.countDown();
+            owned.stopWorker();
+        }
+        assertThat(shutdown).isNotNull();
+        assertThat(shutdown.isAlive()).isFalse();
+        assertThat(owned.show(project, started.id()).status()).isEqualTo("INTERRUPTED");
+    }
+
+    private XssAutoScanService.Scan awaitFinished(XssAutoScanService service, XssAutoScanService.Scan started)
+            throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        XssAutoScanService.Scan current;
+        do {
+            current = service.show(started.projectId(), started.id());
+            if (!current.status().equals("RUNNING")) return current;
+            Thread.sleep(10);
+        } while (System.nanoTime() < deadline);
+        throw new AssertionError("Background scan did not reach a terminal state");
     }
 
     @Test

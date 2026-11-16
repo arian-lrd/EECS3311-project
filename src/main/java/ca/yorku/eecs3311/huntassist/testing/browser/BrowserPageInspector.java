@@ -145,6 +145,7 @@ public class BrowserPageInspector {
         List<String> warnings = new ArrayList<>();
         DomInspection[] dom = {DomInspection.empty()};
 
+        BrowserFailureDiagnostics failureContext = new BrowserFailureDiagnostics();
         try (Playwright playwright = Playwright.create(new Playwright.CreateOptions()
                 .setEnv(Map.of("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")))) {
             BrowserType.LaunchOptions launch = new BrowserType.LaunchOptions().setHeadless(true)
@@ -155,7 +156,10 @@ public class BrowserPageInspector {
             Browser.NewContextOptions options = session.applyTo(new Browser.NewContextOptions()
                     .setAcceptDownloads(false).setServiceWorkers(ServiceWorkerPolicy.BLOCK)
                     .setIgnoreHTTPSErrors(false).setJavaScriptEnabled(true));
-            try (Browser browser = playwright.chromium().launch(launch);
+            failureContext.at(BrowserFailureDiagnostics.Stage.LAUNCH);
+            Browser opened = playwright.chromium().launch(launch);
+            failureContext.at(BrowserFailureDiagnostics.Stage.CONTEXT);
+            try (Browser browser = opened;
                  BrowserContext context = browser.newContext(options)) {
                 context.setDefaultTimeout(NAVIGATION_TIMEOUT_MS);
                 context.setDefaultNavigationTimeout(NAVIGATION_TIMEOUT_MS);
@@ -163,7 +167,9 @@ public class BrowserPageInspector {
                 context.setExtraHTTPHeaders(headers);
                 long deadline = System.nanoTime() + INSPECTION_TIMEOUT_MS * 1_000_000L;
                 context.routeWebSocket("**/*", socket -> { blocked.incrementAndGet(); socket.close(); });
+                failureContext.at(BrowserFailureDiagnostics.Stage.PAGE);
                 Page page = context.newPage();
+                failureContext.at(BrowserFailureDiagnostics.Stage.PROBE);
                 page.onPopup(popup -> {
                     blocked.incrementAndGet();
                     popup.close();
@@ -241,11 +247,12 @@ public class BrowserPageInspector {
                 if (Thread.currentThread().isInterrupted()) {
                     throw new AppException(AppException.Code.CANCELLED, "Page discovery was interrupted.");
                 }
+                failureContext.at(BrowserFailureDiagnostics.Stage.CLOSE);
             }
         } catch (AppException failure) {
             throw failure;
         } catch (PlaywrightException failure) {
-            throw AppException.unavailable("Page discovery could not start. Install Google Chrome or configure HUNTASSIST_BROWSER with a Chromium executable.");
+            throw AppException.unavailable(failureContext.message(failure));
         }
 
         CandidateCollector collector = new CandidateCollector(pageUrl, allowed);

@@ -20,9 +20,13 @@ public final class XssLab implements AutoCloseable {
     private final ExecutorService executor = Executors.newFixedThreadPool(4);
 
     public XssLab(int port) throws IOException {
+        this(port, false);
+    }
+
+    public XssLab(int port, boolean focusXss) throws IOException {
         if (port < 0 || port > 65535) throw new IllegalArgumentException("Choose a valid local lab port.");
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-        try { practice = new PracticeSite(); }
+        try { practice = new PracticeSite(focusXss); }
         catch (RuntimeException failure) { server.stop(0); executor.shutdownNow(); throw failure; }
         server.setExecutor(executor);
         server.createContext("/practice", practice::handle);

@@ -40,16 +40,23 @@
     <section class="panel" id="scan-result" th:if="${testingScan != null}">
         <div class="panel-heading"><h2>Automatic scan result</h2><span class="tag" th:text="${#strings.replace(testingScan.status, '_', ' ')}">Completed</span></div>
         <p><strong>Page:</strong> <code th:text="${testingScan.pageUrl}">Page URL</code></p>
+        <div th:if="${testingScan.status == 'RUNNING'}" role="status">
+            <p>The bounded scan is running in the background. You may leave this page; its progress and results stay in this workspace.</p>
+            <p><a th:href="@{/projects/{id}/testing(id=${project.id},scan=${testingScan.id})} + '#scan-result'">Refresh scan progress</a></p>
+        </div>
         <dl class="details compact">
             <dt>Inputs discovered</dt><dd th:text="${testingScan.discoveredCount}">0</dd>
             <dt>Reflected inputs</dt><dd th:text="${testingScan.reflectedCount()}">0</dd>
             <dt>Memory-backed tests run</dt><dd th:text="${testingScan.testedCount()}">0</dd>
             <dt>Browser execution observed</dt><dd th:text="${testingScan.executionObservedCount()}">0</dd>
             <dt>Scan</dt><dd><code th:text="${testingScan.id}">Scan ID</code></dd>
+            <dt>Started</dt><dd th:text="${testingScan.startedAt}">Start time</dd>
+            <th:block th:if="${testingScan.finishedAt != null}"><dt>Finished</dt><dd th:text="${testingScan.finishedAt}">Finish time</dd></th:block>
         </dl>
         <p>“Browser execution observed” means a unique witness ran for that input and context. Reflection alone is a lead; a negative result does not establish that the page is safe.</p>
         <ul th:unless="${#lists.isEmpty(testingScan.warnings)}"><li th:each="warning : ${testingScan.warnings}" th:text="${warning}">Coverage limit</li></ul>
-        <p class="empty" th:if="${#lists.isEmpty(testingScan.attempts)}">No supported input was available for a harmless marker check.</p>
+        <p class="empty" th:if="${#lists.isEmpty(testingScan.attempts)}"
+           th:text="${testingScan.status == 'RUNNING' ? 'The scan is still discovering or checking inputs.' : 'No supported input was available for a harmless marker check.'}">No supported input was available for a harmless marker check.</p>
         <ol class="review-list" th:unless="${#lists.isEmpty(testingScan.attempts)}">
             <li th:each="attempt : ${testingScan.attempts}">
                 <div class="panel-heading"><h3 th:text="${#strings.isEmpty(attempt.parameter) ? 'URL fragment' : attempt.parameter}">Input</h3><span class="tag" th:text="${#strings.replace(attempt.status, '_', ' ')}">Status</span></div>
@@ -199,7 +206,7 @@
 
     <section class="panel">
         <div class="panel-heading"><h2>Automatic scan history</h2><span class="count" th:text="${#lists.size(testingScans)}">0</span></div>
-        <p class="empty" th:if="${#lists.isEmpty(testingScans)}">One-click scans appear here after they finish.</p>
+        <p class="empty" th:if="${#lists.isEmpty(testingScans)}">Scans appear here as soon as they start.</p>
         <div class="table-wrap" th:unless="${#lists.isEmpty(testingScans)}"><table>
             <thead><tr><th>Started</th><th>Page</th><th>Status</th><th>Inputs</th><th>Scan</th></tr></thead>
             <tbody><tr th:each="item : ${testingScans}"><td th:text="${item.startedAt}">Time</td><td><code th:text="${item.pageUrl}">URL</code></td><td th:text="${#strings.replace(item.status, '_', ' ')}">Status</td><td th:text="${item.discoveredCount}">0</td><td><a th:href="@{/projects/{id}/testing(id=${project.id},scan=${item.id})} + '#scan-result'">Open scan</a></td></tr></tbody>

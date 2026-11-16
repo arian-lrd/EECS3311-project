@@ -17,23 +17,32 @@ public final class LabWeb {
     private LabWeb() {}
 
     public static void page(HttpExchange exchange, int status, String title, String body) throws IOException {
+        boolean focused = Boolean.TRUE.equals(exchange.getAttribute("huntassist.focusXss"));
+        String navigation = focused
+                ? "<a href='/practice/xss'>XSS exercises</a><a href='/practice/safe/search'>Escaped search</a>"
+                    + "<a href='/practice/csp'>CSP control</a><a href='/practice/safe/board'>Escaped board</a>"
+                : "<a href='/practice/xss'>Explore inputs</a><a href='/practice/catalog'>Catalog</a>"
+                    + "<a href='/practice/board'>Community</a><a href='/practice/account'>Account</a>"
+                    + "<a href='/practice/guide'>Lab guide</a><a class='button' href='/practice/login'>Sign in</a>";
+        String footer = focused
+                ? "<span>Focused XSS navigation: seven exercises and comparison controls. Other lab routes remain available manually.</span>"
+                    + "<a href='/practice/xss'>XSS starting page</a>"
+                : "<a href='/fixtures'>Original XSS fixtures</a><a href='/practice/guide'>Accounts &amp; expected results</a>";
         String document = """
                 <!doctype html><html lang="en"><head><meta charset="utf-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1">
                 <title>%s · Harbor Desk</title><link rel="stylesheet" href="/practice/assets/practice.css">
                 <link rel="icon" href="data:,">
                 </head><body>
-                <div class="lab-banner"><span class="lab-dot"></span> LOCAL SECURITY LAB <span>Fictional accounts. Deliberate bugs. Reset anytime.</span></div>
-                <header class="site-header"><a class="brand" href="/practice/"><span class="brand-mark">H</span> Harbor Desk</a>
-                <nav class="site-nav" aria-label="Main navigation"><a href="/practice/xss">Explore inputs</a>
-                <a href="/practice/catalog">Catalog</a><a href="/practice/board">Community</a>
-                <a href="/practice/account">Account</a><a href="/practice/guide">Lab guide</a>
-                <a class="button" href="/practice/login">Sign in</a></nav></header>
+                <div class="lab-banner"><span class="lab-dot"></span> LOCAL SECURITY LAB%s <span>Fictional accounts. Deliberate bugs. Reset anytime.</span></div>
+                <header class="site-header"><a class="brand" href="%s"><span class="brand-mark">H</span> Harbor Desk</a>
+                <nav class="site-nav" aria-label="Main navigation">%s</nav></header>
                 <main class="container">%s</main>
                 <footer class="site-footer"><span>Harbor Desk / HuntAssist practice environment</span>
-                <a href="/fixtures">Original XSS fixtures</a><a href="/practice/guide">Accounts &amp; expected results</a></footer>
+                %s</footer>
                 </body></html>
-                """.formatted(escape(title), body);
+                """.formatted(escape(title), focused ? " · FOCUSED XSS NAVIGATION" : "",
+                        focused ? "/practice/xss" : "/practice/", navigation, body, footer);
         send(exchange, status, "text/html; charset=UTF-8", document);
     }
 

@@ -94,7 +94,7 @@ class TestingControllerTest {
         var scan = new XssAutoScanService.Scan(scanId, project, TARGET, "COMPLETED", Instant.now(),
                 Instant.now(), 1, 0, List.of(attempt), List.of("Bounded to one page"));
         Map<String,String> sessionHeaders = Map.of("Cookie", "fixture=session", "Authorization", "Bearer fixture");
-        when(scans.scan(project, TARGET, sessionHeaders)).thenReturn(scan);
+        when(scans.start(project, TARGET, sessionHeaders)).thenReturn(scan);
         when(scans.show(project, scanId)).thenReturn(scan);
 
         web.perform(post(route() + "/scans").session(session).header("Host", HOST).param("url", TARGET))
@@ -104,8 +104,9 @@ class TestingControllerTest {
                         .param("cookie", "fixture=session").param("authorization", "Bearer fixture"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl(route() + "?scan=" + scanId + "#scan-result")).andReturn();
-        assertThat(submitted.getFlashMap().toString()).doesNotContain("fixture=session", "Bearer fixture");
-        verify(scans).scan(project, TARGET, sessionHeaders);
+        assertThat(submitted.getFlashMap().toString()).contains("scan started")
+                .doesNotContain("scan finished", "fixture=session", "Bearer fixture");
+        verify(scans).start(project, TARGET, sessionHeaders);
         verify(testing, never()).plan(any(), any(), any(), any(), any(), any(), any());
         verify(testing, never()).run(any(), any(), anyMap());
 
@@ -118,6 +119,25 @@ class TestingControllerTest {
                 maliciousDisplay, "Unique browser proof observed");
         assertThat(rendered.getResponse().getContentAsString()).doesNotContain("<script>bad()</script>",
                 "fixture=session", "Bearer fixture");
+    }
+
+    @Test
+    void runningScanOffersProgressRefreshWithoutClaimingThereAreNoInputsYet() throws Exception {
+        UUID scanId = UUID.randomUUID();
+        var running = new XssAutoScanService.Scan(scanId, project, TARGET, "RUNNING", Instant.now(),
+                null, 0, 0, List.of(), List.of("Bounded discovery is in progress"));
+        when(scans.show(project, scanId)).thenReturn(running);
+        var response = web.perform(get(route()).param("scan", scanId.toString()).header("Host", HOST))
+                .andExpect(status().isOk()).andReturn().getResponse();
+        var result = Jsoup.parse(response.getContentAsString(StandardCharsets.UTF_8));
+        assertThat(result.selectFirst("#scan-result").text()).contains("running in the background",
+                "Refresh scan progress", "still discovering or checking inputs", "Started");
+        assertThat(result.selectFirst("#scan-result").text()).doesNotContain("No supported input was available");
+        assertThat(result.selectFirst("#scan-result a").attr("href"))
+                .isEqualTo(route() + "?scan=" + scanId + "#scan-result");
+        assertThat(result.select("script")).isEmpty();
+        assertThat(response.getHeader("Content-Security-Policy")).contains("default-src 'none'")
+                .doesNotContain("script-src");
     }
 
     @Test
@@ -220,23 +240,23 @@ class TestingControllerTest {
 
         var firstScan = new XssAutoScanService.Scan(UUID.randomUUID(), project, TARGET, "COMPLETED",
                 Instant.now(), Instant.now(), 0, 0, List.of(), List.of());
-        when(scans.scan(project, TARGET, captured)).thenReturn(firstScan);
+        when(scans.start(project, TARGET, captured)).thenReturn(firstScan);
         web.perform(post(route() + "/scans").session(session).header("Host", HOST)
                         .param("_csrf", csrf).param("url", TARGET))
                 .andExpect(status().is3xxRedirection());
-        verify(scans).scan(project, TARGET, captured);
+        verify(scans).start(project, TARGET, captured);
 
         UUID other = projects.create("Other workspace", List.of("other.example.test"), List.of(), "").id();
         String otherTarget = "https://other.example.test/search?q=hello";
         var otherScan = new XssAutoScanService.Scan(UUID.randomUUID(), other, otherTarget, "COMPLETED",
                 Instant.now(), Instant.now(), 0, 0, List.of(), List.of());
-        when(scans.scan(other, otherTarget, Map.of())).thenReturn(otherScan);
+        when(scans.start(other, otherTarget, Map.of())).thenReturn(otherScan);
         web.perform(post("/projects/" + other + "/testing/scans").session(session).header("Host", HOST)
                         .param("_csrf", csrf).param("url", otherTarget))
                 .andExpect(status().is3xxRedirection());
 
-        verify(scans).scan(other, otherTarget, Map.of());
-        verify(scans, never()).scan(eq(other), eq(otherTarget), any(EphemeralBrowserSession.class));
+        verify(scans).start(other, otherTarget, Map.of());
+        verify(scans, never()).start(eq(other), eq(otherTarget), any(EphemeralBrowserSession.class));
     }
 
     private String route() { return "/projects/" + project + "/testing"; }

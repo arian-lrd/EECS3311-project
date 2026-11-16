@@ -99,9 +99,9 @@ class TestingController {
         EphemeralBrowserSession session = sessions.get(httpSession.getId(), projectId)
                 .withHeaders(sessionHeaders(cookie, authorization));
         var scan = session.hasCapturedBrowserState()
-                ? scans.scan(projectId, url, session)
-                : scans.scan(projectId, url, session.headers());
-        redirect.addFlashAttribute("notice", "Automatic XSS scan finished. Review the discovered inputs and browser evidence below.");
+                ? scans.start(projectId, url, session)
+                : scans.start(projectId, url, session.headers());
+        redirect.addFlashAttribute("notice", "Automatic XSS scan started. Progress is saved while the bounded scan runs.");
         return "redirect:/projects/" + projectId + "/testing?scan=" + scan.id() + "#scan-result";
     }
 

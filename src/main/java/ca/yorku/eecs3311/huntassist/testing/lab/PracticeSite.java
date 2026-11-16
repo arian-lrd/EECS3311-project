@@ -29,9 +29,15 @@ public final class PracticeSite implements AutoCloseable {
 
     private final PracticeData data = new PracticeData();
     private final PracticeXss xss = new PracticeXss();
+    private final boolean focusXss;
     private volatile String resetToken = UUID.randomUUID().toString();
 
+    public PracticeSite() { this(false); }
+
+    public PracticeSite(boolean focusXss) { this.focusXss = focusXss; }
+
     public void handle(HttpExchange exchange) throws IOException {
+        exchange.setAttribute("huntassist.focusXss", focusXss);
         try (exchange) {
             try {
                 route(exchange);

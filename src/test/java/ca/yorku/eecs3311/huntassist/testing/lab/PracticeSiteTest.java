@@ -14,6 +14,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class PracticeSiteTest {
     @Test
+    void focusedNavigationIsExplicitAndDoesNotChangeHandlersOrOtherLabInstances() throws Exception {
+        try (XssLab full = new XssLab(0); XssLab focused = new XssLab(0, true); HttpClient client = client()) {
+            String page = get(client, focused, "/practice/xss").body();
+            assertThat(page).contains("FOCUSED XSS NAVIGATION", "seven exercises and comparison controls");
+            assertThat(Jsoup.parse(page).select("a[href]").eachAttr("href"))
+                    .contains("/practice/search", "/practice/textarea", "/practice/safe/board")
+                    .doesNotContain("/practice/", "/practice/account", "/practice/login", "/practice/guide", "/fixtures");
+            String original = get(client, full, "/practice/xss").body();
+            assertThat(original).doesNotContain("FOCUSED XSS NAVIGATION");
+            assertThat(Jsoup.parse(original).select("a[href]").eachAttr("href"))
+                    .contains("/practice/account", "/practice/guide", "/fixtures");
+            assertThat(get(client, focused, "/practice/search?q=synthetic-marker").body()).contains("synthetic-marker");
+            assertThat(get(client, focused, "/practice/account").statusCode())
+                    .isEqualTo(get(client, full, "/practice/account").statusCode());
+        }
+    }
+
+    @Test
     void resetRestoresRecordsRemovesMessagesAndInvalidatesSessionsAndOldResetToken() throws Exception {
         try (XssLab lab = new XssLab(0); HttpClient client = client()) {
             String token = Jsoup.parse(get(client, lab, "/practice/guide").body()).selectFirst("input[name=token]").val();

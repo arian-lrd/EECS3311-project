@@ -37,6 +37,15 @@
       "lastEditedAt": "",
       "content": "# JavaScript template literal context\n\nA JavaScript template literal uses backtick delimiters and can evaluate an expression placeholder. Determine whether controlled input reaches that syntax and whether interpolation syntax is escaped. In a synthetic test, use a unique local browser proof rather than reading page data or making an external callback.\n\nA template literal test is context-specific. Literal text in an HTML page is not equivalent to execution in a JavaScript template literal. CSP, parsing failures, and delayed rendering can affect the observed outcome.\n",
       "gaps": []
+    },
+    {
+      "id": "synthetic-textarea-lifecycle-guide",
+      "title": "Synthetic textarea and stored-content verification",
+      "url": "",
+      "parentId": "synthetic-context-guide",
+      "lastEditedAt": "",
+      "content": "# Textarea and stored-content verification\n\nA textarea uses the HTML RCDATA parser context. Confirm that a harmless marker reaches textarea content before selecting a supported closing-boundary recipe. Java supplies the fixed SVG onload or image onerror proof; source notes are methodology, not executable payloads. Compare an escaped textarea control and require a unique browser witness.\n\nFor explicitly authorized synthetic stored-content forms, submit a single bounded text canary and inspect a later GET of the known source page. A witness in the immediate POST response does not establish stored execution. Retain the subsequent readback evidence and report blocked, incomplete, or unobserved results separately. Arbitrary multi-step retrieval and unrelated writes are outside this workflow.\n",
+      "gaps": []
     }
   ],
   "methods": [
@@ -79,6 +88,26 @@
       "observations": ["Expression evaluation, reflection, CSP, and parsing failures."],
       "limitations": ["This does not model every transformation or delayed rendering path."],
       "sourceIds": ["synthetic-template-literal-guide"]
+    },
+    {
+      "key": "synthetic-textarea-context",
+      "title": "Inspect textarea RCDATA boundaries",
+      "appliesWhen": ["A harmless marker is observed in textarea content."],
+      "prerequisites": ["An authorized synthetic textarea input and its parser context are known."],
+      "steps": ["Inspect the marker in textarea RCDATA.", "Select the supported closing-boundary canary.", "Require a unique browser witness and compare an escaped control."],
+      "observations": ["Reflection, encoding, parser boundary, execution witness, and CSP."],
+      "limitations": ["No witness does not prove safety; unrelated parser contexts need their own checks."],
+      "sourceIds": ["synthetic-textarea-lifecycle-guide"]
+    },
+    {
+      "key": "synthetic-stored-readback",
+      "title": "Verify a stored canary on a subsequent GET",
+      "appliesWhen": ["An explicitly authorized synthetic text form stores content on a known source page."],
+      "prerequisites": ["The exact form passes the application policy and its later readback page is known."],
+      "steps": ["Submit one bounded text canary.", "Read the known page with a subsequent GET.", "Require the unique browser witness during readback, not merely in the immediate POST response."],
+      "observations": ["Stored readback evidence, HTML context, execution witness, and blocked or incomplete operations."],
+      "limitations": ["No arbitrary multi-step retrieval, unrelated writes, or external callbacks."],
+      "sourceIds": ["synthetic-textarea-lifecycle-guide"]
     }
   ]
 }

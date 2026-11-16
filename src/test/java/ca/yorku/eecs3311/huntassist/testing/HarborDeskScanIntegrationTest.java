@@ -10,9 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import java.io.ByteArrayInputStream;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -33,19 +31,27 @@ class HarborDeskScanIntegrationTest {
         registry.add("huntassist.memory-root", () -> root);
     }
     @Test void findsAllSevenXssExercisesFromHomeWithoutFlaggingControls() throws Exception {
-        // Public synthetic test knowledge; private Notion notes never become repository fixtures.
-        memory.importBundle(new ByteArrayInputStream("""
-                {"schemaVersion":1,"bugType":"xss","sources":[
-                  {"id":"lab-methods","title":"Synthetic parser and lifecycle guide","url":"","parentId":"","lastEditedAt":"",
-                   "content":"Trace HTML reflection, quoted attributes, single quote JavaScript string boundaries, textarea RCDATA, and innerHTML DOM sinks. For stored content, submit one canary and verify it on a later GET. Require a unique browser witness. A script tag, SVG onload, or image onerror can provide the fixed local proof. Compare escaped and CSP controls.","gaps":[]}],
-                 "methods":[{"key":"lab-contexts","title":"Trace parser contexts and stored readback",
-                  "appliesWhen":["A synthetic input reaches a rendering context"],"prerequisites":["Local lab"],
-                  "steps":["Locate markers and context","Choose a matching witness","For stored inputs verify a subsequent GET"],
-                  "observations":["Unique witness"],"limitations":["Synthetic tests only"],"sourceIds":["lab-methods"]}]}
-                """.getBytes(StandardCharsets.UTF_8)));
+        verify(false);
+    }
+
+    @Test void focusedNavigationCompletesAllSevenExercisesWithoutFlaggingControls() throws Exception {
+        verify(true);
+    }
+
+    private void verify(boolean focused) throws Exception {
+        // Exercise the same public synthetic bundle used by the documented GUI demo.
+        try (var bundle = java.nio.file.Files.newInputStream(Path.of("samples/memory/xss.json"))) {
+            memory.importBundle(bundle);
+        }
         var project = projects.create("Harbor regression", List.of("127.0.0.1"), List.of(), "Local synthetic content may be created");
-        try (XssLab lab = new XssLab(0)) {
-            var scan = scans.scan(project.id(), lab.baseUri()+"/practice/", Map.of());
+        try (XssLab lab = new XssLab(0, focused)) {
+            var scan = scans.scan(project.id(), lab.baseUri()+(focused ? "/practice/xss" : "/practice/"), Map.of());
+            if (focused) {
+                assertThat(scan.status()).as(scan.toString()).isEqualTo("COMPLETED");
+                assertThat(scan.omittedCandidates()).isZero();
+                assertThat(scan.attempts()).noneMatch(attempt -> attempt.status().contains("ERROR")
+                        || attempt.status().contains("INCOMPLETE") || attempt.status().startsWith("SKIPPED"));
+            }
             var found = scan.attempts().stream().filter(XssAutoScanService.Attempt::executionObserved)
                     .map(a->URI.create(a.url()).getPath()).distinct().toList();
             assertThat(found).as(scan.toString()).contains("/practice/search", "/practice/filter", "/practice/preview",
