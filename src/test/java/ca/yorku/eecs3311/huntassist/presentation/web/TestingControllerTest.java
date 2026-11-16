@@ -133,8 +133,11 @@ class TestingControllerTest {
         assertThat(result.selectFirst("#scan-result").text()).contains("running in the background",
                 "Refresh scan progress", "still discovering or checking inputs", "Started");
         assertThat(result.selectFirst("#scan-result").text()).doesNotContain("No supported input was available");
-        assertThat(result.selectFirst("#scan-result a").attr("href"))
-                .isEqualTo(route() + "?scan=" + scanId + "#scan-result");
+        var refresh = result.selectFirst("#scan-result form[method=get]");
+        assertThat(refresh).isNotNull();
+        assertThat(refresh.attr("action")).isEqualTo(route() + "#scan-result");
+        assertThat(refresh.selectFirst("input[type=hidden][name=scan]").val()).isEqualTo(scanId.toString());
+        assertThat(refresh.selectFirst("button[type=submit]").text()).isEqualTo("Refresh scan progress");
         assertThat(result.select("script")).isEmpty();
         assertThat(response.getHeader("Content-Security-Policy")).contains("default-src 'none'")
                 .doesNotContain("script-src");
