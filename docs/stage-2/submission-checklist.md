@@ -1,6 +1,6 @@
 # Stage 2 Submission Checklist
 
-Status updated 16 November 2026. The completed evidence package was published and anonymously verified at [commit 4beba949](https://github.com/arian-lrd/EECS3311-project/commit/4beba949517c06b131599ec7ddc73ca46331471c). The user reports submitting the repository URL, but the course receipt has not been independently verified. The implementation snapshot and these later report/demo additions remain dated honestly.
+Status updated 16 November 2026. The follow-up scan fixes, successful replacement D03 video, and final report were published and anonymously verified at [commit c7e4218](https://github.com/arian-lrd/EECS3311-project/commit/c7e42184e5ec0fc563111bd114312a671f9523c8). The original evidence package remains available at [commit 4beba949](https://github.com/arian-lrd/EECS3311-project/commit/4beba949517c06b131599ec7ddc73ca46331471c). The user reports submitting the repository URL, but the course receipt has not been independently verified. The implementation snapshot and these later report/demo additions remain dated honestly.
 
 ## Implemented and locally verified
 
@@ -49,7 +49,11 @@ The preceding publication checks describe the earlier evidence commit. A subsequ
 - [x] Retain historical D01 with explicit coverage limits and integrate successful D03 on `b40a0ec`; no new videos recorded, per user instruction. Unsuccessful replacement GUI attempts are not published as completion evidence.
 - [x] Update report/README evidence claims and every affected timestamp from the replacement indexes, preserving links to the original published evidence.
 - [x] Regenerated the 28-page final PDF; inspected rendered pages and verified every Markdown HTTPS link is present in the PDF. Replacement D03 fully decoded with FFmpeg; timestamps match its index.
-- [ ] Commit and publish the follow-up package, then verify its remote artifact bytes and anonymous access.
+- [x] Rechecked the final source tree, synthetic memory, and packaged JAR against their saved verification hashes; reran the Chrome refresh regression without recording video. Both corrected-form clicks fetched a new response.
+- [x] Corrected the report's orphaned headings, regenerated with `--final`, and visually inspected all 28 pages. All 64 distinct Markdown HTTPS links are present in the PDF, and text stays within page bounds. All five MP4s passed a full FFmpeg decode and remain byte-for-byte unchanged during this finalization.
+- [x] Published the follow-up package through `c7e4218` to `origin/main`. The remote branch matched the local commit. Anonymous HTTP reads returned 200 and matched the local size and SHA-256 for all 19 checked artifacts: README, report renderer, and every Stage 2 document, video, index, transcript, snapshot, and verification summary.
+
+The follow-up publication checks above describe `c7e4218`. This checklist-only completion record follows that verified commit; it does not change the implementation, report, or recordings.
 
 ## Historical gap that cannot be repaired retroactively
 
