@@ -9,15 +9,16 @@ Status updated 16 November 2026. The completed evidence package was published an
 - [x] Five course pattern families documented with actual participants and methods: Strategy, Adapter, Command, Facade, and framework-supported Observer. Repository, Registry, and Specification are additional documented patterns.
 - [x] Source-verified UML class, use-case, and active-XSS sequence diagrams in the report generator.
 - [x] Maven build, migrations V1–V8, synthetic samples, `.gitignore`, `.env.example`, and README setup/launch/model instructions.
-- [x] Retained browser-enabled verification: 37 suites, 182 tests executed, zero failures, zero errors, zero skips.
-- [x] Fresh standard verification: 182 tests discovered, 157 executed, 25 skipped, zero failures and errors. Skipped browser cases are not counted as passed. Commands and evidence are recorded in `verification-summary.json`.
+- [x] Browser-enabled backend verification before the final HTML refresh correction: 38 suites, 191 tests executed, zero failures, errors, or skips; `BUILD SUCCESS` at 01:58:53 Toronto on 16 November. `verification-summary.json` records the exact command, source commit `5ddfdfe`, source/sample/JAR hashes, and per-suite results.
+- [x] Intermediate `b40a0ec` standard verification: 191 discovered, 165 executed, 26 browser-gated skips, zero failures/errors, `BUILD SUCCESS` at 02:10:03 Toronto. Only the refresh HTML control and its MVC assertion changed after the full browser run; Java backend and sample memory are unchanged.
+- [x] Historical evidence retained at the original publication commit: browser-enabled 182 tests with no skips; standard 182 discovered/157 executed/25 skipped. The intermediate 188 discovered/163 executed/25 skipped standard run preceded the final focused-mode and shutdown-race tests and is not final-source verification.
 - [x] Original GUI and typed-CLI recordings retained for F01–F10.
 - [x] D02 conversational recording, exact PTY transcript, and 125.3-second chapter index complete locally.
-- [x] D03 actual model interaction retained in its transcript: the first planning request did not complete and used fallback, followed by `MODEL_PARTIAL` with a compiled recipe; browser run incomplete after baseline error, no execution witness.
+- [x] Original D03 interaction preserved at commit `4beba949`: unsuccessful first planning request, partial model plan, then incomplete browser run with no execution witness.
 - [x] AI usage record states unavailable historical per-session model, token totals, and project-specific monetary costs explicitly; it does not invent billing values.
 - [x] User reports submitting <https://github.com/arian-lrd/EECS3311-project> to the course system.
 
-## Evidence completion and limits
+## Original evidence completion and limits (4beba949)
 
 - [x] D01 GUI export and JSON index complete locally (308 seconds); full FFmpeg decode passed. The initial F14 navigation-timeout, continuation, and omitted final scope step remain explicit in the index.
 - [x] D03 corrected MP4 replay and JSON index complete locally (228 seconds); full FFmpeg decode passed and the model/failure frames were inspected.
@@ -37,7 +38,18 @@ D01 F14 demonstrates saved partial progress while the overall scan is still runn
 
 Course submission receipt: not independently checked. The user reports submitting the unchanged repository URL. This checklist-only publication record follows the verified evidence commit and does not alter the report or recordings.
 
-The application source has not changed during the documentation/demo completion pass. Existing browser-enabled and fresh standard verification are retained; another full run is needed only if code changes or a new issue justifies it. Account-level AI billing is unavailable and is disclosed, rather than treated as a publication blocker.
+The preceding publication checks describe the earlier evidence commit. A subsequent 16 November implementation pass changes GUI scan scheduling, browser failure diagnostics, synthetic memory, and the lab's optional focused navigation. Its fresh verification, replacement media, report/PDF QA, and publication must be checked independently. Account-level AI billing remains unavailable and is disclosed.
+
+## Follow-up implementation and replacement evidence
+
+- [x] Verify the changed implementation: the 191-test browser-enabled run at `5ddfdfe` executed every test and packaged successfully; the intermediate `b40a0ec` HTML-control/MVC standard run separately passed 165 executed tests with 26 skips. Earlier standard runs remain separately identified as historical.
+- [x] Final D03 capture on the verified `b40a0ec` JAR verified against saved plan/run records: one model planning call, `MODEL_PARTIAL`, retained cited `MODEL_COMPILED` recipe, `COMPLETED` browser run, harmless non-executing baseline, and unique model-origin execution witness. Exact tested-JAR hash and runtime preflight are recorded.
+- [x] The b40a0ec standard verification passed; the retained successful D03 JAR SHA-256 is `5920630b2f41f116fb07584af152a0b7f442a1565caf9e611ad07c0645588237`.
+- [x] Verify/build final `a141bbe`: 165 executed, 26 skipped, zero failures/errors; JAR hash and two-click real-browser refresh check retained in verification-summary.json.
+- [x] Retain historical D01 with explicit coverage limits and integrate successful D03 on `b40a0ec`; no new videos recorded, per user instruction. Unsuccessful replacement GUI attempts are not published as completion evidence.
+- [x] Update report/README evidence claims and every affected timestamp from the replacement indexes, preserving links to the original published evidence.
+- [x] Regenerated the 28-page final PDF; inspected rendered pages and verified every Markdown HTTPS link is present in the PDF. Replacement D03 fully decoded with FFmpeg; timestamps match its index.
+- [ ] Commit and publish the follow-up package, then verify its remote artifact bytes and anonymous access.
 
 ## Historical gap that cannot be repaired retroactively
 

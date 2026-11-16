@@ -84,27 +84,43 @@ def main():
     else:
         if any(c['status'] != 'passed' for c in chapters):
             raise ValueError('A failed recording needs a successful, explicitly identified continuation.')
-        cut_start, cut_end = scan['seconds'] + 12, scan['endSeconds'] - 8
+        if not scan.get('coverageStatus', '').startswith('COMPLETED') or len(scan.get('witnessedPaths', [])) != 7:
+            raise ValueError('A fresh publication requires completed focused coverage with seven actual witness paths.')
+        require_footage(args.ffmpeg, video, raw['durationSeconds'] - 1)
+        cut_start = scan.get('scanSubmittedSeconds', scan['seconds']) + 8
+        cut_end = scan.get('completionObservedSeconds', scan['endSeconds'] - 6) - 2
         omitted = max(0, cut_end - cut_start) if cut_end - cut_start > 15 else 0
         if omitted:
             command += ['-filter_complex', f'[0:v]trim=end={cut_start},setpts=PTS-STARTPTS[first];[0:v]trim=start={cut_end},setpts=PTS-STARTPTS[last];[first][last]concat=n=2:v=1:a=0[edited]', '-map', '[edited]']
         def mapped(t):
             return t if not omitted or t <= cut_start else (cut_start if t < cut_end else t-omitted)
         for c in chapters:
-            edited.append(dict(c, originalStartSeconds=c['seconds'], originalEndSeconds=c['endSeconds'], seconds=mapped(c['seconds']), endSeconds=mapped(c['endSeconds'])))
+            item = dict(c, originalStartSeconds=c['seconds'], originalEndSeconds=c['endSeconds'], seconds=mapped(c['seconds']), endSeconds=mapped(c['endSeconds']))
+            if 'progress' in item:
+                item['progress'] = [dict(p, originalSeconds=p['seconds'], seconds=mapped(p['seconds']), includedInVideo=not (omitted and cut_start < p['seconds'] < cut_end)) for p in item['progress']]
+            for event in ['scanSubmittedSeconds', 'completionObservedSeconds']:
+                if event in item:
+                    item['original'+event[0].upper()+event[1:]] = item[event]
+                    item[event] = mapped(item[event])
+            edited.append(item)
         duration = raw['durationSeconds'] - omitted
-        editing = {'description': 'Only the unchanged automatic-scan waiting interval was omitted. Actual start, results, and other interactions remain in order.', 'omittedOriginalIntervalSeconds': [cut_start, cut_end] if omitted else None, 'omittedSeconds': omitted}
+        editing = {'description': 'Only the middle automatic-scan progress interval was omitted. The start, terminal result and complete evidence walkthrough, and all remaining interactions stay in chronological order at their original speed. Saved intermediate counts remain in the index with an includedInVideo flag.', 'omittedOriginalIntervalSeconds': [cut_start, cut_end] if omitted else None, 'omittedSeconds': omitted}
     command += ['-an', '-c:v', 'libx264', '-preset', 'fast', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(args.output)]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(command, check=True)
-    result = {'recordedAt': raw['recordedAt'], 'video': args.output.name, 'mode': raw['mode'], 'modelStatus': 'Java fallback; local model deliberately disabled', 'durationSecondsApproximate': duration, 'editing': editing,
+    result = {'recordedAt': raw['recordedAt'], 'video': args.output.name, 'mode': raw['mode'], 'browsers': raw.get('browsers', {}), 'applicationJarSha256': raw.get('applicationJarSha256'), 'modelStatus': 'Java fallback; local model deliberately disabled', 'durationSecondsApproximate': duration, 'editing': editing,
               'sourceRecordings': [{'directory': str(d), 'video': p.name, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest(), 'recordedAt': r['recordedAt'], 'rawChapterDurationSeconds': r['durationSeconds']} for d, r, p in sources],
-              'limitations': ['No spoken narration; visible feature labels and explanations are captions.', 'F14 shows saved RUNNING progress with incomplete/error cases; the overall scan was not complete at that recorded snapshot.', 'F15 demonstrates one-run synthetic bearer input only; private interactive sign-in is not shown.', 'Only synthetic fixtures and loopback services are used. A negative result does not prove safety.'], 'chapters': edited}
+              'limitations': ['No spoken narration; visible feature labels and explanations are captions.', ('F14 shows saved RUNNING progress with incomplete/error cases; the overall scan was not complete at that recorded snapshot.' if args.continuation else 'F14 completes the explicitly focused XSS navigation: seven exercises and comparison controls. This does not claim coverage of the whole Harbor Desk site.'), 'F15 demonstrates one-run synthetic bearer input only; private interactive sign-in is not shown.', 'Only synthetic fixtures and loopback services are used. A negative result does not prove safety.'], 'chapters': edited}
     snapshot = (args.continuation or args.recording) / 'automatic-scan.txt'
     if snapshot.exists():
         snapshot_output = args.index.with_name('supplemental-gui-scan-snapshot.txt')
         snapshot_output.write_text(snapshot.read_text())
         result['automaticScanSnapshot'] = snapshot_output.name
+    attempts = (args.continuation or args.recording) / 'automatic-scan-attempts.json'
+    if attempts.exists():
+        attempts_output = args.index.with_name('supplemental-gui-scan-attempts.json')
+        attempts_output.write_text(attempts.read_text())
+        result['automaticScanAttempts'] = attempts_output.name
     args.index.write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps({'video': str(args.output), 'index': str(args.index), 'durationSecondsApproximate': duration, 'chapters': [{'id': c['id'], 'seconds': c['seconds'], 'endSeconds': c['endSeconds'], 'status': c['status']} for c in edited]}, indent=2))
 

@@ -115,7 +115,7 @@ are shortened to keep the core collaboration readable on one report page.
     uml_class(310, 489, 180, 68, "ChatSession", [],
               ["~ run(): int", "- handle(...): boolean"])
     uml_class(164, 380, 172, 84, "XssAutoScanService", [],
-              ["+ scan(...): Scan", "+ show(...): Scan", "+ history(...): List<Scan>"])
+              ["+ start(...): Scan", "+ scan(...): Scan", "+ show(...): Scan", "+ history(...): List<Scan>"])
     uml_class(10, 267, 180, 80, "BrowserPageInspector", ["- executable: String"],
               ["+ discover(...): Discovery"])
     uml_class(284, 252, 206, 110, "TestingService",
@@ -134,8 +134,8 @@ are shortened to keep the core collaboration readable on one report page.
               ["- browser: BrowserProbeExecutor", "- compiler: XssRecipeCompiler"],
               ["+ validate(...): void", "+ execute(...): ProbeOutcome"])
 
-    relation([(100, 489), (100, 475), (210, 475), (210, 464)], "scans", (116, 478))
-    relation([(400, 489), (400, 475), (290, 475), (290, 464)], "scans", (342, 478))
+    relation([(100, 489), (100, 475), (210, 475), (210, 464)], "scans.start (background)", (107, 478))
+    relation([(400, 489), (400, 475), (290, 475), (290, 464)], "scans.scan (synchronous)", (311, 478))
     relation([(164, 404), (100, 404), (100, 347)], "inspector", (108, 390))
     relation([(310, 380), (310, 372), (385, 372), (385, 362)], "testing", (405, 376))
     relation([(310, 252), (310, 235), (105, 235), (105, 222)], "modules [0..*]", (166, 239))
@@ -207,49 +207,54 @@ def use_case_view():
 
 
 def sequence_view():
-    """One-URL active XSS scan sequence with the model trust boundary shown."""
-    canvas = Drawing(500, 330)
+    """GUI background scan lifecycle and model trust boundary; CLI is synchronous."""
+    canvas = Drawing(500, 438)
     participants = [
-        (35, "Hunter/UI"),
+        (35, "Hunter / GUI"),
         (120, "AutoScan"),
-        (205, "Inspector"),
+        (205, "Scan worker"),
         (290, "TestingService"),
         (375, "Memory + LLM"),
-        (460, "Browser + DB"),
+        (460, "Browser / IO"),
     ]
     for x, label in participants:
-        canvas.add(Rect(x - 35, 298, 70, 24, rx=4, ry=4, fillColor=PALE,
+        canvas.add(Rect(x - 35, 406, 70, 24, rx=4, ry=4, fillColor=PALE,
                         strokeColor=TEAL, strokeWidth=.7))
-        canvas.add(String(x, 307, label, textAnchor="middle", fontName="Helvetica-Bold",
+        canvas.add(String(x, 415, label, textAnchor="middle", fontName="Helvetica-Bold",
                           fontSize=7.2, fillColor=INK))
-        canvas.add(Line(x, 298, x, 15, strokeColor=colors.HexColor("#b5c5cc"),
+        canvas.add(Line(x, 406, x, 34, strokeColor=colors.HexColor("#b5c5cc"),
                         strokeWidth=.6, strokeDashArray=[2, 2]))
 
     events = [
-        (278, 35, 120, "1  scan authorized URL"),
-        (250, 120, 205, "2  crawl exact origin + discover inputs"),
-        (222, 205, 460, "3  marker-first browser inspection"),
-        (194, 120, 290, "4  request plan for reflected input"),
-        (166, 290, 375, "5  retrieve cited methods"),
-        (138, 375, 290, "6  constrained recipe data"),
-        (110, 290, 460, "7  Java validates, compiles, executes"),
-        (82, 460, 290, "8  reflection / execution proof / limits"),
-        (54, 290, 460, "9  persist plan, run, evidence, draft lesson"),
-        (26, 120, 35, "10 qualified result + approval gate"),
+        (386, 35, 120, "1  start: scope + slot"),
+        (358, 120, 205, "2  launch one worker"),
+        (330, 120, 35, "3  saved RUNNING + redirect"),
+        (302, 205, 460, "4  bounded discovery + marker inspection"),
+        (274, 205, 290, "5  plan reflected input"),
+        (246, 290, 375, "6  retrieve cited methods"),
+        (218, 375, 290, "7  constrained recipe data"),
+        (190, 290, 460, "8  Java validates, compiles, executes"),
+        (162, 460, 290, "9  reflection / execution proof / limits"),
+        (134, 290, 460, "10  persist plan, run, evidence, draft lesson"),
+        (106, 205, 120, "11  save progress / terminal state"),
+        (78, 35, 120, "12  GET refresh: show"),
+        (50, 120, 35, "13  saved result + limits"),
     ]
     for y, x1, x2, label in events:
         direction = 1 if x2 > x1 else -1
         arrow(canvas, x1, y, x2 - direction * 4, y)
         canvas.add(String((x1 + x2) / 2, y + 5, label, textAnchor="middle",
                           fontName="Helvetica", fontSize=6.7, fillColor=INK))
-    canvas.add(Rect(0, 123, 82, 70, rx=5, ry=5, fillColor=colors.HexColor("#fff7df"),
+    canvas.add(Rect(0, 194, 82, 70, rx=5, ry=5, fillColor=colors.HexColor("#fff7df"),
                     strokeColor=colors.HexColor("#c99d32"), strokeWidth=.7))
-    canvas.add(String(41, 182, "MODEL BOUNDARY", textAnchor="middle",
+    canvas.add(String(41, 253, "MODEL BOUNDARY", textAnchor="middle",
                       fontName="Helvetica-Bold", fontSize=6.8, fillColor=colors.HexColor("#755616")))
-    canvas.add(String(41, 171, "No target, credentials,", textAnchor="middle",
+    canvas.add(String(41, 242, "No target, credentials,", textAnchor="middle",
                       fontName="Helvetica", fontSize=6.3, fillColor=colors.HexColor("#755616")))
-    canvas.add(String(41, 161, "arbitrary JS or tools", textAnchor="middle",
+    canvas.add(String(41, 232, "arbitrary JS or tools", textAnchor="middle",
                       fontName="Helvetica", fontSize=6.3, fillColor=colors.HexColor("#755616")))
+    canvas.add(String(0, 13, "GUI start returns immediately; refresh reads saved progress. CLI scan executes synchronously.",
+                      fontName="Helvetica", fontSize=7.2, fillColor=MUTED))
     return canvas
 
 
@@ -346,7 +351,7 @@ def main():
             story.append(KeepTogether([
                 heading,
                 sequence_view(),
-                Paragraph("Figure 3. One-URL active-XSS workflow. Java owns every safety-relevant decision around the bounded model proposal.",
+                Paragraph("Figure 3. GUI background scan and saved-progress workflow. Browser / IO combines the inspector, browser executor, and storage collaborators; refresh can occur while work is still running. Java owns every safety-relevant decision around the model proposal.",
                           styles["ReportCaption"]),
             ]))
             continue

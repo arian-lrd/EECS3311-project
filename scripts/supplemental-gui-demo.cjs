@@ -4,7 +4,8 @@
  * No response, result, or application content is mocked. Captions only identify
  * the feature being exercised; outcomes are asserted from the rendered UI.
  */
-const { mkdir, writeFile } = require('node:fs/promises');
+const { mkdir, writeFile, readFile } = require('node:fs/promises');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.HUNTASSIST_PLAYWRIGHT || 'playwright');
@@ -15,10 +16,12 @@ const output = path.resolve(process.env.HUNTASSIST_DEMO_DIR || path.join(root, '
 for (const url of [base, lab]) { assert.equal(url.hostname, '127.0.0.1'); assert.equal(url.protocol, 'http:'); }
 const runId = new Date().toISOString();
 const lessonTitle = 'Synthetic demo: reflection alone is not execution '+runId;
+const manualObservation = 'Synthetic manual observation '+runId+': review output encoding in the catalog template; this is a lead, not a confirmed vulnerability.';
 const pause = Number(process.env.HUNTASSIST_DEMO_PAUSE || 3500);
 
 async function run() {
   await mkdir(output, { recursive: true });
+  const applicationJarSha256=createHash('sha256').update(await readFile(path.join(root,'target/huntassist.jar'))).digest('hex');
   const browser = await chromium.launch({ executablePath: process.env.HUNTASSIST_BROWSER });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, recordVideo: { dir: output, size: { width: 1440, height: 1000 } } });
   const page = await context.newPage();
@@ -45,7 +48,7 @@ async function run() {
   }
   async function result(detail, selector) {
     caption.detail = detail;
-    if (selector) await page.locator(selector).scrollIntoViewIfNeeded();
+    if (selector) await (typeof selector === 'string' ? page.locator(selector) : selector).evaluate(el => el.scrollIntoView({block:'start'}));
     await show(); await page.waitForTimeout(pause);
   }
   async function done(evidence) { Object.assign(chapters.at(-1), {status:'passed',endSeconds:Math.round((Date.now()-started)/1000),evidence}); console.log(JSON.stringify(chapters.at(-1))); }
@@ -109,7 +112,6 @@ async function run() {
     await result('The retained choice contains the exact GET URL and q parameter; session headers and bodies are excluded.');
     await page.locator('form[action$="/testing/choose"] select[name="parameter"]').selectOption('q');
     await page.getByRole('button',{name:'Use this request',exact:true}).click();
-    const advanced=page.locator('details.panel').filter({has:page.getByText('Advanced testing controls',{exact:false})});
     if (!(await page.getByLabel('Full page URL').isVisible())) await page.getByText('Advanced testing controls',{exact:false}).first().click();
     assert.equal(await page.getByLabel('Full page URL').inputValue(),new URL('/reflect?q=hello',lab).href);
     await result('The chosen request pre-fills the planning form. Execution still requires a separate Run action.');
@@ -126,21 +128,81 @@ async function run() {
     await page.getByRole('heading',{name:'Test result',exact:true}).waitFor();
     const firstRun=await page.locator('#test-result').innerText();
     assert.match(firstRun,/Observed in the browser/);
-    await result('The result contains a unique browser execution witness. Reflection and execution are reported separately.', '#test-result');
+    await result('The plain-marker baseline is reflection only; it does not establish execution.', '#test-result > ol > li:first-child');
+    await result('The active canary produced this run’s unique browser execution witness.', '#test-result > ol > li:last-child');
     await done('Actual memory-backed plan and contained browser run produced a unique execution witness.');
 
+    await page.goto(new URL('/practice/xss',lab).href);
+    await chapter('F14','Completed focused XSS scan','The lab runs with --focus-xss: the same seven XSS exercises and controls, with explicit focused navigation. This does not claim coverage of the whole Harbor Desk site.');
+    assert.match(await page.locator('body').innerText(),/FOCUSED XSS NAVIGATION/i);
+    await result('The visible focused-mode label defines the demonstration scope. The scanner retains its ordinary safety and coverage limits.', 'h1');
     await section('testing');
-    await chapter('F14','One-URL bounded discovery','Start from the Harbor Desk XSS area. HuntAssist discovers nearby inputs, checks markers, prepares cited plans, and records evidence.');
     await page.getByLabel('Starting page URL').fill(new URL('/practice/xss',lab).href);
     await show();
-    await page.getByRole('button',{name:'Scan this site for XSS',exact:true}).click({timeout:600000});
-    await page.getByRole('heading',{name:'Automatic scan result',exact:true}).waitFor({timeout:600000});
+    await page.getByRole('button',{name:'Scan this site for XSS',exact:true}).click();
+    await page.getByRole('heading',{name:'Automatic scan result',exact:true}).waitFor();
+    const scanChapter=chapters.at(-1);
+    scanChapter.scanSubmittedSeconds=Math.round((Date.now()-started)/1000);
+    scanChapter.progress=[];
+    const scanUrl=page.url();
+    const deadline=Date.now()+Number(process.env.HUNTASSIST_DEMO_SCAN_TIMEOUT_MS || 900000);
+    let previous='';
+    while (true) {
+      const status=(await page.locator('#scan-result > .panel-heading > .tag').innerText()).trim();
+      const counts=await page.locator('#scan-result > dl').innerText();
+      const signature=status+' '+counts;
+      if(signature!==previous) {
+        const progress={seconds:Math.round((Date.now()-started)/1000),status,counts};
+        scanChapter.progress.push(progress); console.log(JSON.stringify({scanProgress:progress})); previous=signature;
+      }
+      if(status!=='RUNNING') { assert.equal(status,'COMPLETED','The focused scan must genuinely complete.'); break; }
+      assert.ok(Date.now()<deadline,'The focused scan exceeded its recording deadline.');
+      await result('The scan runs in the background. Refresh reads real saved progress without resubmitting or restarting the scan.', '#scan-result');
+      await Promise.all([
+        page.waitForResponse(response => {
+          const url=new URL(response.url());
+          return response.request().isNavigationRequest() && response.request().frame()===page.mainFrame()
+            && response.request().method()==='GET' && url.origin===base.origin
+            && url.pathname===workspace+'/testing' && url.searchParams.get('scan')===new URL(scanUrl).searchParams.get('scan');
+        }),
+        page.getByRole('button',{name:'Refresh scan progress',exact:true}).click()
+      ]);
+    }
+    scanChapter.completionObservedSeconds=Math.round((Date.now()-started)/1000);
+    scanChapter.coverageStatus='COMPLETED within the explicitly focused XSS lab navigation';
     const scan=await page.locator('#scan-result').innerText();
-    assert.match(scan,/Inputs discovered\s+[1-9]\d*/);
-    assert.match(scan,/Browser execution observed\s+[1-9]\d*/);
-    await result('The saved summary shows actual discovery and execution counts and bounded coverage warnings.', '#scan-result');
+    const items=page.locator('#scan-result > ol.review-list > li');
+    const attempts=await items.evaluateAll(nodes=>nodes.map(node=>({status:node.querySelector('.panel-heading .tag').textContent.trim(),url:node.querySelector('p code').textContent.trim()})));
+    const expected=['/practice/search','/practice/filter','/practice/preview','/practice/live','/practice/post-search','/practice/board','/practice/textarea'];
+    const witnessed=[...new Set(attempts.filter(a=>a.status==='EXECUTION OBSERVED').map(a=>new URL(a.url).pathname))];
+    assert.deepEqual([...witnessed].sort(),[...expected].sort());
+    assert.ok(attempts.every(a=>!/(?:ERROR|INCOMPLETE|UNSUPPORTED|SKIPPED|BLOCKED)/.test(a.status)),JSON.stringify(attempts));
+    const controls=['/practice/safe/search','/practice/safe/live','/practice/csp'];
+    for(const control of controls) {
+      const checks=attempts.filter(a=>new URL(a.url).pathname===control);
+      assert.ok(checks.length>0,'Control must actually be tested: '+control);
+      assert.ok(checks.every(a=>a.status!=='EXECUTION OBSERVED'));
+    }
+    scanChapter.witnessedPaths=witnessed;
+    scanChapter.testedControlPaths=controls;
     await writeFile(path.join(output,'automatic-scan.txt'),scan+'\n');
-    await done(scan.slice(0,1300));
+    await writeFile(path.join(output,'automatic-scan-attempts.json'),JSON.stringify(attempts,null,2)+'\n');
+    await result('COMPLETED: all seven expected XSS inputs produced unique witnesses. The tested fixed and CSP controls produced none.', '#scan-result');
+    for(const expectedPath of expected) {
+      const i=attempts.findIndex(a=>a.status==='EXECUTION OBSERVED' && new URL(a.url).pathname===expectedPath);
+      await result('Actual saved execution evidence for '+expectedPath+'.',items.nth(i));
+    }
+    for(const control of controls) {
+      const i=attempts.findIndex(a=>new URL(a.url).pathname===control);
+      await result('Comparison control '+control+': no unique execution witness was observed. A negative result is bounded evidence.',items.nth(i));
+    }
+    await page.goto(new URL('/practice/safe/board',lab).href);
+    assert.equal(await page.locator('#board-posts .board-message script').count(),0);
+    assert.match(await page.locator('#board-posts').innerText(),/window\.__huntassistProof/);
+    await result('The escaped board renders the actual stored canary as text, without creating script elements.', '#board-posts');
+    await goto(scanUrl);
+    await result('The saved completed scan remains available with its exact scope, counts, attempts, and coverage notes.', '#scan-result');
+    await done('Actual focused scan COMPLETED with seven distinct XSS witness paths, three tested negative controls, no error/incomplete/unsupported/skipped attempts, and escaped stored-canary readback. '+scan.slice(0,1300));
     } else {
       assert.match(workspace, /^\/projects\/[a-f0-9-]+$/);
       assert.match(process.env.HUNTASSIST_DEMO_RESUME_SCAN || '', /^[a-f0-9-]+$/);
@@ -169,7 +231,9 @@ async function run() {
     assert.match(await page.locator('#test-result').innerText(),/Observed in the browser/);
     assert.doesNotMatch(await readMain(),/synthetic-lab-session/);
     assert.equal(await page.locator('#test-plan').getByLabel('Authorization header').inputValue(),'');
-    await result('The authenticated fixture produced evidence; the subsequent form is empty and the saved result contains no supplied session value.', '#test-result');
+    await result('The authenticated fixture produced a unique execution witness with the one-run synthetic session.', '#test-result > ol > li:last-child');
+    await page.locator('#test-plan').getByText('Supply a session for this run',{exact:true}).click();
+    await result('The subsequent session form is empty. The supplied value is absent from rendered saved evidence.', '#test-plan form[action$="/run"]');
     await done('One-run synthetic bearer session accepted; session form cleared and value absent from rendered saved evidence. Private interactive sign-in is not shown.');
 
     await section('traffic');
@@ -190,17 +254,19 @@ async function run() {
     await page.getByLabel('Captured endpoint',{exact:true}).selectOption({index:ix});
     await page.getByRole('button',{name:'Build checklist',exact:true}).click();
     await page.getByLabel('Tester outcome').first().selectOption('POSSIBLE_FINDING');
-    await page.getByLabel('Observation note').first().fill('Synthetic manual observation: review output encoding in the catalog template; this is a lead, not a confirmed vulnerability.');
+    await page.getByLabel('Observation note').first().fill(manualObservation);
     await page.getByRole('button',{name:'Record tester result',exact:true}).first().click();
     await result('The recorded outcome preserves provenance and creates a reviewable lesson draft.', 'h2:has-text("Tester results")');
     await goto('/memory/xss#lessons');
-    for (let attempt=0; attempt<15 && !(await page.locator('#lessons').innerText()).includes('Synthetic manual observation'); attempt++) {
+    for (let attempt=0; attempt<15 && !(await page.locator('#lessons').innerText()).includes(manualObservation); attempt++) {
       await result('Waiting for the saved observation to be delivered as an unapproved memory draft.', '#lessons');
       await page.reload();
     }
-    await result('Testing observations appear as DRAFT lessons. They require a separate acceptance decision before future retrieval.', '#lessons');
-    assert.match(await page.locator('#lessons').innerText(),/Synthetic manual observation/);
-    await done('Drafted, approved and matched playbook card; recorded actual synthetic manual observation and verified memory draft.');
+    const delivered=page.locator('#lessons li').filter({hasText:manualObservation});
+    assert.equal(await delivered.count(),1);
+    assert.equal((await delivered.locator('.panel-heading .tag').innerText()).trim(),'DRAFT');
+    await result('This exact manual observation is now visibly present as a DRAFT lesson. A separate review decision is required before retrieval.',delivered);
+    await done('Drafted, approved and matched a playbook card, recorded a synthetic manual observation, and visibly centered its exact delivered DRAFT lesson.');
 
     await section('testing');
     await chapter('F01 / F10','Scope refusal and limitations','An excluded hostname is refused before target interaction. A missing witness is not proof that an input is safe.');
@@ -214,7 +280,7 @@ async function run() {
     await page.screenshot({path:path.join(output,'failure.png'),fullPage:true}).catch(()=>{});
     throw error;
   } finally {
-    await writeFile(path.join(output,'chapters.json'),JSON.stringify({recordedAt:new Date().toISOString(),durationSeconds:Math.round((Date.now()-started)/1000),mode:'real GUI; synthetic loopback data; no mocked outputs',chapters},null,2)+'\n');
+    await writeFile(path.join(output,'chapters.json'),JSON.stringify({recordedAt:new Date().toISOString(),durationSeconds:Math.round((Date.now()-started)/1000),mode:'real GUI; synthetic loopback data; no mocked outputs',applicationJarSha256,browsers:{application:process.env.HUNTASSIST_APPLICATION_BROWSER_LABEL || 'Configured HuntAssist browser',recorder:process.env.HUNTASSIST_RECORDING_BROWSER_LABEL || 'Chromium for Playwright recording'},chapters},null,2)+'\n');
     const video=page.video();
     try { await context.close(); if(video)await video.saveAs(path.join(output,'supplemental-gui-demo.webm')); }
     finally { await browser.close(); }

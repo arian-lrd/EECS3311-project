@@ -1,560 +1,1182 @@
 {
-  "source_tree": "7ae74bed03ff1de43647bbcfba0c7f62b16eeb1d",
-  "source_commit": "951c224a4a8a25c1b7f4be6ccc52ada60c667aa9",
+  "source_tree": "c60b6992fce91a4cfe750d75f3137cdb66352da2",
+  "source_commit": "a141bbe7fbf8d7689d58f2981ca058360b83ce73",
+  "source_tree_path": "src",
+  "sample_memory_blob": "bbe90f10a7d575c9606cc6b1de2c094d7eb72fdc",
+  "jar_sha256": "5972d6fbe5e7a92000de74b99369e207c1ea544b733d58ba2fb9b450a6a1d79f",
   "notes": [
-    "Prepared on 16 November 2026 from actual Surefire XML reports.",
-    "No exact finish timestamp is asserted for the retained browser-enabled run.",
-    "The source tree is unchanged by the subsequent remote merge and documentation commits.",
-    "Standard verification intentionally excludes browser-gated tests; skipped tests are not counted as passed."
+    "Browser-enabled backend verification executed all 191 tests on 5ddfdfe. Later changes affect only the refresh HTML and MVC assertion.",
+    "Final a141bbe standard verification passed 165 tests with 26 browser-gated skips. The separate real-browser refresh check confirms two successive GET responses.",
+    "D03 uses the retained b40a0ec recording and its original JAR hash. D01 remains historical footage, not evidence of the later fix. No new footage was recorded during finalization.",
+    "Initial sandboxed verification could not bind loopback test servers; rerunning with local server access passed."
   ],
+  "historical_evidence": "https://github.com/arian-lrd/EECS3311-project/blob/4beba949517c06b131599ec7ddc73ca46331471c/docs/stage-2/verification-summary.json",
   "runs": [
     {
-      "name": "browser-enabled verification",
-      "command": "mvn -Dhuntassist.browser.tests=true verify",
-      "completed_at": null,
-      "provenance": "Retained Surefire reports inspected before the standard rerun",
+      "name": "browser-enabled verification before refresh-form-only correction",
+      "command": "JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home HUNTASSIST_BROWSER='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' ../apache-maven-3.9.16/bin/mvn -o -Dmaven.repo.local=../maven-cache -Dhuntassist.browser.tests=true -Dsurefire.runOrder=alphabetical verify",
+      "completed_at": "2026-11-16T01:58:53-05:00",
+      "duration_reported": "08:51 min",
+      "build_status": "SUCCESS",
+      "log_sha256": "ae6daa3b5256140728d55e4fd5eaf5eb7931dd8d9bb8b187e084e1796d75d832",
       "totals": {
-        "tests": 182,
+        "tests": 191,
         "failures": 0,
         "errors": 0,
         "skipped": 0
       },
-      "executed": 182,
+      "executed": 191,
+      "suite_count": 38,
       "suites": [
         {
           "name": "ca.yorku.eecs3311.huntassist.HuntAssistLauncherTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.121,
+          "reportSha256": "9573885fd097170798a942a37c3ec22013a299d91d7cdbba10a224335e72230e"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.adapter.persistence.ProjectStoreLockTest",
           "tests": 2,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.022,
+          "reportSha256": "6902bc61a65a4851e917af428ea9c0bd028a475b50a7e2ed759fdd9e128d0581"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.domain.project.ProgramScopeTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.016,
+          "reportSha256": "35c6e8e5d0c2206cebf960713bbde0b4429e88c90b0c4488fbf2afaed6d04215"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.evidence.CapturedRequestServiceTest",
           "tests": 4,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.191,
+          "reportSha256": "a35df60403b04678cd74a17f43f6a85d7d8d1625f9e96fa7a0c6063ed86870a9"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.evidence.EvidenceServiceTest",
           "tests": 5,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 1.896,
+          "reportSha256": "da59a18779092838d0f8c34a7264f9e3b524758173042b6ddcd77c76ab26df70"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.evidence.TrafficImporterTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.008,
+          "reportSha256": "078135fb157807d87a65714aecd30a4583313454ce4d45444a8ce0542f50480e"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.memory.MemoryInterpreterTest",
           "tests": 4,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.173,
+          "reportSha256": "07416f8db6daf458fa2448b265a3e3776c00a2f587651c1609427a430ff02b36"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.memory.MemoryServiceTest",
           "tests": 11,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.394,
+          "reportSha256": "e2531f760323abd173f19610cf04ed1dd06c5d87da6a50f38114837a43118f51"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.cli.ChatCommandTest",
           "tests": 15,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 1.187,
+          "reportSha256": "368e05d92b43f596d6ed2692ef475feb432a936fc70efa2caaa3794e3b301f7b"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.cli.ChatIntentParserTest",
           "tests": 4,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.005,
+          "reportSha256": "85e8ce08f24ecf93577e63fd151a0e00a6ee87b0911468e0b7e2e67fe48ea1aa"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.cli.HuntAssistCommandTest",
           "tests": 7,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 3.904,
+          "reportSha256": "5eb89e5fb03e2d95733a859106a82381de6708c47a0c43fa08b67aac0d9259ab"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.cli.TestingCommandTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.468,
+          "reportSha256": "1f1dfaccae774d869b53306c9516e6bfea2d81dfbae1c62322893bf5d10639fb"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.web.BrowserSessionProtectionTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.009,
+          "reportSha256": "c0843dcf6609e9894ed9b19d6f8bb585fb58b0258ada212c30ec175606e77401"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.web.EphemeralSessionRegistryTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.003,
+          "reportSha256": "4ecbc24792b3f76c798568399d57b725fb668f11977cadefb244cfea78aa2483"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.web.MemoryControllerTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.633,
+          "reportSha256": "d94f0bb4c74acb314eb5862994c91ab5fc875233e61afe6632ba6185362eeea5"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.web.TestingControllerTest",
-          "tests": 4,
+          "tests": 5,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.39,
+          "reportSha256": "33dfca1522fbf808d6c9647e587c82f8ae04c60273ea3bf86cef57d11da7b0ef"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.KnowledgeServiceTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.041,
+          "reportSha256": "d9dd9ced85c468dc01569dd8dbd0e1754eeb3780b44601b023b3dcc1713e08f8"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.MemoryLearningServiceTest",
           "tests": 5,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.151,
+          "reportSha256": "65d0366ad0066bbb4f8f0589ee813665350173944c1479f4bfbd6e82dd6531d4"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.OllamaRankerTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.027,
+          "reportSha256": "f08346bf23a3a04810ccfb58bf3603fb141dcd9816a74fc24c2b4fba658f3452"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.PlaybookServiceTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.124,
+          "reportSha256": "62a5e1a68445dc267039ebd6f853f42fc9618805c0803f5d762498360abfe55c"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.ReviewServiceTest",
           "tests": 6,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.174,
+          "reportSha256": "d20d5830f04b84ac5e1e0fa0372f59d515f4d0c1fe81479c4d28c9d4c6d91248"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.TemplateSourceReviewServiceTest",
           "tests": 6,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.014,
+          "reportSha256": "0497dca3dcfabde4e2615f1d3ab199bcb2784b3b147986160f63e236bf2fab3b"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.HarborDeskScanIntegrationTest",
-          "tests": 1,
+          "tests": 2,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 337.858,
+          "reportSha256": "ff74e8729e6bcd57a369fd625ed7ef6966bbecda6f553217744b6241b028a3da"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.TestingServiceTest",
           "tests": 11,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.766,
+          "reportSha256": "f81f4e8e64819274f7eec2913736617845b5b37e78248f9060a8625ecb404b92"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.XssAutoScanIntegrationTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 63.712,
+          "reportSha256": "90cb7abf7d5259ad4e4e61c7fefb507889319468fe90cd5d03f714151e90b687"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.XssAutoScanServiceTest",
-          "tests": 7,
+          "tests": 11,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.846,
+          "reportSha256": "a00259b652ce1ffd8f58c49356eb93b06a209432fa313124aa4aa369f18f1cd8"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.XssProbeExecutorValidationTest",
           "tests": 2,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.009,
+          "reportSha256": "c83015c55773da6d191d53bd8eb9917adb3048fa36f9709d0ac056c09cb2155f"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.XssTestingModuleTest",
-          "tests": 9,
+          "tests": 10,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 2.221,
+          "reportSha256": "129c6e1e9d8bc5e47c626c33ce0179ea11861b72c7eb31083fb82bd161184784"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserFailureDiagnosticsTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.002,
+          "reportSha256": "ee1a2a333fcce7eaf1d15fcb3668d41252df2827f99530a6bbda18dd236bbfbb"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserPageInspectorTest",
           "tests": 5,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 17.41,
+          "reportSha256": "f8e36a4cf52b7e63394f5c798acfbc1773b9ddccea4898e7eab9fc1f5088d00e"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserProbeExecutorTest",
           "tests": 16,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 54.447,
+          "reportSha256": "6e2e728adcc40ebb7dbe61e478193cd107c86d3d10e90e42b984a9f244df146e"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.browser.EphemeralBrowserSessionTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.01,
+          "reportSha256": "6e0195eb1a577de331b2da0a754f5ce7a56cea2cdbc3f137434b6515cff26338"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.browser.StoredFormBrowserTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 10.986,
+          "reportSha256": "55be34c6dc5e3e6eb1b2c97cc9dcd88c8f2deaadde1565c652aed4c812417c27"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeDataTest",
           "tests": 6,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.045,
+          "reportSha256": "d98b2a3201f7447be1f67fbb0b98fe95e1a9774e9fca8d799a7968abd965335f"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeSiteBrowserTest",
           "tests": 6,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 26.051,
+          "reportSha256": "5446d04ff53ba3cfe39356f8f51d697dd194d276427152c852e1103746df6736"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeSiteTest",
-          "tests": 3,
+          "tests": 4,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.033,
+          "reportSha256": "cbd8be77a924fedcab70be5cb92633978cd8d3f836d137550afbfb72be069185"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.xss.XssContextClassifierTest",
           "tests": 9,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.004,
+          "reportSha256": "99f4fb6ba40b03589ee71fd52b441a4ffcbb2724313a4173cce504fb242ad55c"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.xss.XssRecipeCompilerTest",
           "tests": 5,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.006,
+          "reportSha256": "e7dbb97b9c3df40224d045f7da07300cec698070624c354e009fe1c8269fd1c2"
+        }
+      ],
+      "source_commit": "5ddfdfeb54c67940f1078606e5faeeeab57dd6a6",
+      "source_tree": "bea4f5df3bbe85c5dcfd46e8c6bfd665ee8d38aa",
+      "jar_sha256": "90401450e020351aa2aadda85ae85dd48676ca92c5eadcf5a95207edd9a80d0f"
+    },
+    {
+      "name": "final standard verification including refresh-form regression",
+      "source_commit": "b40a0ecafd493f3f3eba33261737b3cc50012dde",
+      "source_tree": "841320d0abe29fd764768372ffc09b9d5ecd396c",
+      "jar_sha256": "5920630b2f41f116fb07584af152a0b7f442a1565caf9e611ad07c0645588237",
+      "command": "JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home ../apache-maven-3.9.16/bin/mvn -o -Dmaven.repo.local=../maven-cache -Dsurefire.runOrder=alphabetical verify",
+      "completed_at": "2026-11-16T02:10:03-05:00",
+      "duration_reported": "41.310 s",
+      "build_status": "SUCCESS",
+      "log_sha256": "2ff4dc26d2458097cd75eec4bdfc6398428c14aae2210a05881eb322b2c5ddb8",
+      "totals": {
+        "tests": 191,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 26
+      },
+      "executed": 165,
+      "suite_count": 38,
+      "suites": [
+        {
+          "name": "ca.yorku.eecs3311.huntassist.HuntAssistLauncherTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.177,
+          "reportSha256": "f5b26bdffeada93afafb26376977eeb3c0ad35c1a582dd83a2f8ab6738eb9397"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.adapter.persistence.ProjectStoreLockTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.033,
+          "reportSha256": "9f4b05e3c225cab67624d2bd02098c40a295c86b91e621294d12dc518727d2f7"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.domain.project.ProgramScopeTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.029,
+          "reportSha256": "3078ad18dd75e4d0125d63d1024da6bd79910d497dcc0000f92017369bf66708"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.evidence.CapturedRequestServiceTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.307,
+          "reportSha256": "4d845588eceb5a3d4f61373aed902b5ce2dbf65c5c3452a1a112bf08ce48341b"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.evidence.EvidenceServiceTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 3.397,
+          "reportSha256": "d7eae5e963639b80393e79ed5985b0d62d8dd25acc7ddb507e9f62db9b8655ca"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.evidence.TrafficImporterTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.01,
+          "reportSha256": "aec8738ba09f21a90b904af9cef3ef956314ff94c7076e642a9e76d0a45058b7"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.memory.MemoryInterpreterTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.283,
+          "reportSha256": "cca061a7e2c4a17dcb762b604f892378c41bf7db6d50fe0b2bd8e0930d20405e"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.memory.MemoryServiceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.594,
+          "reportSha256": "5455af56f1b69303236c94a81593ca2ac5677ba0d728cb022e8820cee72dc78c"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.ChatCommandTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 2.583,
+          "reportSha256": "085afc21bb0c90716b03368e99691834a026a18879e1ac6bcb8b0a0f0755c80c"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.ChatIntentParserTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.013,
+          "reportSha256": "3c3d8edabf0f94eb2925acc4c42956243e3a780c877bdca2c191ea45830375a9"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.HuntAssistCommandTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 10.888,
+          "reportSha256": "93465298bb740a7f5f65c36f4af396b8ad7651c7a643cf91da5fe8d9817e0a32"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.cli.TestingCommandTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 1.332,
+          "reportSha256": "66247b432e60d9936e463fa669a2373754f2c5544ca33289ef666f62f07fa010"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.BrowserSessionProtectionTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.017,
+          "reportSha256": "d070ced1cb2c3cb6ce95bb4984628cfd14e67d72f596092b6b8e5881714d2606"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.EphemeralSessionRegistryTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.003,
+          "reportSha256": "753e032b3369ac229cf8a71627bf4fd830e37ef5445a7fab47f1a4fd56060c1c"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.MemoryControllerTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 1.84,
+          "reportSha256": "d542f8c8e03dd85aecf440167dccbc6de406be6e47ee33586747c0a4de904a40"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.presentation.web.TestingControllerTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 1.341,
+          "reportSha256": "781a97402fbd9ff60508691432de214377f1d3021a538be786a19c596c054664"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.KnowledgeServiceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.141,
+          "reportSha256": "ac2fdf0acb94bd9f9070994d91a2747e00b380dea44a03177c3e9ee4cf0fdf57"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.MemoryLearningServiceTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.44,
+          "reportSha256": "c0a2b3338221b684b4b358e2e7b925fe8f5868e8ccac5e1c6f0aedfeda0a2d48"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.OllamaRankerTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.136,
+          "reportSha256": "de2c2434a6bbc2273770ab9d7d14f0cb88e7b0a97b1dd58c486d465bd06ac8a1"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.PlaybookServiceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.393,
+          "reportSha256": "8705656657ba970d7b18801adade2a382543c06206058733fc7483764bd56157"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.ReviewServiceTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.462,
+          "reportSha256": "88c7d7f91f2b3abcf936df93392fc126c6e1101eb6a861c9d3ccbef87cd73fae"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.review.TemplateSourceReviewServiceTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.037,
+          "reportSha256": "7ae8199541844b2da470782daaaf3508a797d888be9ec1641c3d17663c1ff44e"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.HarborDeskScanIntegrationTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 2,
+          "seconds": 0.0,
+          "reportSha256": "dc79dbdd4f60856e88c5cd2f0a6454e77a66305b332be0adbc527172990b0d54"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.TestingServiceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 1.08,
+          "reportSha256": "a0fcb4dd1b424032a12a0b6cfc8a80b386bfb3df3d6bf788dd85e940e0bbaacf"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssAutoScanIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1,
+          "seconds": 0.0,
+          "reportSha256": "e09c981b27b50dfd3a2008f4cff8f7f1fad64b7dd8ba9a63d270902e2904332f"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssAutoScanServiceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 1.313,
+          "reportSha256": "e1415f0e9c72cdb241f574f2744b186f69d11f96c6e253810b8ed91a8e3100c2"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssProbeExecutorValidationTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.012,
+          "reportSha256": "71936db2479afe32a8135bc5fa0eea9560d7649f90bdbfbcf9056733530dc87a"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.XssTestingModuleTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 2.379,
+          "reportSha256": "8e221c2e983fc7a2de906fb5a50f94324d7edee63e985d5f4ad6fde5e4075826"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserFailureDiagnosticsTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.004,
+          "reportSha256": "c0744719c884ca5819d184478846faa8113ff9f8e75878de4926a05cf3793474"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserPageInspectorTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 4,
+          "seconds": 0.014,
+          "reportSha256": "02ba8a0e9e4b81366cbcbde90a3a6ee0b7ee03fc4390cca35925a57185cfee42"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserProbeExecutorTest",
+          "tests": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 12,
+          "seconds": 0.207,
+          "reportSha256": "cf493930730a808f59fd6c4d7dcbdc84f37f4b04a5e15096dee34916e89ab426"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.EphemeralBrowserSessionTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.029,
+          "reportSha256": "a12673b95f9a18dfc0fc19b1b19d5121e5df86217644b3b20d0b59786a014baa"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.StoredFormBrowserTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1,
+          "seconds": 0.0,
+          "reportSha256": "a95b18492cb9acd1d09925e26976c07d2cd3b2cceed2a691b61c4972e1f27afe"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeDataTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.248,
+          "reportSha256": "1a4edffaa5cf3831e438fdcf3fe5a91c21bb8fb6290f942d36de105f449e35f7"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeSiteBrowserTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 6,
+          "seconds": 0.0,
+          "reportSha256": "4792b81a8ae38e6e8266f2d46130106b3e3c3712efefa8e390fc3ad0989b0e25"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeSiteTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.149,
+          "reportSha256": "b8c4cf8cb389c490d9e33a23c1650f7816e00834deedb60ebf6cd23508058bdf"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.xss.XssContextClassifierTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.026,
+          "reportSha256": "073be549205a113a9a280e708e8d67c56f54f312eb4ec85d0fddc8487afc1c75"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.xss.XssRecipeCompilerTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.034,
+          "reportSha256": "ec078ff491456ddbd03308fce053aac71f789715787d4339c092e3f710e2df45"
         }
       ]
     },
     {
-      "name": "standard verification",
-      "command": "mvn -o verify",
-      "completed_at": "2026-11-15T23:55:57-05:00",
-      "provenance": "Fresh Maven BUILD SUCCESS and Surefire reports",
+      "name": "final fragment-free refresh standard verification",
+      "command": "JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home ../apache-maven-3.9.16/bin/mvn -o -Dmaven.repo.local=../maven-cache verify",
+      "completed_at": "2026-11-16T02:32:28-05:00",
+      "build_status": "SUCCESS",
+      "duration_reported": "12.935 s",
+      "log_sha256": "db067d55432c373fae1df1acf2aa38e54521b0b02a66ed1d46c7cd0e6bc0d2fe",
       "totals": {
-        "tests": 182,
+        "tests": 191,
         "failures": 0,
         "errors": 0,
-        "skipped": 25
+        "skipped": 26
       },
-      "executed": 157,
+      "executed": 165,
+      "suite_count": 38,
       "suites": [
         {
           "name": "ca.yorku.eecs3311.huntassist.HuntAssistLauncherTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.005,
+          "reportSha256": "ea9a8a3f8e4b857c4daf6df19cc0f37b97cbd619fa0757669add81ba5e330b5c"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.adapter.persistence.ProjectStoreLockTest",
           "tests": 2,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.014,
+          "reportSha256": "9f278aa17cb936fa824aff475b87505e5e361301555d4c5ad34f4275ef6bf440"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.domain.project.ProgramScopeTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.001,
+          "reportSha256": "bad7385de1ec192feb166d75f14b0d90dbe52a6a6fb3cc6151816d1a77d741dd"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.evidence.CapturedRequestServiceTest",
           "tests": 4,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.05,
+          "reportSha256": "4ad45e4f51c51ef93485112d22e82a4605f6f5c44fbccab44915dc1ff176a31b"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.evidence.EvidenceServiceTest",
           "tests": 5,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 1.457,
+          "reportSha256": "0f1cf7ce3fdf332eea5de2b5f95e389176d41540ffaa3d480eba8a5934b58a29"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.evidence.TrafficImporterTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.005,
+          "reportSha256": "c209ed5b87427a3e3fecd64f1ca6283b63ee538fda1fa09ac4ba307c22c12a7d"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.memory.MemoryInterpreterTest",
           "tests": 4,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.483,
+          "reportSha256": "dffe30e645796b0310d24b83b83168c82a9624a851f01803c23e26bedecba9a3"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.memory.MemoryServiceTest",
           "tests": 11,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.404,
+          "reportSha256": "5b61006844332cfc520f5598ecffe81a76795499aa63ee94232d6ba63ce3fbbb"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.cli.ChatCommandTest",
           "tests": 15,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.603,
+          "reportSha256": "4f3e5b7906cbb30de5e22ddd19145c475c2ece457a537815b2b2b7969f7068b2"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.cli.ChatIntentParserTest",
           "tests": 4,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.005,
+          "reportSha256": "cb55505c2bcb6fc9e6db3d6d7a943a7269d937f313395b210f1583c6c223e67b"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.cli.HuntAssistCommandTest",
           "tests": 7,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 3.146,
+          "reportSha256": "f4e982337dfe73ae9107364048d0b4704c61227cd5031c9464848a5742a17590"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.cli.TestingCommandTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.645,
+          "reportSha256": "63d9bf8896990d33810dc79f755f2f3db666917eab7870852d15575329f0319f"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.web.BrowserSessionProtectionTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.001,
+          "reportSha256": "62f719f516a0c17192fd983333ad9c5595998722a9faf4110598325c06b99d2c"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.web.EphemeralSessionRegistryTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.002,
+          "reportSha256": "44553522e35b65058e556882524c6ec5ceb974d65123f91ffe2b7b3268b9196a"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.web.MemoryControllerTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.582,
+          "reportSha256": "dab6b0f89f8a00f310d67437f5cb746741cc73321db11225e87a15bbc198d1cc"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.presentation.web.TestingControllerTest",
-          "tests": 4,
+          "tests": 5,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.507,
+          "reportSha256": "ba501bf05acb5aafdff0540ead6f60cbba350209523520de792d15cdfbf8c820"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.KnowledgeServiceTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.024,
+          "reportSha256": "967aef75d77492ddfbf89f8684267711361bc303f3f6984b12d682b8f765a450"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.MemoryLearningServiceTest",
           "tests": 5,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.139,
+          "reportSha256": "57c80d27f190186395e1818af2853a2e823d92da915bb6915c7597f4365479cf"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.OllamaRankerTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.012,
+          "reportSha256": "bce44dfc320a0d31e3fd1f5e18a29ca8a7c2e2e8e3ee35646de49f7f65982577"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.PlaybookServiceTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.066,
+          "reportSha256": "2916ff8978d0b3746b355b80558f525d5bef91e5cc2e1d22627d31fa8ff07b81"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.ReviewServiceTest",
           "tests": 6,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.125,
+          "reportSha256": "bb1ccbc7ebba25801b1723ed7d028d04a7f1b43eefa614e25f6e242ed0c90924"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.review.TemplateSourceReviewServiceTest",
           "tests": 6,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.015,
+          "reportSha256": "3d87033a67b0b7345580380b80d949ce4f056c6456b68a68538a9c27a3b41ae4"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.HarborDeskScanIntegrationTest",
-          "tests": 1,
+          "tests": 2,
           "failures": 0,
           "errors": 0,
-          "skipped": 1
+          "skipped": 2,
+          "seconds": 0.0,
+          "reportSha256": "edb0bb7c2477e4477e78b75f543fa2bab2a004b1a7f12919fefdd93fd5bf380c"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.TestingServiceTest",
           "tests": 11,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.59,
+          "reportSha256": "bd5911940b09ec31d6d121dd4ec3f95a3b4f5c76c1b2d186b54b7b619c417ecd"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.XssAutoScanIntegrationTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "skipped": 1
+          "skipped": 1,
+          "seconds": 0.0,
+          "reportSha256": "ea8c00975430a8fd730f4803aa74d3be8c9e7cc85ce62b5432ef276e432338cf"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.XssAutoScanServiceTest",
-          "tests": 7,
+          "tests": 11,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.886,
+          "reportSha256": "aece0206f7d51753b8123551f99a646fa5f3d7e8aa9e2a84939adbf46e2da1ae"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.XssProbeExecutorValidationTest",
           "tests": 2,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.003,
+          "reportSha256": "ca24838c44c23bb8d39e616fc67440e4f66cd1aa81402fee4b15f3e10730ce80"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.XssTestingModuleTest",
-          "tests": 9,
+          "tests": 10,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 1.275,
+          "reportSha256": "2341915ed42de779fc3ba03d7f4d9cf6ea6c2cbaff8d200eb74ba2edf61df38a"
+        },
+        {
+          "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserFailureDiagnosticsTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 0.002,
+          "reportSha256": "cddaade9ec0f4eb3bb970dfa2b797ad21e08bfe44c0a890c9f0aee342003f2bc"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserPageInspectorTest",
           "tests": 5,
           "failures": 0,
           "errors": 0,
-          "skipped": 4
+          "skipped": 4,
+          "seconds": 0.005,
+          "reportSha256": "73f2b6add93c7b958e3dc765a01c457cddc1648db67fb6ed45b73ba5139eeebd"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.browser.BrowserProbeExecutorTest",
           "tests": 16,
           "failures": 0,
           "errors": 0,
-          "skipped": 12
+          "skipped": 12,
+          "seconds": 0.073,
+          "reportSha256": "c6b8889aabbe69ee97e870ee6efac39a22e9114665fd38bfc756ad99294298d6"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.browser.EphemeralBrowserSessionTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.015,
+          "reportSha256": "084ac411e2c6bf66cdf90cbc29e72e3561d26788871f0aac4ec55d0bc2334258"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.browser.StoredFormBrowserTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "skipped": 1
+          "skipped": 1,
+          "seconds": 0.0,
+          "reportSha256": "ce9333536364b84afdc9ec685c175cb3a939d4536b83550cd128c872ba0614a6"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeDataTest",
           "tests": 6,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.056,
+          "reportSha256": "07d723dc209a9ee9864718b3a37095a54758ffe55c93dc1eb370c79fe101eea7"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeSiteBrowserTest",
           "tests": 6,
           "failures": 0,
           "errors": 0,
-          "skipped": 6
+          "skipped": 6,
+          "seconds": 0.0,
+          "reportSha256": "d5adcc93f31e971eb30e501347bbf35c9a07a7775b3b3d8ca3249afab38029a4"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.lab.PracticeSiteTest",
-          "tests": 3,
+          "tests": 4,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.081,
+          "reportSha256": "a93f060acb5325ea84e582fffed3a4fd24ee0b18ba0615a0a001487a8f9cf3d9"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.xss.XssContextClassifierTest",
           "tests": 9,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.012,
+          "reportSha256": "085723de7ee788cec64425037ba44a7e8b3a583c0b7998a562199e1f71196c17"
         },
         {
           "name": "ca.yorku.eecs3311.huntassist.testing.xss.XssRecipeCompilerTest",
           "tests": 5,
           "failures": 0,
           "errors": 0,
-          "skipped": 0
+          "skipped": 0,
+          "seconds": 0.009,
+          "reportSha256": "d5856dbf8fc2bdc6aeecaa29110bf305d68025314123d13e51bb856d9836e242"
         }
-      ]
+      ],
+      "source_commit": "a141bbe7fbf8d7689d58f2981ca058360b83ce73",
+      "jar_sha256": "5972d6fbe5e7a92000de74b99369e207c1ea544b733d58ba2fb9b450a6a1d79f"
     }
-  ]
+  ],
+  "changes_after_browser_verification": [
+    "src/main/resources/templates/testing.html",
+    "src/test/java/ca/yorku/eecs3311/huntassist/presentation/web/TestingControllerTest.java"
+  ],
+  "gui_refresh_navigation_check": {
+    "verifiedAt": "2026-11-16T07:32:04.104Z",
+    "formAction": "@{/projects/{id}/testing(id=${project.id})}",
+    "results": [
+      {
+        "route": "/fragment",
+        "click": 1,
+        "networkResponse": false,
+        "requestCountBefore": 1,
+        "requestCountAfter": 1,
+        "url": "http://127.0.0.1:63305/fragment?scan=synthetic#scan-result",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:63305/fragment?scan=synthetic"
+          }
+        ]
+      },
+      {
+        "route": "/fragment",
+        "click": 2,
+        "networkResponse": false,
+        "requestCountBefore": 1,
+        "requestCountAfter": 1,
+        "url": "http://127.0.0.1:63305/fragment?scan=synthetic#scan-result",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:63305/fragment?scan=synthetic"
+          }
+        ]
+      },
+      {
+        "route": "/no-fragment",
+        "click": 1,
+        "networkResponse": true,
+        "requestCountBefore": 1,
+        "requestCountAfter": 2,
+        "url": "http://127.0.0.1:63305/no-fragment?scan=synthetic",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:63305/no-fragment?scan=synthetic"
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:63305/no-fragment?scan=synthetic"
+          }
+        ]
+      },
+      {
+        "route": "/no-fragment",
+        "click": 2,
+        "networkResponse": true,
+        "requestCountBefore": 2,
+        "requestCountAfter": 3,
+        "url": "http://127.0.0.1:63305/no-fragment?scan=synthetic",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:63305/no-fragment?scan=synthetic"
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:63305/no-fragment?scan=synthetic"
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:63305/no-fragment?scan=synthetic"
+          }
+        ]
+      }
+    ]
+  }
 }

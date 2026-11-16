@@ -37,6 +37,8 @@ java -jar target/huntassist.jar lab serve --port 8787
 
 Open [Harbor Desk](http://127.0.0.1:8787/practice/) for a complete fictional customer portal with reflected, DOM, POST, and stored XSS; invoice IDOR; mass assignment; CSRF; SQL injection; and virtual path traversal. The site includes two accounts, fixed comparison routes, and a reset button. See the [practice website guide](docs/practice-lab.md) for credentials and exercises. HuntAssist currently automates XSS; the other bug families are available for manual/Burp testing and future modules.
 
+For an XSS-focused exercise, start the lab with `lab serve --port 8787 --focus-xss` and scan `http://127.0.0.1:8787/practice/xss`. The visible **FOCUSED XSS NAVIGATION** label identifies this mode: only shared navigation changes, while the same vulnerable/control handlers and all other routes remain available. It does not represent complete coverage of the full practice site, whose scan can remain incomplete under the crawler's bounds.
+
 For everyday terminal use, start HuntAssist and talk to it:
 
 ```sh
@@ -65,7 +67,9 @@ The `/auto` fixture contains a GET form; the scan discovers its input, checks ma
 
 To remember the local model across GUI and terminal launches, put `ollama.model=qwen3:4b` in your store's `settings.properties`. `HUNTASSIST_OLLAMA_MODEL` overrides this preference; explicitly setting it empty disables model use. Ollama remains optional, and saved plans identify model use or the reason for fallback. Successful note-based plans are reused only while the executable memory and input context remain unchanged.
 
-For the GUI, run `java -jar target/huntassist.jar --store local-data/xss-demo serve`, open the workspace, and choose **Test a page**. Paste `http://127.0.0.1:8787/auto` into **Quick XSS scan** and select **Scan this site for XSS**. Parameter, context, plan, and run selection are automatic. Exact capture selection and manual plan controls remain under **Advanced testing controls** for cases where a tester needs them.
+For the GUI, run `java -jar target/huntassist.jar --store local-data/xss-demo serve`, open the workspace, and choose **Test a page**. Paste `http://127.0.0.1:8787/auto` into **Quick XSS scan** and select **Scan this site for XSS**. The page returns immediately with saved `RUNNING` progress while one background worker performs the scan. Select the **Refresh scan progress** button to submit a GET form without an action fragment and fetch its current state; you may leave and reopen the page. A second scan is refused while one is active, and scope is checked before that busy check. The CLI scan remains synchronous. Parameter, context, plan, and run selection are automatic. Exact capture selection and manual plan controls remain under **Advanced testing controls** for cases where a tester needs them.
+
+Browser failures identify the stage: automation runtime, browser launch, context creation, page creation, bounded operation, or resource closure. They do not retain the underlying exception text, which can contain target or session data. A browser error is incomplete execution, not evidence that an input is safe.
 
 The [active testing guide](docs/testing-workflow.md) covers bounded crawling, GET and filtered POST inputs, API-rendered controls, user-assisted sign-in, capture selection, fragment inputs, memory selection, outcomes, learning, restrictions, and module extensions.
 
@@ -103,6 +107,8 @@ java -jar target/huntassist.jar plan history --project PROJECT_ID
 ### Keep and teach your bug-type memory
 
 Open **Bug-type memory** from the workspace list or sidebar. Each category has its own `MEMORY.md`, structured state, original source snapshots, and revision history under the selected store's `memory/` directory. The library is shared across projects in that store. XSS, IDOR, and other categories remain separate.
+
+The bundled `samples/memory/xss.json` contains five synthetic sources and six methods, including textarea RCDATA boundary handling and verification of stored content on a subsequent GET. Imported methodology remains reviewable and separate from execution evidence.
 
 - Original imported text, including code blocks, is preserved alongside source links and content fingerprints. Structured methods explain applicability, prerequisites, steps, observations, and limitations.
 - Use **Teach a lesson** to add a technique or correction. Accept a draft to make it available in context retrieval. Retire an accepted lesson when it becomes outdated, then teach its replacement.
@@ -170,6 +176,10 @@ HUNTASSIST_OLLAMA_MODEL=qwen3:4b java -jar target/huntassist.jar serve
 
 ## Implementation and testing
 
+Final `a141bbe` standard verification passed 165 tests with 26 browser-gated skips and no failures or errors on 16 November at 02:32:28 Toronto. A separate real-Chrome check confirmed that each of two successive fragment-free refresh clicks fetched a new GET response; the old fragment-bearing action fetched neither. No new video was recorded. The full browser suite was not rerun after this template-only correction.
+
+The browser-enabled verification of backend implementation commit `5ddfdfe` passed **191 tests across 38 suites**, with zero failures, errors, or skips, on 16 November 2026 at 01:58:53 Toronto time. The verification summary records the exact command and source/sample/JAR hashes. The intermediate `b40a0ec` standard build passed **165 tests with 26 browser-gated skips**, zero failures and errors, at 02:10:03 Toronto. Only the refresh HTML control and its MVC assertion changed after the full browser run; the Java backend and sample memory are identical. The browser suite was not rerun after that control-only correction, and skipped tests are not counted as passes. Earlier 182-test and intermediate 188-test runs remain historical evidence.
+
 - [Stage 2 implementation report](docs/stage-2/stage2-report.pdf) and [editable report source](docs/stage-2/report.md)
 - [Stage 2 submission checklist](docs/stage-2/submission-checklist.md) and [per-suite verification summary](docs/stage-2/verification-summary.json)
 - [Demonstration recording and reproduction guide](docs/stage-2/demo-recording-plan.md)
@@ -179,7 +189,7 @@ HUNTASSIST_OLLAMA_MODEL=qwen3:4b java -jar target/huntassist.jar serve
 - [Conversational CLI demonstration](docs/stage-2/supplemental-cli-demo.mp4) and [chapter index](docs/stage-2/supplemental-cli-index.json)
 - [Real local-model planning demonstration](docs/stage-2/model-cli-demo.mp4) and [chapter/outcome index](docs/stage-2/model-cli-index.json)
 
-The supplemental recordings use synthetic loopback fixtures. D01/D02 demonstrate the explicit Java fallback. D03 shows an actual `qwen3:4b` proposal retained with `MODEL_PARTIAL`, followed by an incomplete browser run with no execution witness. The broad GUI scan is shown at saved `RUNNING` progress; its complete coverage is not claimed. Authentication footage covers a one-run synthetic bearer header, not private interactive sign-in. The report and indexes state these limits and disclose idle-time editing.
+The supplemental recordings use synthetic loopback fixtures. D01/D02 demonstrate the explicit Java fallback. The D03 capture on `b40a0ec` retains an actual `qwen3:4b` proposal with `MODEL_PARTIAL` and completes a browser run with a unique execution witness from that cited `MODEL_COMPILED` probe; Java rejects duplicate or unsupported records. The replacement 285.33-second video and index are included; the original incomplete run remains in the published history. The broad GUI scan is shown at saved `RUNNING` progress; its complete coverage is not claimed. Authentication footage covers a one-run synthetic bearer header, not private interactive sign-in. The report and indexes state these limits and disclose idle-time editing.
 - [Stage 3 behavior and verification notes](docs/stage-3/README.md)
 - [Active XSS workflow verification](docs/stage-3/active-xss-verification.md)
 - [KUMA evaluation instructions](evaluation/)

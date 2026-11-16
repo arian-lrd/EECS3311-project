@@ -8,6 +8,8 @@ The scripts retain actual application output. GUI captions identify the operatio
 
 Run commands from the repository root with Java 21 and the packaged `target/huntassist.jar`. If the JAR needs rebuilding, use the README build instructions. A documentation-only update does not require repeating the full browser suite.
 
+D03 records build `b40a0ec`, JAR SHA-256 `5920630b2f41f116fb07584af152a0b7f442a1565caf9e611ad07c0645588237`. Its standard verification executed 165 tests and skipped 26 browser-gated cases, with zero failures/errors. The preceding `5ddfdfe` browser-enabled run executed all 191 tests; only the HTML GET refresh control and its MVC assertion changed afterward, with identical Java backend and sample memory. `verification-summary.json` retains the exact commands, times, source/sample/JAR hashes, and separate run totals. D01 retains the original historical GUI footage. The `a141bbe` fragment-free refresh fix is verified separately; no new recording was made for this finalization.
+
 - Google Chrome or Chromium must be installed. Set `HUNTASSIST_BROWSER` for D01 or pass `--browser` to the terminal recorders when its executable differs from the macOS default.
 - D01 needs Node.js and the Playwright package. `HUNTASSIST_PLAYWRIGHT` may point to an existing Playwright package; otherwise Node resolves `playwright` normally.
 - The terminal recorders need Python with Pillow and FFmpeg with `libx264`. They use a Unix pseudo-terminal. Pass `--font` to select an installed monospace font when `/System/Library/Fonts/Menlo.ttc` is unavailable.
@@ -27,6 +29,10 @@ Use `.venv/bin/python` in place of `python3` below when using this environment. 
 Use the synthetic loopback lab and a dedicated store. The scripts do not require personal captures, real credentials, or external targets. Keep recorder output under `target/`; generated submission artifacts go under `docs/stage-2/`.
 
 ## D01 — real GUI recording
+
+The current GUI starts one scan in the background and returns saved `RUNNING` progress immediately. Use the **Refresh scan progress** button with its fragment-free GET-form action while recording to fetch saved updates and the actual final state; do not treat that first `RUNNING` screen as completion. Scope validation occurs before the busy gate. CLI scans remain synchronous.
+
+For an optional future focused recording (requires user confirmation), add `--focus-xss` to the lab command and start the scan at `/practice/xss`. Keep the visible **FOCUSED XSS NAVIGATION** label in the footage. This changes shared navigation only; handlers and the default full-site mode remain unchanged. Focused completion does not establish full-site coverage. The historical capture/export details below remain the record of the first published video until its verified replacement index is available.
 
 Start the lab in one terminal:
 
@@ -117,9 +123,9 @@ ollama pull qwen3:4b
 python3 scripts/record_model_demo.py --java java --jar target/huntassist.jar --port 8879 --model qwen3:4b --ffmpeg ffmpeg
 ```
 
-The recorder verifies the installed model, starts its own loopback lab and temporary store, captures at most two planning calls, and records the resulting browser run. It writes `model-cli-demo.mp4`, `model-cli-transcript.json`, and `model-cli-index.json`. The completed edit is 228 seconds. The first planning attempt begins at 01:32.0, the second at 02:30.7, and execution at 03:03.3. Use `--render-only` to regenerate the replay from the retained transcript.
+The recorder verifies the installed model, starts its own loopback lab and temporary store, captures at most two planning calls, and records the resulting browser run. It writes `model-cli-demo.mp4`, `model-cli-transcript.json`, and `model-cli-index.json`. The completed edit is 285.33 seconds. Its single planning attempt begins at 02:23.7 and execution at 03:38.7. Use `--render-only` to regenerate the replay from the retained transcript.
 
-The first planning request did not complete and used fallback with `MEMORY_RULES_MODEL_UNAVAILABLE`; the capture does not establish the cause. Its second plan reported `MODEL_PARTIAL`, including a `MODEL_COMPILED` `SVG_ONLOAD` recipe; Java rejected two contradictory unsupported model records. The subsequent browser run reported `INCOMPLETE` after a baseline error, with zero requests and no execution witness. This is evidence of actual constrained model planning and visible failure handling, not a successful model-backed exploit. Merely printing the configured model name is not evidence that a plan used it. The transcript and final index are authoritative if a later reproduction produces different outcomes.
+The retained successful D03 capture on the verified `b40a0ec` JAR has one real planning request, taking 74.003 seconds, and reports `MODEL_PARTIAL`: one cited, fingerprinted `MODEL_COMPILED` `IMG_ERROR` recipe is retained; Java rejects a duplicate recipe and preserves two returned unsupported-technique records as `OUT_OF_SCOPE` warnings. Its linked saved run is `COMPLETED`. The baseline is HTTP 200/reflection-only/one request/no execution, and the model-origin probe is HTTP 200/`EXECUTION_OBSERVED`/two requests with a unique nonce. The transcript records actual Java/Chrome preflight, JAR SHA-256, and linked plan/run data. Merely printing a model name is not proof that a probe used it. The replacement video and index are complete and use the retained successful capture. Its earlier incomplete result remains available in [the original evidence commit](https://github.com/arian-lrd/EECS3311-project/tree/4beba949517c06b131599ec7ddc73ca46331471c/docs/stage-2).
 
 ## Report and publication verification
 

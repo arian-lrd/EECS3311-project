@@ -13,6 +13,8 @@ import pty
 import re
 import select
 import shlex
+import shutil
+import signal
 import subprocess
 import tempfile
 import textwrap
@@ -26,33 +28,144 @@ PROMPT = "demo$ "
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
+def executable_path(value):
+    resolved = shutil.which(value)
+    if not resolved or not os.access(resolved, os.X_OK):
+        raise RuntimeError(f"Executable is missing or not executable: {value}")
+    return str(Path(resolved).resolve())
+
+
+def stop_process_group(process):
+    """Stop only this recorder's process group, including unfinished child JVMs."""
+    if process is None:
+        return
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait(timeout=10)
+
+
+def logged_command(command, work, env, name, timeout=90):
+    """Retain exact output even when a bounded preflight/readback fails."""
+    process = subprocess.Popen(command, cwd=work, env=env, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, start_new_session=True)
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        stop_process_group(process)
+        stdout, stderr = process.communicate(timeout=10)
+        (work / f"{name}.stdout.log").write_bytes(stdout)
+        (work / f"{name}.stderr.log").write_bytes(stderr)
+        raise TimeoutError(f"{name} did not complete within {timeout}s; diagnostics: {work}")
+    finally:
+        stop_process_group(process)
+    (work / f"{name}.stdout.log").write_bytes(stdout)
+    (work / f"{name}.stderr.log").write_bytes(stderr)
+    if process.returncode != 0:
+        raise RuntimeError(f"{name} exited {process.returncode}; diagnostics: {work}")
+    return stdout.decode(errors="replace"), stderr.decode(errors="replace")
+
+
+def validate_success(plan, run):
+    """Require a real witness from a retained model probe, never a fallback/baseline."""
+    if plan.get("plannerStatus") not in {"MODEL_COMPILED", "MODEL_PARTIAL"}:
+        raise AssertionError("The saved plan did not retain a valid model proposal")
+    model_probes = {probe["id"]: probe for probe in plan.get("probes", [])
+                    if probe.get("origin") == "MODEL_COMPILED"
+                    and probe.get("recipeSpec") and probe.get("referenceIds")
+                    and re.fullmatch(r"[a-f0-9]{64}", probe.get("recipeFingerprint", ""))}
+    if not model_probes:
+        raise AssertionError("No cited, fingerprinted MODEL_COMPILED probe was retained")
+    if run.get("planId") != plan.get("id") or run.get("status") != "COMPLETED":
+        raise AssertionError("The saved model plan did not finish a COMPLETED browser run")
+    baseline = next((item for item in run.get("outcomes", []) if item.get("probeId") == "baseline"), None)
+    if not baseline or baseline.get("executed") or baseline.get("outcome") != "REFLECTION_ONLY" \
+            or baseline.get("httpStatus") != 200 or baseline.get("requestCount", 0) < 1:
+        raise AssertionError("The harmless baseline did not complete as a non-executing reflection")
+    witnesses = [item for item in run.get("outcomes", [])
+                 if item.get("probeId") in model_probes and item.get("executed") is True
+                 and item.get("outcome") == "EXECUTION_OBSERVED" and item.get("httpStatus") == 200
+                 and item.get("requestCount", 0) > 0 and item.get("marker")]
+    if not witnesses:
+        raise AssertionError("No execution witness belongs to a retained MODEL_COMPILED probe")
+    return [item["probeId"] for item in witnesses]
+
+
 def capture(args):
     events, chapters = [], []
+    args.run_dir.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="run-", dir=args.run_dir.resolve()))
+    print(f"Preserving capture store and diagnostics in {work}", flush=True)
     env = os.environ.copy()
     env.update({"HUNTASSIST_OLLAMA_MODEL": args.model, "HUNTASSIST_BROWSER": args.browser,
                 "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1", "TERM": "dumb", "PS1": PROMPT,
                 "PROMPT": PROMPT, "RPROMPT": "", "HISTFILE": "/dev/null"})
     env.pop("ENV", None)
     env.pop("BASH_ENV", None)
-    env["PATH"] = str(Path(args.java).parent) + os.pathsep + env.get("PATH", "")
-    directory = tempfile.TemporaryDirectory(prefix="huntassist-d03-")
-    work = Path(directory.name)
     env["ZDOTDIR"] = str(work)
-    (work / "huntassist.jar").symlink_to(Path(args.jar).resolve())
-    (work / "samples").symlink_to(ROOT / "samples")
     base = f"http://127.0.0.1:{args.port}"
-    lab_log = tempfile.TemporaryFile()
-    lab = subprocess.Popen([args.java, "-jar", args.jar, "lab", "serve", "--port", str(args.port)],
-                           cwd=ROOT, env=env, stdout=lab_log, stderr=subprocess.STDOUT)
-    process, master = None, None
+    process, master, lab, lab_log = None, None, None, None
     start = time.monotonic()
-    outcome = {}
+    outcome, runtime, verification = {"captureStatus": "RUNNING"}, {}, {}
+    jar_hash = None
+
+    def save():
+        data = {
+            "schemaVersion": 2,
+            "captureMethod": "Actual typed commands and output from a dedicated shell pseudo-terminal; no synthesized program output",
+            "videoEditing": "Actual PTY events replayed in recorded order with progressive scrolling and compressed idle waits",
+            "jarSha256": jar_hash, "target": base, "configuredModel": args.model,
+            "runtime": runtime, "planningAttemptLimit": 2, "outcome": outcome,
+            "verificationEvidence": verification, "chapters": chapters, "events": events,
+        }
+        (work / "capture.json").write_text(json.dumps(data, indent=2)+"\n")
+        return data
+
     try:
+        java = executable_path(args.java)
+        browser = executable_path(args.browser)
+        jar = Path(args.jar).resolve(strict=True)
+        with jar.open("rb") as handle:
+            jar_hash = hashlib.file_digest(handle, "sha256").hexdigest()
+        env["PATH"] = str(Path(java).parent) + os.pathsep + env.get("PATH", "")
+        env["HUNTASSIST_BROWSER"] = browser
+        runtime.update({"javaExecutable": java, "browserExecutable": browser,
+                        "playwrightSkipBrowserDownload": env["PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD"]})
+        stdout, stderr = logged_command([java, "-version"], work, env, "java-version", 30)
+        runtime["javaVersion"] = (stdout+stderr).strip()
+        version = re.search(r'version "(\d+)', runtime["javaVersion"])
+        if not version or int(version.group(1)) < 21:
+            raise RuntimeError("The capture requires Java 21 or newer")
+        stdout, stderr = logged_command([browser, "--version"], work, env, "chrome-version", 30)
+        runtime["browserVersion"] = (stdout+stderr).strip()
+        stdout, _ = logged_command([
+            browser, "--headless=new", "--no-first-run", "--no-default-browser-check",
+            "--no-proxy-server", "--disable-background-networking", "--disable-component-update",
+            "--disable-sync", "--disable-extensions", f"--user-data-dir={work / 'chrome-preflight-profile'}",
+            "--dump-dom", "data:text/html,<title>HuntAssistPreflight</title>"],
+            work, env, "chrome-preflight", 60)
+        if "<title>HuntAssistPreflight</title>" not in stdout:
+            raise RuntimeError("Chrome did not render the local preflight document")
+        runtime["browserPreflight"] = "Passed: direct headless Chrome rendered a local data document"
+        save()
+        (work / "huntassist.jar").symlink_to(jar)
+        (work / "samples").symlink_to(ROOT / "samples")
+        lab_log = (work / "lab.log").open("wb")
+        lab = subprocess.Popen([java, "-jar", str(jar), "lab", "serve", "--port", str(args.port)],
+                               cwd=ROOT, env=env, stdout=lab_log, stderr=subprocess.STDOUT,
+                               start_new_session=True)
         deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             if lab.poll() is not None:
-                lab_log.seek(0)
-                raise RuntimeError("Lab stopped: " + lab_log.read().decode(errors="replace"))
+                raise RuntimeError("Lab stopped; inspect " + str(work / "lab.log"))
             try:
                 with urlopen(base + "/reflect?q=hello", timeout=2) as response:
                     if response.status == 200:
@@ -95,52 +208,60 @@ def capture(args):
                     return received
             raise TimeoutError("CLI command did not finish: " + received[-2000:])
 
-        def save():
-            args.transcript.write_text(json.dumps({
-                "schemaVersion": 1,
-                "captureMethod": "Actual typed commands and output from a dedicated shell pseudo-terminal; no synthesized program output",
-                "videoEditing": "Actual PTY events replayed in recorded order with progressive scrolling and compressed idle waits",
-                "jarSha256": hashlib.sha256(Path(args.jar).read_bytes()).hexdigest(),
-                "target": base, "configuredModel": args.model,
-                "planningAttemptLimit": 2, "outcome": outcome,
-                "chapters": chapters, "events": events,
-            }, indent=2)+"\n")
-
         def chapter(features, title, command=None, timeout=300, require=()):
             first = len(events)
             wall = time.monotonic()-start
             if command:
                 os.write(master, (command+"\n").encode())
             output = read_prompt(timeout)
-            for expected in require:
-                if expected not in output:
-                    raise AssertionError(f"{title}: missing expected output {expected!r}: {output}")
             chapters.append({"features": features, "title": title, "command": command,
                              "wallStart": round(wall, 3), "wallEnd": round(time.monotonic()-start, 3),
                              "eventStart": first, "eventEnd": len(events), "output": output})
             save()
+            for expected in require:
+                if expected not in output:
+                    raise AssertionError(f"{title}: missing expected output {expected!r}")
             print(f"Captured {title} ({time.monotonic()-start-wall:.1f}s)", flush=True)
             return output
+
+        def persisted_record(name, command):
+            stdout, _ = logged_command([java, "-jar", "huntassist.jar", "--store", "demo-store",
+                                        "--format", "JSON", *command], work, env, name, 180)
+            envelope = json.loads(stdout)
+            if envelope.get("status") != "ok" or not isinstance(envelope.get("data"), dict):
+                raise AssertionError(f"{name} did not return a successful JSON record")
+            (work / f"{name}.json").write_text(json.dumps(envelope["data"], indent=2)+"\n")
+            verification[name] = envelope["data"]
+            save()
+            return envelope["data"]
 
         chapter(["F06", "F13"], "Start an isolated local-model demonstration")
         chapter(["F06", "F13"], "Verify the configured local model", "printenv HUNTASSIST_OLLAMA_MODEL",
                 require=(args.model,))
+        chapter(["F13"], "Verify the Java runtime used by the recorded commands", "java -version",
+                require=("version",))
+        chapter(["F13"], "Verify the browser executable used by HuntAssist", "printenv HUNTASSIST_BROWSER",
+                require=(browser,))
         prefix = "java -jar huntassist.jar --store demo-store "
         chapter(["F04", "F13"], "Import only the repository's synthetic XSS memory",
                 prefix+"memory import samples/memory/xss.json", require=("xss",))
         output = chapter(["F01", "F13"], "Create an exact-loopback demonstration workspace",
                          prefix+'project create --name "D03 model demonstration" --include 127.0.0.1', require=("127.0.0.1",))
         project = re.search(r"(?m)^id\s+([0-9a-f-]{36})", output).group(1)
+        outcome["projectId"] = project
         command = prefix+f"test plan --project {project} --url " + shlex.quote(base+"/reflect?q=hello") + " --parameter q --context HTML_TEXT"
         for attempt in range(1, 3):
-            output = chapter(["F05", "F06", "F13"], f"Ask qwen3:4b to propose a constrained recipe (attempt {attempt})",
+            output = chapter(["F05", "F06", "F13"], f"Ask {args.model} to propose a constrained recipe (attempt {attempt})",
                              command, timeout=360, require=("Saved test plan", "Planner:", "No website requests have been sent by planning"))
             status = re.search(r"Planner: ([A-Z_]+)", output).group(1)
             plan = re.search(r"Saved test plan ([0-9a-f-]{36})", output).group(1)
             outcome.update({"planningAttempts": attempt, "plannerStatus": status, "planId": plan})
             save()
-            if status in {"MODEL_COMPILED", "MODEL_PARTIAL"}:
+            if status in {"MODEL_COMPILED", "MODEL_PARTIAL"} and "Origin: MODEL_COMPILED" in output:
                 break
+        else:
+            raise AssertionError("Neither of the two planning attempts retained a MODEL_COMPILED probe")
+        saved_plan = persisted_record("plan", ["test", "show", "--project", project, "--plan", plan])
         output = chapter(["F06", "F13"], "Execute the saved plan and check its unique browser proof",
                          prefix+f"test run --project {project} --plan {plan}", timeout=360,
                          require=("Test run", "Unique browser proof:"))
@@ -148,26 +269,28 @@ def capture(args):
                         "runId": re.search(r"Test run ([0-9a-f-]{36})", output).group(1),
                         "runStatus": re.search(r"Test run [0-9a-f-]{36} \[([^]]+)\]", output).group(1)})
         save()
+        saved_run = persisted_record("run", ["test", "result", "--project", project, "--run", outcome["runId"]])
+        outcome["modelWitnessProbeIds"] = validate_success(saved_plan, saved_run)
+        outcome["captureStatus"] = "SUCCESS"
+        captured = save()
         print("OUTCOME " + json.dumps(outcome), flush=True)
         os.write(master, b"exit\n")
         process.wait(timeout=30)
-        return json.loads(args.transcript.read_text())
+        args.transcript.write_text(json.dumps(captured, indent=2)+"\n")
+        return captured
+    except Exception as failure:
+        outcome.update({"captureStatus": "FAILED", "failureType": type(failure).__name__,
+                        "failure": str(failure)})
+        save()
+        print(f"Capture failed; previous published artifacts untouched. Diagnostics/store: {work}", flush=True)
+        raise
     finally:
-        if process and process.poll() is None:
-            process.terminate()
-            try:
-                process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                process.kill()
+        stop_process_group(process)
         if master is not None:
             os.close(master)
-        lab.terminate()
-        try:
-            lab.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            lab.kill()
-        lab_log.close()
-        directory.cleanup()
+        stop_process_group(lab)
+        if lab_log:
+            lab_log.close()
 
 
 def render(args, capture_data):
@@ -194,7 +317,8 @@ def render(args, capture_data):
         command = "Actual command: " + (chapter["command"] or "start isolated shell")
         for n, line in enumerate(textwrap.wrap(command, width=150)):
             draw.text((44, 111+n*19), line, font=command_font, fill="#78e2bd")
-        draw.text((44, 156), "Actual shell PTY replay • idle waits compressed • configured local model: qwen3:4b", font=command_font, fill="#9fb1be")
+        draw.text((44, 156), "Actual shell PTY replay • idle waits compressed • configured local model: "
+                  + capture_data["configuredModel"], font=command_font, fill="#9fb1be")
         draw.rounded_rectangle((32, 190, width-32, 922), radius=12, fill="#101f29", outline="#294754", width=2)
         draw.text((54, 207), f"LOOPBACK SYNTHETIC LAB   |   recorded wall time {wall:.1f}s   |   {status}", font=caption_font, fill="#9fb1be")
         # Apply the PTY's carriage returns and backspaces rather than printing them
@@ -306,12 +430,17 @@ def main():
     parser.add_argument("--transcript", type=Path, default=Path("docs/stage-2/model-cli-transcript.json"))
     parser.add_argument("--index", type=Path, default=Path("docs/stage-2/model-cli-index.json"))
     parser.add_argument("--preview-dir", type=Path, default=Path("target/model-cli-demo-preview"))
-    parser.add_argument("--render-only", action="store_true")
+    parser.add_argument("--run-dir", type=Path, default=Path("target/model-demo-runs"),
+                        help="Retain each isolated capture store, preflight logs, and partial transcript here")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--render-only", action="store_true")
+    mode.add_argument("--capture-only", action="store_true", help="Capture and validate without encoding a video")
     args = parser.parse_args()
     for path in (args.output, args.transcript, args.index):
         path.parent.mkdir(parents=True, exist_ok=True)
     captured = json.loads(args.transcript.read_text()) if args.render_only else capture(args)
-    render(args, captured)
+    if not args.capture_only:
+        render(args, captured)
 
 
 if __name__ == "__main__":

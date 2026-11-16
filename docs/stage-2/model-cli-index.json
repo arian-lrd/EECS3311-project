@@ -1,15 +1,19 @@
 {
-  "durationSeconds": 228.0,
+  "durationSeconds": 285.3333333333333,
   "captureMethod": "Actual typed commands and output from a dedicated shell pseudo-terminal; no synthesized program output",
   "configuredModel": "qwen3:4b",
   "outcome": {
-    "planningAttempts": 2,
+    "captureStatus": "SUCCESS",
+    "projectId": "8ab83912-fa0b-4671-bfb9-8394f3020f6a",
+    "planningAttempts": 1,
     "plannerStatus": "MODEL_PARTIAL",
-    "planId": "6c1d40f8-a29f-47b7-ac86-e42ac5f19238",
-    "executionWitnessObserved": false,
-    "runId": "1e0f24a0-61a8-4006-8da7-20984a77fa11",
-    "runStatus": "INCOMPLETE",
-    "browserLimitation": "Harmless marker baseline ERROR; 0 requests; browser execution could not complete."
+    "planId": "096efae4-1b17-4312-a532-b5582bddbac1",
+    "executionWitnessObserved": true,
+    "runId": "a6e098d0-10ee-4f5d-ac77-8c9cadf2c612",
+    "runStatus": "COMPLETED",
+    "modelWitnessProbeIds": [
+      "memory-synthetic-attribute-context-6f9bd9004c35"
+    ]
   },
   "videoEditing": "Actual PTY events replayed in recorded order; long output events scroll progressively; idle waits limited to 3 seconds; completed output held for reading",
   "coverageLimitations": [
@@ -26,7 +30,7 @@
       ],
       "title": "Start an isolated local-model demonstration",
       "startSeconds": 0.0,
-      "actualElapsedSeconds": 0.046,
+      "actualElapsedSeconds": 0.009,
       "endSeconds": 6.666666666666667
     },
     {
@@ -36,8 +40,26 @@
       ],
       "title": "Verify the configured local model",
       "startSeconds": 6.666666666666667,
-      "actualElapsedSeconds": 0.017,
-      "endSeconds": 15.666666666666666
+      "actualElapsedSeconds": 0.004,
+      "endSeconds": 20.666666666666668
+    },
+    {
+      "features": [
+        "F13"
+      ],
+      "title": "Verify the Java runtime used by the recorded commands",
+      "startSeconds": 20.666666666666668,
+      "actualElapsedSeconds": 0.034,
+      "endSeconds": 30.666666666666668
+    },
+    {
+      "features": [
+        "F13"
+      ],
+      "title": "Verify the browser executable used by HuntAssist",
+      "startSeconds": 30.666666666666668,
+      "actualElapsedSeconds": 0.003,
+      "endSeconds": 42.0
     },
     {
       "features": [
@@ -45,9 +67,9 @@
         "F13"
       ],
       "title": "Import only the repository's synthetic XSS memory",
-      "startSeconds": 15.666666666666666,
-      "actualElapsedSeconds": 15.692,
-      "endSeconds": 62.666666666666664
+      "startSeconds": 42.0,
+      "actualElapsedSeconds": 4.103,
+      "endSeconds": 101.66666666666667
     },
     {
       "features": [
@@ -55,9 +77,9 @@
         "F13"
       ],
       "title": "Create an exact-loopback demonstration workspace",
-      "startSeconds": 62.666666666666664,
-      "actualElapsedSeconds": 16.402,
-      "endSeconds": 92.0
+      "startSeconds": 101.66666666666667,
+      "actualElapsedSeconds": 5.926,
+      "endSeconds": 143.66666666666666
     },
     {
       "features": [
@@ -66,20 +88,9 @@
         "F13"
       ],
       "title": "Ask qwen3:4b to propose a constrained recipe (attempt 1)",
-      "startSeconds": 92.0,
-      "actualElapsedSeconds": 148.485,
-      "endSeconds": 150.66666666666666
-    },
-    {
-      "features": [
-        "F05",
-        "F06",
-        "F13"
-      ],
-      "title": "Ask qwen3:4b to propose a constrained recipe (attempt 2)",
-      "startSeconds": 150.66666666666666,
-      "actualElapsedSeconds": 110.264,
-      "endSeconds": 183.33333333333334
+      "startSeconds": 143.66666666666666,
+      "actualElapsedSeconds": 74.003,
+      "endSeconds": 218.66666666666666
     },
     {
       "features": [
@@ -87,9 +98,9 @@
         "F13"
       ],
       "title": "Execute the saved plan and check its unique browser proof",
-      "startSeconds": 183.33333333333334,
-      "actualElapsedSeconds": 121.486,
-      "endSeconds": 228.0
+      "startSeconds": 218.66666666666666,
+      "actualElapsedSeconds": 13.478,
+      "endSeconds": 285.3333333333333
     }
   ]
 }
