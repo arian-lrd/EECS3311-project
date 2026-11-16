@@ -1,6 +1,6 @@
 # Stage 2 Submission Checklist
 
-Status updated 16 November 2026. Checked items have local evidence; they do not imply that the latest files have been published. The user reports submitting the repository URL, but the course receipt has not been independently verified. The implementation snapshot and these later report/demo additions remain dated honestly.
+Status updated 16 November 2026. The completed evidence package was published and anonymously verified at [commit 4beba949](https://github.com/arian-lrd/EECS3311-project/commit/4beba949517c06b131599ec7ddc73ca46331471c). The user reports submitting the repository URL, but the course receipt has not been independently verified. The implementation snapshot and these later report/demo additions remain dated honestly.
 
 ## Implemented and locally verified
 
@@ -27,14 +27,15 @@ Status updated 16 November 2026. Checked items have local evidence; they do not 
 
 D01 F14 demonstrates saved partial progress while the overall scan is still running; it does not prove complete Harbor Desk coverage. D02 uses the bounded `/auto` and `/csp` fixtures. D01 F15 covers a synthetic one-run authorization header; D02 clears an empty session. Private interactive sign-in, MFA, and captured browser-session reuse are not demonstrated. The final D01 playbook lesson is verified by recorder assertions below the visible fold; the earlier memory chapter visibly shows draft approval. D03 demonstrates constrained model planning and an incomplete browser execution, not successful model-backed execution proof. All three supplements use captions or terminal labels without spoken narration.
 
-## Publication and submission verification — pending
+## Publication verified; course receipt user-reported
 
-- [ ] Confirm the final changed-file set contains only intended source/documentation/evidence and no local stores, credentials, cookies, keys, `.env`, database, or build output. Demo transcripts contain only synthetic fixtures.
-- [ ] Commit the completed report, generator, guide, checklist, indexes, recordings, and supporting changes with a meaningful message.
-- [ ] Push the final authorized evidence changes to `origin/main`; authentication is available, but final publication is not yet verified.
-- [ ] Confirm the remote branch and local `HEAD` match, and verify the actual pushed artifact paths.
-- [ ] Open the repository, PDF, cited commits, and every video URL while signed out; verify readable media and timestamp behavior.
-- [ ] Independently verify the course submission receipt. User-reported URL submission alone does not establish receipt status.
+- [x] Reviewed the final changed-file set and checked credential patterns: only intended documentation, scripts, and synthetic evidence are included; no local stores, real credentials, cookies, keys, `.env`, databases, or build output were added.
+- [x] Committed the report, generator, guide, checklist, indexes, recordings, and supporting changes as `4beba949` with a meaningful message.
+- [x] Pushed the authorized evidence changes to `origin/main`.
+- [x] Verified local and remote evidence commits match; compared the published Git blob IDs of the README, report source/PDF, verification summary, five videos, and three indexes with the local files.
+- [x] Verified anonymous HTTP access to the report, all five MP4s, and the indexes. PDF and text bytes match; MP4 headers are readable and published blob IDs match the locally decoded videos. Chapter times were checked locally; raw-video fragment seeking depends on the browser/player.
+
+Course submission receipt: not independently checked. The user reports submitting the unchanged repository URL. This checklist-only publication record follows the verified evidence commit and does not alter the report or recordings.
 
 The application source has not changed during the documentation/demo completion pass. Existing browser-enabled and fresh standard verification are retained; another full run is needed only if code changes or a new issue justifies it. Account-level AI billing is unavailable and is disclosed, rather than treated as a publication blocker.
 
