@@ -47,6 +47,10 @@ final class ChatIntentParser {
             "(?:please )?(?:prepare|plan|preview|propose|draft)\\b(?:(?!\\breport\\b).)*\\bscan\\b.*");
     private static final Pattern COMMIT_SCAN = Pattern.compile(
             "(?:please )?(?:authorize and )?commit\\b.*\\bscan\\b.*");
+    private static final Pattern PREVIEW_BEFORE_SCAN = Pattern.compile(
+            ".*\\b(?:confirm|show|display|describe|outline)\\b.*"
+                    + "\\b(?:target|scope|techniques|stop gates?|plan)\\b.*"
+                    + "\\bbefore (?:starting|running|scanning|proceeding)\\b.*");
     private static final Pattern SHELL_OR_CODE = Pattern.compile(
             "(?i)(?:^|\\R\\s*|\\b(?:run|execute|launch|invoke)\\s+)"
                     + "(?:sudo|bash|zsh|sh|fish|cmd|powershell|curl|wget|rm|python3?|node|java|javac)(?:\\s|$)|"
@@ -84,6 +88,17 @@ final class ChatIntentParser {
             String target = urls.size() == 1 ? " The target you supplied is " + urls.get(0) + "." : "";
             return new Unknown("This chat cannot prepare and commit a scan in separate steps."
                     + target + " Ask me directly to test one authorized page URL for XSS when you want it to run.");
+        }
+        if (PREVIEW_BEFORE_SCAN.matcher(normalized).matches()) {
+            String target = urls.size() == 1 && validPageUrl(urls.get(0))
+                    ? "Supplied target: " + urls.get(0) + ". "
+                    : "Supply one complete http(s) target URL. ";
+            return new Unknown("Preview only; no scan started. " + target
+                    + "Scope: the chosen workspace must include the target host; crawling stays on the same origin. "
+                    + "Techniques: bounded browser-backed XSS discovery with harmless markers, then memory-backed "
+                    + "witness checks for reflected inputs. Stop gates: out-of-scope or unsupported checks are "
+                    + "refused or skipped; crawling is limited to 24 pages, depth 3, and 90 seconds, with at most "
+                    + "24 active attempts. Ask directly to test one authorized page URL for XSS when ready.");
         }
         if (normalized.matches("(?:exit|quit|bye|goodbye|stop)\\.?")) return Simple.EXIT;
         if (normalized.equals("?") || normalized.matches("(?:help|commands|what can you do)\\??")) {

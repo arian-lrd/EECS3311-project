@@ -109,6 +109,23 @@ class ChatCommandTest {
     }
 
     @Test
+    void confirmsScopeAndStopGatesWithoutScanningBeforeStarting() {
+        var project = project("Local lab", "127.0.0.1");
+        when(projects.list()).thenReturn(List.of(project));
+
+        var conversation = run("You are authorized to test only the bundled loopback lab at "
+                + "http://127.0.0.1:8787 for XSS. Confirm the target, scope, allowed techniques, "
+                + "and stop gates before starting.\nexit\n");
+
+        assertThat(conversation.code()).as(conversation.err()).isZero();
+        assertThat(conversation.out()).contains(
+                "Preview only; no scan started.",
+                "Supplied target: http://127.0.0.1:8787.",
+                "Scope:", "Techniques:", "Stop gates:");
+        verifyNoInteractions(scans);
+    }
+
+    @Test
     void explainsEachFindingAndCoverageGapWithoutCallingUnconfirmedInputsSafe() {
         var project = project("Practice lab", "127.0.0.1");
         String target = "http://127.0.0.1:8787/practice/";
