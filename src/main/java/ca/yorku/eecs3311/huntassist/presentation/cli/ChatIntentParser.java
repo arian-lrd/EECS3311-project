@@ -26,6 +26,7 @@ final class ChatIntentParser {
         LIST_WORKSPACES,
         CURRENT_WORKSPACE,
         SHOW_LAST_RESULT,
+        REPORT_LAST_RESULT,
         SHOW_LAST_PAYLOADS,
         ADD_PENDING_SCOPE,
         CLEAR_SESSION,
@@ -41,6 +42,11 @@ final class ChatIntentParser {
     private static final Pattern XSS = Pattern.compile("\\b(xss|cross[ -]?site[ -]scripting)\\b");
     private static final Pattern SIGN_IN = Pattern.compile("\\b(sign(?: me)?[ -]?in|log[ -]?in|authenticate)\\b");
     private static final Pattern FENCED_QUOTE = Pattern.compile("(?s)```.*?(?:```|\\z)");
+    private static final Pattern INLINE_QUOTE = Pattern.compile("(?<![A-Za-z0-9])'[^'\\n]+'");
+    private static final Pattern PREPARE_SCAN = Pattern.compile(
+            "(?:please )?(?:prepare|plan|preview|propose|draft)\\b(?:(?!\\breport\\b).)*\\bscan\\b.*");
+    private static final Pattern COMMIT_SCAN = Pattern.compile(
+            "(?:please )?(?:authorize and )?commit\\b.*\\bscan\\b.*");
     private static final Pattern SHELL_OR_CODE = Pattern.compile(
             "(?i)(?:^|\\R\\s*|\\b(?:run|execute|launch|invoke)\\s+)"
                     + "(?:sudo|bash|zsh|sh|fish|cmd|powershell|curl|wget|rm|python3?|node|java|javac)(?:\\s|$)|"
@@ -62,7 +68,23 @@ final class ChatIntentParser {
         String line = FENCED_QUOTE.matcher(raw).replaceAll(" ").strip();
         if (line.isEmpty()) return new Unknown("");
 
-        String normalized = line.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+        String withoutInlineQuotes = INLINE_QUOTE.matcher(line).replaceAll(" ");
+        String unquoted = withoutInlineQuotes.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+        // Only discard inline examples when the surrounding request asks to read a prior result.
+        String actionLine = unquoted.matches(".*\\b(?:show|display|provide|report)\\b.*"
+                + "\\b(?:last|latest|recent)\\b.*\\b(?:result|scan)\\b.*")
+                ? withoutInlineQuotes : line;
+        String normalized = actionLine.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+        List<String> urls = urls(actionLine);
+        String withoutUrls = withoutUrls(actionLine);
+        if (SHELL_OR_CODE.matcher(withoutUrls).find()) {
+            return new Unknown("I do not run shell commands or code. Ask me to test one complete page URL for XSS.");
+        }
+        if (PREPARE_SCAN.matcher(normalized).matches() || COMMIT_SCAN.matcher(normalized).matches()) {
+            String target = urls.size() == 1 ? " The target you supplied is " + urls.get(0) + "." : "";
+            return new Unknown("This chat cannot prepare and commit a scan in separate steps."
+                    + target + " Ask me directly to test one authorized page URL for XSS when you want it to run.");
+        }
         if (normalized.matches("(?:exit|quit|bye|goodbye|stop)\\.?")) return Simple.EXIT;
         if (normalized.equals("?") || normalized.matches("(?:help|commands|what can you do)\\??")) {
             return Simple.HELP;
@@ -78,7 +100,13 @@ final class ChatIntentParser {
                 || normalized.matches(".*\\b(?:payloads?)\\b.*\\b(?:used|sent|executed|worked)\\b.*")) {
             return Simple.SHOW_LAST_PAYLOADS;
         }
-        if (normalized.matches(".*\\b(?:show|display|what|open|provide|report)\\b.*\\b(?:last|latest|recent)\\b.*\\b(?:result|scan)\\b.*")) {
+        if (normalized.matches(".*\\b(?:provide|prepare|write|generate|give)\\b.*\\breport\\b.*"
+                + "\\b(?:completed|last|latest|recent)\\b.*\\bscan\\b.*")) {
+            return Simple.REPORT_LAST_RESULT;
+        }
+        if (normalized.matches(".*\\b(?:show|display|what|open|provide|report)\\b.*"
+                + "\\b(?:last|latest|recent)\\b.*\\b(?:result|scan)\\b.*")
+                && (urls.isEmpty() || normalized.matches("(?:please )?(?:show|display|provide|report)\\b.*"))) {
             return Simple.SHOW_LAST_RESULT;
         }
         if (normalized.matches("(?:please )?(?:add|include|allow|authorize) "
@@ -105,12 +133,7 @@ final class ChatIntentParser {
             return new Unknown("Say use workspace followed by its name or ID.");
         }
 
-        List<String> urls = urls(line);
-        String withoutUrls = withoutUrls(line);
         String normalizedWithoutUrls = withoutUrls.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
-        if (SHELL_OR_CODE.matcher(withoutUrls).find()) {
-            return new Unknown("I do not run shell commands or code. Ask me to test one complete page URL for XSS.");
-        }
         if (SIGN_IN.matcher(normalizedWithoutUrls).find()) {
             if (urls.size() != 1) {
                 return new Unknown(urls.isEmpty()

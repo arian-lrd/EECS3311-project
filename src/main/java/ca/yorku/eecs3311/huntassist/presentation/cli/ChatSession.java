@@ -122,6 +122,8 @@ final class ChatSession {
             currentWorkspace();
         } else if (intent == ChatIntentParser.Simple.SHOW_LAST_RESULT) {
             showLastResult();
+        } else if (intent == ChatIntentParser.Simple.REPORT_LAST_RESULT) {
+            reportLastResult();
         } else if (intent == ChatIntentParser.Simple.SHOW_LAST_PAYLOADS) {
             showLastPayloads();
         } else if (intent == ChatIntentParser.Simple.ADD_PENDING_SCOPE) {
@@ -340,6 +342,22 @@ final class ChatSession {
             return;
         }
         printScan(result);
+    }
+
+    private void reportLastResult() {
+        XssAutoScanService.Scan result = latestScan();
+        if (result == null) {
+            out.println("This workspace has no completed XSS scan to report yet.");
+            return;
+        }
+        printScan(result);
+        out.println("Bounded report for this saved scan:");
+        out.println("Confirmed browser execution evidence: " + result.executionObservedCount()
+                + " input(s), as identified above. These observations do not establish that other inputs are safe.");
+        out.println("Unknowns: skipped, incomplete, and untested checks remain unresolved; review the saved evidence.");
+        out.println("Remediation status: not checked by this scan.");
+        out.println("Reproduction package: not assembled by this chat; review the saved plan, run, and browser evidence before sharing one.");
+        out.println("Sandbox residue: not measured by this scan, so cleanup cannot be asserted.");
     }
 
     private XssAutoScanService.Scan latestScan() {

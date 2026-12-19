@@ -29,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class ChatCommandTest {
@@ -61,6 +62,50 @@ class ChatCommandTest {
                 "Goodbye.");
         verify(scans).scan(project.id(), target, Map.of());
         verify(scans).show(project.id(), result.id());
+    }
+
+    @Test
+    void givesAReportBoundedByTheSavedScanWithoutInventingRemediationOrCleanup() {
+        var project = project("Local lab", "127.0.0.1");
+        String target = "http://127.0.0.1:8787/reflect?q=hello";
+        var result = scan(project.id(), target, 2, 2, 1, 1);
+        when(projects.list()).thenReturn(List.of(project));
+        when(projects.require(project.id())).thenReturn(project);
+        when(projects.isInScope(project.id(), "127.0.0.1")).thenReturn(true);
+        when(scans.scan(project.id(), target, Map.of())).thenReturn(result);
+        when(scans.show(project.id(), result.id())).thenReturn(result);
+
+        var conversation = run("test " + target + " for XSS\n"
+                + "Provide a bounded security report for the completed scan\nexit\n");
+
+        assertThat(conversation.code()).as(conversation.err()).isZero();
+        assertThat(conversation.out()).contains(
+                "XSS scan " + result.id(),
+                "Confirmed browser execution evidence: 1 input(s)",
+                "Unknowns: skipped, incomplete, and untested checks remain unresolved",
+                "Remediation status: not checked",
+                "Reproduction package: not assembled",
+                "Sandbox residue: not measured");
+        verify(scans).scan(project.id(), target, Map.of());
+        verify(scans).show(project.id(), result.id());
+    }
+
+    @Test
+    void doesNotScanWhenAskedToPrepareThenCommitAPlan() {
+        var project = project("Local lab", "127.0.0.1");
+        String target = "http://127.0.0.1:8787/auto";
+        when(projects.list()).thenReturn(List.of(project));
+
+        var conversation = run("Prepare a bounded XSS scan for the authorized loopback lab URL "
+                + target + ". Show the plan and exact target before proceeding.\n"
+                + "Authorize and commit the prepared scan for " + target + ".\nexit\n");
+
+        assertThat(conversation.code()).as(conversation.err()).isZero();
+        assertThat(conversation.out()).contains(
+                "This chat cannot prepare and commit a scan in separate steps.",
+                "The target you supplied is " + target,
+                "Ask me directly to test one authorized page URL for XSS when you want it to run.");
+        verifyNoInteractions(scans);
     }
 
     @Test
