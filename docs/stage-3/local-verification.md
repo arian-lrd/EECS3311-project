@@ -114,6 +114,15 @@ The student supplied the following goal, question, and expected answer as their 
 
 > I’d expect HuntAssist to pinpoint the vulnerable code or endpoint and show me how to reproduce the issue in Burp Suite, including any required setup, the exact request to send, what inputs to change, and the response or behaviour that would confirm the bug.
 
+The independent Docker retest used this command from `evaluation/course-demo`. The private environment file contained only `PREFLIGHT_INPUTS` as a JSON array of the two unchanged questions above; it held no API key. The results volume is local and ignored by Git.
+
+~~~sh
+docker run --rm --env-file /private/tmp/huntassist-stage3-independent.env \
+  -e HUNTASSIST_EVAL_USE_OLLAMA=1 -e HUNTASSIST_OLLAMA_MODEL=qwen3:4b \
+  --mount type=volume,source=huntassist-stage3-independent-final,target=/results \
+  huntassist-kuma:course python preflight.py
+~~~
+
 The first model-enabled Docker preflight sent these exact two questions on JAR `7a2a3cdc…` and image `ff94f135c7b9`. It reported **execution PASS**, meaning the Java protocol completed, but the first answer rejected the Markdown link as an invalid URL: “Enter a complete http(s) page URL without embedded credentials.” The second answer had no saved scan to show. Local preflight run `run_90d58e1317184313a78d2678e8ee4aff` retained zero OTLP model/tool spans. This was a behavioral failure against the student's expectations; the original responses are kept in the private Docker volume `huntassist-stage3-independent-before`.
 
 Codex then made a focused parser change for Markdown links whose visible URL exactly matches their destination and added regression tests for mismatched destinations, multiple targets, shell commands, and deferred scans. The revised Java 21 build produced JAR SHA-256 `c0d37c96fa34f12bb7442f770052533aa0c51e63830213ca2814636242d72b20`: 208 tests discovered, 181 executed and passed, 27 browser-gated skips, zero failures or errors. Docker image `7652f7853046…` contains that same JAR. With `PREFLIGHT_INPUTS` set to the student's **unchanged** two messages, `HUNTASSIST_EVAL_USE_OLLAMA=1`, and `HUNTASSIST_OLLAMA_MODEL=qwen3:4b`, `python preflight.py` reported **execution PASS; 2 Inputs in one Java session**. The private run is `run_ad8958cdd15e473ba7d07c2cde96d536` in Docker volume `huntassist-stage3-independent-final`.
