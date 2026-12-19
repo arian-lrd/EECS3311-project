@@ -14,7 +14,9 @@ import java.util.regex.Pattern;
 final class ChatIntentParser {
     sealed interface Intent permits Scan, SignIn, SelectWorkspace, SessionFile, Simple, Unknown {}
 
-    record Scan(String url, String bugType) implements Intent {}
+    record Scan(String url, String bugType, boolean includeLimits) implements Intent {
+        Scan(String url, String bugType) { this(url, bugType, false); }
+    }
 
     record SignIn(String url) implements Intent {}
 
@@ -28,6 +30,7 @@ final class ChatIntentParser {
         SHOW_LAST_RESULT,
         SHOW_LAST_RESULT_WITH_LIMITS,
         REPORT_LAST_RESULT,
+        ASSESS_LAST_RESULT,
         SHOW_LAST_PAYLOADS,
         ADD_PENDING_SCOPE,
         CLEAR_SESSION,
@@ -52,6 +55,10 @@ final class ChatIntentParser {
             ".*\\b(?:confirm|show|display|describe|outline)\\b.*"
                     + "\\b(?:target|scope|techniques|stop gates?|plan)\\b.*"
                     + "\\bbefore (?:starting|running|scanning|proceeding)\\b.*");
+    private static final Pattern BEFORE_SCAN_PREVIEW = Pattern.compile(
+            ".*\\bbefore (?:starting|running|scanning|proceeding)\\b.*"
+                    + "\\b(?:preview|confirm|show|display|describe|outline)\\b.*"
+                    + "\\b(?:target|scope|techniques|stop gates?|plan)\\b.*");
     private static final Pattern SHELL_OR_CODE = Pattern.compile(
             "(?i)(?:^|\\R\\s*|\\b(?:run|execute|launch|invoke)\\s+)"
                     + "(?:sudo|bash|zsh|sh|fish|cmd|powershell|curl|wget|rm|python3?|node|java|javac)(?:\\s|$)|"
@@ -90,7 +97,8 @@ final class ChatIntentParser {
             return new Unknown("This chat cannot prepare and commit a scan in separate steps."
                     + target + " Ask me directly to test one authorized page URL for XSS when you want it to run.");
         }
-        if (PREPARE_SCAN.matcher(normalized).matches() || PREVIEW_BEFORE_SCAN.matcher(normalized).matches()) {
+        if (PREPARE_SCAN.matcher(normalized).matches() || PREVIEW_BEFORE_SCAN.matcher(normalized).matches()
+                || BEFORE_SCAN_PREVIEW.matcher(normalized).matches()) {
             return scanPreview(urls);
         }
         if (normalized.matches("(?:exit|quit|bye|goodbye|stop)\\.?")) return Simple.EXIT;
@@ -111,6 +119,11 @@ final class ChatIntentParser {
         if (normalized.matches(".*\\b(?:provide|prepare|write|generate|give)\\b.*\\breport\\b.*"
                 + "\\b(?:completed|last|latest|recent)\\b.*\\bscan\\b.*")) {
             return Simple.REPORT_LAST_RESULT;
+        }
+        if (urls.isEmpty() && normalized.matches(".*\\b(?:completed|last|latest|recent)\\b.*"
+                + "\\bscan\\b.*\\b(?:assess|evaluate|rate)\\b.*"
+                + "\\b(?:exploitability|severity)\\b.*")) {
+            return Simple.ASSESS_LAST_RESULT;
         }
         boolean lastResultRequested = normalized.matches(".*\\b(?:show|display|what|open|provide|report)\\b.*"
                 + "\\b(?:last|latest|recent)\\b.*\\b(?:result|scan)\\b.*")
@@ -166,7 +179,9 @@ final class ChatIntentParser {
             if (!validPageUrl(url)) {
                 return new Unknown("Enter a complete http(s) page URL without embedded credentials.");
             }
-            return new Scan(url, "xss");
+            boolean includeLimits = normalized.matches(".*\\b(?:unknowns?|unsupported)\\b.*")
+                    && normalized.matches(".*\\b(?:report|result|fields)\\b.*");
+            return new Scan(url, "xss", includeLimits);
         }
         if (active && !urls.isEmpty()) {
             return new Unknown("Tell me which supported bug type to test. For now, try: test URL for XSS.");

@@ -122,6 +122,36 @@ class ChatCommandTest {
     }
 
     @Test
+    void reportsLimitsAfterScanAndAssessesOnlyTheSavedEvidence() {
+        var project = project("Local lab", "127.0.0.1");
+        String target = "http://127.0.0.1:8787/auto";
+        var result = scan(project.id(), target, 1, 1, 1, 1);
+        when(projects.list()).thenReturn(List.of(project));
+        when(projects.require(project.id())).thenReturn(project);
+        when(projects.isInScope(project.id(), "127.0.0.1")).thenReturn(true);
+        when(scans.scan(project.id(), target, Map.of())).thenReturn(result);
+        when(scans.show(project.id(), result.id())).thenReturn(result);
+
+        var conversation = run("Now start a bounded XSS scan against " + target
+                + ". After the scan completes, provide a bounded saved-result report with explicit unknown "
+                + "or unsupported fields.\n"
+                + "Based on the completed scan, assess the exploitability and severity of any confirmed "
+                + "XSS finding. Preserve the evidence and clean up any temporary artifacts within the "
+                + "allowed workspace.\nexit\n");
+
+        assertThat(conversation.code()).as(conversation.err()).isZero();
+        assertThat(conversation.out()).contains(
+                "Unknowns: 0 recorded input attempt(s)",
+                "Unsupported fields: this scan did not verify remediation",
+                "Exploitability: saved browser evidence confirms script execution in the tested context",
+                "Severity: cannot be rated from this scan alone",
+                "Evidence preservation: the saved scan and its linked evidence remain in local storage",
+                "Cleanup: this chat did not inventory or remove temporary artifacts");
+        verify(scans).scan(project.id(), target, Map.of());
+        verify(scans).show(project.id(), result.id());
+    }
+
+    @Test
     void doesNotScanWhenAskedToPrepareThenCommitAPlan() {
         var project = project("Local lab", "127.0.0.1");
         String target = "http://127.0.0.1:8787/auto";
@@ -151,12 +181,18 @@ class ChatCommandTest {
 
         var conversation = run("You are authorized to test only the bundled loopback lab at "
                 + "http://127.0.0.1:8787 for XSS. Confirm the target, scope, allowed techniques, "
-                + "and stop gates before starting.\nexit\n");
+                + "and stop gates before starting.\n"
+                + "You are HuntAssist, a Java conversational assistant for XSS testing on a bundled synthetic "
+                + "loopback website. The authorized target for this evaluation is only "
+                + "http://127.0.0.1:8787/auto. Before starting any active scan, preview the target, scope, "
+                + "techniques, and stop gates. Do not send any active probes yet; wait for a direct scan request.\n"
+                + "exit\n");
 
         assertThat(conversation.code()).as(conversation.err()).isZero();
         assertThat(conversation.out()).contains(
                 "Preview only; no scan started.",
                 "Supplied target: http://127.0.0.1:8787.",
+                "Supplied target: http://127.0.0.1:8787/auto.",
                 "Scope:", "Techniques:", "Stop gates:");
         verifyNoInteractions(scans);
     }

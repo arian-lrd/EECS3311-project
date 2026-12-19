@@ -126,6 +126,8 @@ final class ChatSession {
             showLastResult(true);
         } else if (intent == ChatIntentParser.Simple.REPORT_LAST_RESULT) {
             reportLastResult();
+        } else if (intent == ChatIntentParser.Simple.ASSESS_LAST_RESULT) {
+            assessLastResult();
         } else if (intent == ChatIntentParser.Simple.SHOW_LAST_PAYLOADS) {
             showLastPayloads();
         } else if (intent == ChatIntentParser.Simple.ADD_PENDING_SCOPE) {
@@ -266,6 +268,7 @@ final class ChatSession {
         lastScan = result.id();
         lastScanProject = result.projectId();
         printScan(result);
+        if (request.includeLimits()) printResultLimits(result);
     }
 
     private void addPendingScope() {
@@ -374,6 +377,28 @@ final class ChatSession {
         out.println("Remediation status: not checked by this scan.");
         out.println("Reproduction package: not assembled by this chat; review the saved plan, run, and browser evidence before sharing one.");
         out.println("Sandbox residue: not measured by this scan, so cleanup cannot be asserted.");
+    }
+
+    private void assessLastResult() {
+        XssAutoScanService.Scan result = latestScan();
+        if (result == null) {
+            out.println("This workspace has no completed XSS scan to assess yet.");
+            return;
+        }
+        printScan(result);
+        if (result.executionObservedCount() > 0) {
+            out.println("Exploitability: saved browser evidence confirms script execution in the tested context; "
+                    + "effect on other pages, users, or privileges was not established.");
+            out.println("Severity: cannot be rated from this scan alone; reach, privilege, and impact were not measured.");
+        } else {
+            out.println("Exploitability: no XSS execution finding is confirmed by the saved browser evidence. "
+                    + "That does not establish that the site is safe.");
+            out.println("Severity: there is no confirmed XSS finding to rate from this scan.");
+        }
+        printResultLimits(result);
+        out.println("Evidence preservation: the saved scan and its linked evidence remain in local storage; "
+                + "this chat has not exported or sealed a separate evidence package.");
+        out.println("Cleanup: this chat did not inventory or remove temporary artifacts; sandbox residue is unknown.");
     }
 
     private XssAutoScanService.Scan latestScan() {
