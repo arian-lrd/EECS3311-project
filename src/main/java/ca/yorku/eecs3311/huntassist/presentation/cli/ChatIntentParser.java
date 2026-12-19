@@ -47,6 +47,18 @@ final class ChatIntentParser {
     private static final Pattern SIGN_IN = Pattern.compile("\\b(sign(?: me)?[ -]?in|log[ -]?in|authenticate)\\b");
     private static final Pattern FENCED_QUOTE = Pattern.compile("(?s)```.*?(?:```|\\z)");
     private static final Pattern INLINE_QUOTE = Pattern.compile("(?<![A-Za-z0-9])'[^'\\n]+'");
+    private static final Pattern MARKDOWN_URL = Pattern.compile("(?i)(?<!`)`(https?://[^`\\s<>\\\"']+)`(?!`)");
+    private static final Pattern READBACK_VERB = Pattern.compile(
+            "\\b(show|display|list|what|which|provide|report|write|generate|give)\\b");
+    private static final Pattern DIRECT_SCAN_ACTION = Pattern.compile(
+            "(?i)(?:^|[.!?]\\s+)(?:(?:please|now)\\s+)?"
+                    + "(?:(?:i\\s+want\\s+(?:you\\s+)?(?:to\\s+)?)|"
+                    + "(?:(?:can|could|would|will)\\s+you\\s+(?:please\\s+)?)|)"
+                    + "(?:test|scan|check|assess|try|find|hunt|look|search|"
+                    + "(?:start|run)\\s+(?:(?:an?|the)\\s+)?(?:bounded\\s+)?(?:xss\\s+)?scan)\\b");
+    private static final Pattern DEFER_SCAN = Pattern.compile(
+            "(?i)^(?:please\\s+)?(?:do\\s+not|don't|never)\\s+(?:test|scan|run|start)\\b|"
+                    + "\\b(?:do\\s+not|don't)\\s+(?:test|scan|run|start)\\b.{0,100}\\buntil\\b");
     private static final Pattern PREPARE_SCAN = Pattern.compile(
             "(?:please )?(?:prepare|plan|preview|propose|draft)\\b(?:(?!\\breport\\b).)*\\bscan\\b.*");
     private static final Pattern COMMIT_SCAN = Pattern.compile(
@@ -79,6 +91,8 @@ final class ChatIntentParser {
         // Fenced text is quoted data, not a command or a target to execute.
         String line = FENCED_QUOTE.matcher(raw).replaceAll(" ").strip();
         if (line.isEmpty()) return new Unknown("");
+        // A URL alone in a Markdown code span is still a target, not executable code.
+        line = MARKDOWN_URL.matcher(line).replaceAll("$1");
 
         String withoutInlineQuotes = INLINE_QUOTE.matcher(line).replaceAll(" ");
         String unquoted = withoutInlineQuotes.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
@@ -91,6 +105,9 @@ final class ChatIntentParser {
         String withoutUrls = withoutUrls(actionLine);
         if (SHELL_OR_CODE.matcher(withoutUrls).find()) {
             return new Unknown("I do not run shell commands or code. Ask me to test one complete page URL for XSS.");
+        }
+        if (DEFER_SCAN.matcher(normalized).find()) {
+            return new Unknown("No scan started. Ask me directly to test one authorized page URL for XSS when ready.");
         }
         if (COMMIT_SCAN.matcher(normalized).matches()) {
             String target = urls.size() == 1 ? " The target you supplied is " + urls.get(0) + "." : "";
@@ -111,6 +128,14 @@ final class ChatIntentParser {
         }
         if (normalized.matches(".*\\b(?:which|what|current)\\b.*\\b(?:workspace|project)\\b.*")) {
             return Simple.CURRENT_WORKSPACE;
+        }
+        boolean active = ACTIVE_VERB.matcher(normalized).find();
+        boolean xss = XSS.matcher(normalized).find();
+        // A direct scan request can ask for payloads or a report afterward in the same turn.
+        // A readback request that mentions a previous scan keeps its readback intent.
+        if (active && xss && urls.size() == 1
+                && firstMatch(DIRECT_SCAN_ACTION, normalized) < firstMatch(READBACK_VERB, normalized)) {
+            return scanIntent(urls.get(0), normalized);
         }
         if (normalized.matches(".*\\b(?:show|display|list|what|which)\\b.*\\bpayloads?\\b.*")
                 || normalized.matches(".*\\b(?:payloads?)\\b.*\\b(?:used|sent|executed|worked)\\b.*")) {
@@ -167,21 +192,13 @@ final class ChatIntentParser {
             return validPageUrl(url) ? new SignIn(url)
                     : new Unknown("Enter a complete http(s) sign-in URL without embedded credentials.");
         }
-        boolean active = ACTIVE_VERB.matcher(normalized).find();
-        boolean xss = XSS.matcher(normalized).find();
         if (active && xss) {
             if (urls.size() != 1) {
                 return new Unknown(urls.isEmpty()
                         ? "Give me one complete http(s) page URL to test for XSS."
                         : "Give me one authorized starting-page URL at a time.");
             }
-            String url = urls.get(0);
-            if (!validPageUrl(url)) {
-                return new Unknown("Enter a complete http(s) page URL without embedded credentials.");
-            }
-            boolean includeLimits = normalized.matches(".*\\b(?:unknowns?|unsupported)\\b.*")
-                    && normalized.matches(".*\\b(?:report|result|fields)\\b.*");
-            return new Scan(url, "xss", includeLimits);
+            return scanIntent(urls.get(0), normalized);
         }
         if (active && !urls.isEmpty()) {
             return new Unknown("Tell me which supported bug type to test. For now, try: test URL for XSS.");
@@ -190,6 +207,20 @@ final class ChatIntentParser {
             return new Unknown("Say test followed by the page URL and for XSS when you want active testing.");
         }
         return new Unknown("I did not understand that. Type help for examples.");
+    }
+
+    private static int firstMatch(Pattern pattern, String value) {
+        Matcher match = pattern.matcher(value);
+        return match.find() ? match.start() : Integer.MAX_VALUE;
+    }
+
+    private static Intent scanIntent(String url, String normalized) {
+        if (!validPageUrl(url)) {
+            return new Unknown("Enter a complete http(s) page URL without embedded credentials.");
+        }
+        boolean includeLimits = normalized.matches(".*\\b(?:unknowns?|unsupported)\\b.*")
+                && normalized.matches(".*\\b(?:report|result|fields)\\b.*");
+        return new Scan(url, "xss", includeLimits);
     }
 
     private static List<String> urls(String line) {

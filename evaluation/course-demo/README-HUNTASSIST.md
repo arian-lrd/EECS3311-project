@@ -8,7 +8,12 @@ self-check, not an official hosted KUMA run.
 
 ## Build and local check
 
-From the repository root, build HuntAssist with JDK 21:
+From the repository root, build HuntAssist with JDK 21. The four prompts below
+were written by Codex for an earlier protocol check; they are not the
+student-written local questions and expected answers required by the Stage 3
+handout. The student's later two-Input check, its exact wording, observed
+results, and limits are in the [local verification record](../../docs/stage-3/local-verification.md).
+The earlier Codex-written example command was:
 
 ```sh
 mvn clean verify

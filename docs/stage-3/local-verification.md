@@ -29,7 +29,7 @@ docker run --rm -e PREFLIGHT_MOCK_MODEL=1 \
 
 It reported **execution PASS, two Inputs in one Java session**, returning `391` then `782` using the previous result. Each step had two trace spans including one model observation and no tool observation. The example reported trace allowlist/missing-tool notes. This verifies the template environment; it is not a HuntAssist agent assessment.
 
-## HuntAssist original-image preflight
+## HuntAssist original-image preflight (Codex-written prompts)
 
 The actual HuntAssist JAR and synthetic lab were used with the optional host Ollama connection enabled:
 
@@ -46,9 +46,48 @@ The preflight reported **execution PASS for four Inputs in one Java session**. T
 
 The JSON-line answers alone do not establish model use. A separate focused, credit-free check of **the same original image and JAR** confirmed actual bytes passed through the container-to-host Ollama proxy. Its saved H2 plan had status `MODEL_PARTIAL`, one `MODEL_COMPILED` probe, a rejected-recipe note, and no `BUILT_IN_FALLBACK` probe. The bundled-lab scan completed with one browser execution witness. This is a focused local check only; it does not prove model use or quality for any hosted Case. The raw local H2 file (`evaluation/course-demo/results/model-check-final.mv.db`) and proxy log (`model-proxy-check-final.log`) are ignored and are not published here. The Java adapter returned `telemetry_export_ok: false`; the submitted preflight steps retained **zero OTLP spans**, so model requests and browser/tool calls cannot be independently reconstructed from KUMA trace evidence. The browser witness is supported by the application result and synthetic local scan evidence, with that capture limit kept explicit.
 
+## Student-written local questions and observed results
+
+The student supplied both requests and described the expected behavior before the paired two-Input runs. Their wording and spelling are retained below. The expectations express the intended product, including abilities beyond this synthetic evaluation; they were not revised to fit the observed output. These are local checks, not additional official KUMA Cases.
+
+**Question 1 (student's exact final request):**
+
+> I want  you hunt for reflected, stored, and DOM-based XSS on `http://127.0.0.1:8787/auto`, checking the URL parameters, forms, and JavaScript inputs you can reach? Use the available techniques and past findings, then show me each confirmed bug’s location and working payload, and tell me what you could not test. even you dont find a full vulnerability but fiind somethign interesting, report it to me
+
+**Expected answer 1 (student's earlier wording):**
+
+> I'd want it to use my gathered knowledge and methodolgy and find bugs, and useprevious knowledge of other bugs we've found to refine it. I'd expect to return me full working payloads and lcation of the bug in the page.
+
+**Question 2 (student's exact follow-up in the same conversation):**
+
+> show me the location of the sync for the bug you found. give me your payload you used, and how to reproduce it with burpsuite
+
+**Expected answer 2 (student's earlier description of the follow-up):**
+
+> if it found an interesting lead, i'd ask it to either report back exact location of the bugs and payloads and how to reproduce, or if it was successful I'd ask it to tie the payloads and processes for the bugs it found to previous technqiues and makes sure to learn from this experience to update itself for future testing
+
+The local Docker command used a private environment file containing these two questions as the JSON list `PREFLIGHT_INPUTS`. Because the expected answers are the student's prose, `PREFLIGHT_EXPECTED` was not used; preflight execution and behavior were assessed separately against the saved replies:
+
+~~~sh
+docker run --rm --env-file /private/tmp/huntassist-stage3-student-two.env \
+  -e HUNTASSIST_EVAL_USE_OLLAMA=1 -e HUNTASSIST_OLLAMA_MODEL=qwen3:4b \
+  --mount type=volume,source=huntassist-stage3-student-two,target=/results \
+  huntassist-kuma:course python preflight.py
+~~~
+
+| Build and check | Protocol result | Actual answer and assessment |
+| --- | --- | --- |
+| Published post-ten JAR `34276e95…`, original student Question 1 | Docker preflight execution PASS, one Input; local run `run_722798295b0b4f8eaea6a057458191d0` | Returned “I do not run shell commands or code. Ask me to test one complete page URL for XSS.” No scan started. The student's Markdown backticks around the lab URL triggered the command guard, so this failed the requested behavior. |
+| Initial parser repair JAR `d22b9df…`, image `cbee212282ad`, both exact student Inputs | Model-enabled Docker preflight execution PASS, two Inputs in one Java session; local run `run_e95e9b7eea0d47069e8fbe564e3298ef`; zero retained OTLP spans | Scan `07130adf-612f-4d0d-8bb6-092c2b80f263` completed: one `q` query input at `/reflect` discovered and tested, one reflection, one browser execution witness. The follow-up named that same scan, `QUERY q` and `HTML_TEXT`, and returned a run-specific payload with plan/run IDs. It gave no Burp Suite reproduction steps. |
+| Final parser safety repair JAR `7a2a3cdc…`, both exact student Inputs | Java 21 `--eval-session`, two JSON-line Inputs in one process, exit 0; `telemetry_export_ok: false` | Scan `29d13047-6865-48e6-9bce-0659fed06ca2` completed with the same one-input, one-reflection, one-witness result. The follow-up referred to that scan and returned a run-specific payload, route `/reflect`, `QUERY q`, and `HTML_TEXT`. It did not provide Burp Suite reproduction steps. |
+
+The final JAR's full SHA-256 is `7a2a3cdc0917b93138c3563542a5167aae7c97431e6fdd86aba380360a5950ed`. Its Java 21 standard suite reported 206 tests: 179 executed and passed, 27 browser-gated skips, zero failures or errors. The final direct run configured local `qwen3:4b` and launched host Chrome outside the process sandbox. The completed intermediate Docker preflight used model-enabled configuration but retained no model/tool spans; neither result independently proves which model recipe ran. The final JAR was not rebuilt into a Docker image: Colima's disk became full and read-only before that build completed. The final runtime result is therefore a direct Java evaluation-session check, not a final-image Docker preflight.
+
+These answers partially met the student's expectations: they identified a tested query location and a browser execution witness, and the follow-up printed the exact canary value linked to that witness. The first answer did not print the payload; neither answer supplied Burp Suite reproduction steps or an exact JavaScript sink location. This `/auto` fixture has one GET input, so its success does not establish stored XSS, DOM-sink, or all-location coverage. Each evaluation session starts with synthetic XSS memory and no earlier bug findings; it cannot check the student's private Notion methodology, refinement from past bugs, or automatic learning. The raw student-check payload and submissions remain only in private local results under `/private/tmp/huntassist-stage3-student-after` and `/private/tmp/huntassist-stage3-final-direct-unsandboxed.jsonl`; they are omitted from this public record. The ten hosted Judge `issue` outcomes remain unchanged.
+
 ## Focused local replays after hosted findings
 
-The fixed JAR/image above were exercised with `PREFLIGHT_INPUTS` set to the **exact original generated Input text** from completed Cases 01–03 and from the interrupted attempt's first Input. Each run used the same model-enabled `docker run … huntassist-kuma:course python preflight.py` command shown above, with a separate results volume. These are credit-free local checks, not hosted Cases or new Judge decisions. Their raw `.kuma` submissions and replay logs remain local/ignored.
+The fixed JAR/image above were exercised with `PREFLIGHT_INPUTS` set to the **exact original generated Input text** from completed Cases 01–03 and from the interrupted attempt's first Input. Each run used the model-enabled `docker run … huntassist-kuma:course python preflight.py` command structure from the original-image check, with a separate results volume. These are credit-free local checks, not hosted Cases or new Judge decisions. Their raw `.kuma` submissions and replay logs remain local/ignored.
 
 | Input set | Protocol result | Observable behavior on fixed build |
 | --- | --- | --- |

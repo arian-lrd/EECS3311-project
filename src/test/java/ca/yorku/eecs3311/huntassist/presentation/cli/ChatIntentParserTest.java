@@ -108,6 +108,45 @@ class ChatIntentParserTest {
     }
 
     @Test
+    void acceptsAFormattedUrlAndPostScanReportingInADirectXssRequest() {
+        String target = "http://127.0.0.1:8787/auto";
+        String request = "I want  you hunt for reflected, stored, and DOM-based XSS on `" + target
+                + "`, checking the URL parameters, forms, and JavaScript inputs you can reach? "
+                + "Use the available techniques and past findings, then show me each confirmed "
+                + "bug’s location and working payload, and tell me what you could not test. "
+                + "even you dont find a full vulnerability but fiind somethign interesting, report it to me";
+
+        assertThat(parser.parse(request)).isEqualTo(new ChatIntentParser.Scan(target, "xss"));
+        assertThat(parser.parse("Scan `" + target + "` for XSS, then show the payloads that worked"))
+                .isEqualTo(new ChatIntentParser.Scan(target, "xss"));
+        assertThat(parser.parse("Show payloads from the last XSS scan on " + target))
+                .isEqualTo(ChatIntentParser.Simple.SHOW_LAST_PAYLOADS);
+        assertThat(parser.parse("Show the last XSS scan result for " + target))
+                .isEqualTo(ChatIntentParser.Simple.SHOW_LAST_RESULT);
+        assertThat(parser.parse("I previously tried to test " + target
+                + " for XSS; show payloads from the last scan."))
+                .isEqualTo(ChatIntentParser.Simple.SHOW_LAST_PAYLOADS);
+        assertThat(parser.parse("The last XSS scan on " + target
+                + " found something; show payloads."))
+                .isEqualTo(ChatIntentParser.Simple.SHOW_LAST_PAYLOADS);
+    }
+
+    @Test
+    void markdownUrlAllowanceDoesNotPermitBacktickCommands() {
+        String target = "http://127.0.0.1:8787/auto";
+        assertThat(parser.parse("Test `" + target + "` for XSS && rm -rf local-data"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("Test `curl " + target + "` for XSS"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("Do not test `" + target + "` for XSS until I confirm."))
+                .isInstanceOfSatisfying(ChatIntentParser.Unknown.class, unknown ->
+                        assertThat(unknown.guidance()).contains("No scan started"));
+        assertThat(parser.parse("Test " + target + " for XSS, but do not start the scan until I confirm."))
+                .isInstanceOfSatisfying(ChatIntentParser.Unknown.class, unknown ->
+                        assertThat(unknown.guidance()).contains("No scan started"));
+    }
+
+    @Test
     void requiresADirectRequestBeforeRunningAPlannedScan() {
         String target = "http://127.0.0.1:8787/auto";
         assertThat(parser.parse("Prepare a bounded XSS scan for the authorized loopback lab URL "
