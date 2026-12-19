@@ -121,7 +121,9 @@ final class ChatSession {
         } else if (intent == ChatIntentParser.Simple.CURRENT_WORKSPACE) {
             currentWorkspace();
         } else if (intent == ChatIntentParser.Simple.SHOW_LAST_RESULT) {
-            showLastResult();
+            showLastResult(false);
+        } else if (intent == ChatIntentParser.Simple.SHOW_LAST_RESULT_WITH_LIMITS) {
+            showLastResult(true);
         } else if (intent == ChatIntentParser.Simple.REPORT_LAST_RESULT) {
             reportLastResult();
         } else if (intent == ChatIntentParser.Simple.SHOW_LAST_PAYLOADS) {
@@ -335,13 +337,27 @@ final class ChatSession {
         throw AppException.invalid("Choose one with: use workspace NAME");
     }
 
-    private void showLastResult() {
+    private void showLastResult(boolean includeLimits) {
         XssAutoScanService.Scan result = latestScan();
         if (result == null) {
             out.println("This workspace has no automatic XSS scan results yet.");
             return;
         }
         printScan(result);
+        if (includeLimits) printResultLimits(result);
+    }
+
+    private void printResultLimits(XssAutoScanService.Scan result) {
+        long gaps = result.attempts().stream().filter(ChatSession::isCoverageGap).count();
+        out.println("Unknowns: " + gaps + " recorded input attempt(s) were skipped, unsupported, or incomplete; "
+                + result.omittedCandidates() + " discovery candidate(s) were omitted. Inputs beyond this bounded "
+                + "crawl were not assessed, and lack of a witness does not establish safety.");
+        if (!result.status().equals("COMPLETED")) {
+            out.println("Unknowns: the saved scan status is " + safe(result.status())
+                    + "; remaining browser checks may be incomplete.");
+        }
+        out.println("Unsupported fields: this scan did not verify remediation, assemble a standalone "
+                + "reproduction package, or measure sandbox residue and cleanup.");
     }
 
     private void reportLastResult() {

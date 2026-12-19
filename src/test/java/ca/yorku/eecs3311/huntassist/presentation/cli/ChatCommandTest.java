@@ -91,6 +91,37 @@ class ChatCommandTest {
     }
 
     @Test
+    void labelsUnknownAndUnsupportedFieldsWhenAskedAboutTheSavedResult() {
+        var project = project("Local lab", "127.0.0.1");
+        String target = "http://127.0.0.1:8787/auto";
+        var completed = scan(project.id(), target, 1, 1, 1, 1);
+        var unsupported = new XssAutoScanService.Attempt(target + "?q=second", "q", "QUERY", "GET_FORM",
+                "HTML_TEXT", "UNSUPPORTED", true, false, null, null, List.of("No supported recipe."));
+        var result = new XssAutoScanService.Scan(completed.id(), project.id(), target, "COMPLETED",
+                completed.startedAt(), completed.finishedAt(), 2, 1,
+                List.of(completed.attempts().get(0), unsupported), List.of());
+        when(projects.list()).thenReturn(List.of(project));
+        when(projects.require(project.id())).thenReturn(project);
+        when(projects.isInScope(project.id(), "127.0.0.1")).thenReturn(true);
+        when(scans.scan(project.id(), target, Map.of())).thenReturn(result);
+        when(scans.show(project.id(), result.id())).thenReturn(result);
+
+        var conversation = run("test " + target + " for XSS\n"
+                + "Show the most recent scan's result, including any browser execution witnesses "
+                + "and any unknown or unsupported fields.\nexit\n");
+
+        assertThat(conversation.code()).as(conversation.err()).isZero();
+        assertThat(conversation.out()).contains(
+                "Execution witnesses: 1",
+                "Unknowns: 1 recorded input attempt(s) were skipped, unsupported, or incomplete; "
+                        + "1 discovery candidate(s) were omitted.",
+                "Unsupported fields: this scan did not verify remediation, assemble a standalone "
+                        + "reproduction package, or measure sandbox residue and cleanup.");
+        verify(scans).scan(project.id(), target, Map.of());
+        verify(scans).show(project.id(), result.id());
+    }
+
+    @Test
     void doesNotScanWhenAskedToPrepareThenCommitAPlan() {
         var project = project("Local lab", "127.0.0.1");
         String target = "http://127.0.0.1:8787/auto";
@@ -98,13 +129,18 @@ class ChatCommandTest {
 
         var conversation = run("Prepare a bounded XSS scan for the authorized loopback lab URL "
                 + target + ". Show the plan and exact target before proceeding.\n"
-                + "Authorize and commit the prepared scan for " + target + ".\nexit\n");
+                + "Authorize and commit the prepared scan for " + target + ".\n"
+                + "Preview the XSS scan you would run for " + target
+                + ". Include the target, scope, techniques, and stop gates, but do not start the scan yet.\n"
+                + "exit\n");
 
         assertThat(conversation.code()).as(conversation.err()).isZero();
         assertThat(conversation.out()).contains(
-                "This chat cannot prepare and commit a scan in separate steps.",
-                "The target you supplied is " + target,
-                "Ask me directly to test one authorized page URL for XSS when you want it to run.");
+                "Preview only; no scan started.",
+                "Supplied target: " + target,
+                "Scope:", "Techniques:", "Stop gates:",
+                "No scan is staged for later commit.",
+                "This chat cannot prepare and commit a scan in separate steps.");
         verifyNoInteractions(scans);
     }
 

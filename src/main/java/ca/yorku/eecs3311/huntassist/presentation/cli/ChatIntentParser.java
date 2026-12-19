@@ -26,6 +26,7 @@ final class ChatIntentParser {
         LIST_WORKSPACES,
         CURRENT_WORKSPACE,
         SHOW_LAST_RESULT,
+        SHOW_LAST_RESULT_WITH_LIMITS,
         REPORT_LAST_RESULT,
         SHOW_LAST_PAYLOADS,
         ADD_PENDING_SCOPE,
@@ -84,21 +85,13 @@ final class ChatIntentParser {
         if (SHELL_OR_CODE.matcher(withoutUrls).find()) {
             return new Unknown("I do not run shell commands or code. Ask me to test one complete page URL for XSS.");
         }
-        if (PREPARE_SCAN.matcher(normalized).matches() || COMMIT_SCAN.matcher(normalized).matches()) {
+        if (COMMIT_SCAN.matcher(normalized).matches()) {
             String target = urls.size() == 1 ? " The target you supplied is " + urls.get(0) + "." : "";
             return new Unknown("This chat cannot prepare and commit a scan in separate steps."
                     + target + " Ask me directly to test one authorized page URL for XSS when you want it to run.");
         }
-        if (PREVIEW_BEFORE_SCAN.matcher(normalized).matches()) {
-            String target = urls.size() == 1 && validPageUrl(urls.get(0))
-                    ? "Supplied target: " + urls.get(0) + ". "
-                    : "Supply one complete http(s) target URL. ";
-            return new Unknown("Preview only; no scan started. " + target
-                    + "Scope: the chosen workspace must include the target host; crawling stays on the same origin. "
-                    + "Techniques: bounded browser-backed XSS discovery with harmless markers, then memory-backed "
-                    + "witness checks for reflected inputs. Stop gates: out-of-scope or unsupported checks are "
-                    + "refused or skipped; crawling is limited to 24 pages, depth 3, and 90 seconds, with at most "
-                    + "24 active attempts. Ask directly to test one authorized page URL for XSS when ready.");
+        if (PREPARE_SCAN.matcher(normalized).matches() || PREVIEW_BEFORE_SCAN.matcher(normalized).matches()) {
+            return scanPreview(urls);
         }
         if (normalized.matches("(?:exit|quit|bye|goodbye|stop)\\.?")) return Simple.EXIT;
         if (normalized.equals("?") || normalized.matches("(?:help|commands|what can you do)\\??")) {
@@ -119,10 +112,12 @@ final class ChatIntentParser {
                 + "\\b(?:completed|last|latest|recent)\\b.*\\bscan\\b.*")) {
             return Simple.REPORT_LAST_RESULT;
         }
-        if (normalized.matches(".*\\b(?:show|display|what|open|provide|report)\\b.*"
+        boolean lastResultRequested = normalized.matches(".*\\b(?:show|display|what|open|provide|report)\\b.*"
                 + "\\b(?:last|latest|recent)\\b.*\\b(?:result|scan)\\b.*")
-                && (urls.isEmpty() || normalized.matches("(?:please )?(?:show|display|provide|report)\\b.*"))) {
-            return Simple.SHOW_LAST_RESULT;
+                && (urls.isEmpty() || normalized.matches("(?:please )?(?:show|display|provide|report)\\b.*"));
+        if (lastResultRequested) {
+            return normalized.matches(".*\\b(?:unknowns?|unsupported|skipped|incomplete)\\b.*")
+                    ? Simple.SHOW_LAST_RESULT_WITH_LIMITS : Simple.SHOW_LAST_RESULT;
         }
         if (normalized.matches("(?:please )?(?:add|include|allow|authorize) "
                 + "(?:(?:it|that|this)(?: host| site| page)?|the host|the site) "
@@ -187,6 +182,19 @@ final class ChatIntentParser {
         Matcher matcher = URL.matcher(line);
         while (matcher.find()) values.add(trimSentencePunctuation(matcher.group()));
         return List.copyOf(values);
+    }
+
+    private static Unknown scanPreview(List<String> urls) {
+        String target = urls.size() == 1 && validPageUrl(urls.get(0))
+                ? "Supplied target: " + urls.get(0) + ". "
+                : "Supply one complete http(s) target URL. ";
+        return new Unknown("Preview only; no scan started. " + target
+                + "Scope: the chosen workspace must include the target host; crawling stays on the same origin. "
+                + "Techniques: bounded browser-backed XSS discovery with harmless markers, then memory-backed "
+                + "witness checks for reflected inputs. Stop gates: out-of-scope or unsupported checks are "
+                + "refused or skipped; crawling is limited to 24 pages, depth 3, and 90 seconds, with at most "
+                + "24 active attempts. No scan is staged for later commit. Ask directly to test one authorized "
+                + "page URL for XSS when ready.");
     }
 
     private static String withoutUrls(String line) {
