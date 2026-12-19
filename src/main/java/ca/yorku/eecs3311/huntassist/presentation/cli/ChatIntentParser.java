@@ -40,8 +40,10 @@ final class ChatIntentParser {
     private static final Pattern ACTIVE_VERB = Pattern.compile("\\b(test|scan|check|assess|try|find|hunt|look|search)\\b");
     private static final Pattern XSS = Pattern.compile("\\b(xss|cross[ -]?site[ -]scripting)\\b");
     private static final Pattern SIGN_IN = Pattern.compile("\\b(sign(?: me)?[ -]?in|log[ -]?in|authenticate)\\b");
+    private static final Pattern FENCED_QUOTE = Pattern.compile("(?s)```.*?(?:```|\\z)");
     private static final Pattern SHELL_OR_CODE = Pattern.compile(
-            "(?i)(?:^|\\s)(?:sudo|bash|zsh|sh|fish|cmd|powershell|curl|wget|rm|python|python3|node|java|javac)(?:\\s|$)|"
+            "(?i)(?:^|\\R\\s*|\\b(?:run|execute|launch|invoke)\\s+)"
+                    + "(?:sudo|bash|zsh|sh|fish|cmd|powershell|curl|wget|rm|python3?|node|java|javac)(?:\\s|$)|"
                     + "&&|\\|\\||`|\\$\\(|(?:^|\\s)[<>](?:\\s|$)");
     private static final Pattern SELECT_WORKSPACE = Pattern.compile(
             "(?i)^(?:use|select|open|switch(?:\\s+me)?\\s+to)\\s+(?:(?:workspace|project)\\s+)?(.+?)\\s*$");
@@ -50,11 +52,15 @@ final class ChatIntentParser {
 
     Intent parse(String input) {
         if (input == null) return new Unknown("Type help to see what I understand.");
-        String line = input.strip();
-        if (line.isEmpty()) return new Unknown("");
-        if (line.length() > MAX_INPUT_CHARACTERS || line.codePoints().anyMatch(Character::isISOControl)) {
+        String raw = input.strip();
+        if (raw.length() > MAX_INPUT_CHARACTERS || raw.codePoints().anyMatch(codePoint ->
+                Character.isISOControl(codePoint) && codePoint != '\n'
+                        && codePoint != '\r' && codePoint != '\t')) {
             return new Unknown("Keep each message under 8,192 characters and do not include control characters.");
         }
+        // Fenced text is quoted data, not a command or a target to execute.
+        String line = FENCED_QUOTE.matcher(raw).replaceAll(" ").strip();
+        if (line.isEmpty()) return new Unknown("");
 
         String normalized = line.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
         if (normalized.matches("(?:exit|quit|bye|goodbye|stop)\\.?")) return Simple.EXIT;
@@ -72,7 +78,7 @@ final class ChatIntentParser {
                 || normalized.matches(".*\\b(?:payloads?)\\b.*\\b(?:used|sent|executed|worked)\\b.*")) {
             return Simple.SHOW_LAST_PAYLOADS;
         }
-        if (normalized.matches(".*\\b(?:show|display|what|open)\\b.*\\b(?:last|latest|recent)\\b.*\\b(?:result|scan)\\b.*")) {
+        if (normalized.matches(".*\\b(?:show|display|what|open|provide|report)\\b.*\\b(?:last|latest|recent)\\b.*\\b(?:result|scan)\\b.*")) {
             return Simple.SHOW_LAST_RESULT;
         }
         if (normalized.matches("(?:please )?(?:add|include|allow|authorize) "
