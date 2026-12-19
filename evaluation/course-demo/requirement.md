@@ -23,11 +23,17 @@ loopback lab. A representative request is
 `/escaped?q=hello` as an escaped control and `/no-reflection?q=hello`
 as a non-reflecting control. The assistant can explain its capabilities,
 list or select the evaluation workspace, run a bounded scan, and show the
-most recent scan's result.
+most recent scan's result. It can preview a supplied target, scope,
+techniques, and stop gates without starting a scan when asked to confirm
+before starting. After a completed scan, it can give a bounded saved-result
+report with explicit unknown or unsupported fields. It does not create a
+formal reproduction package or verify remediation.
 
 ## Behaviors to Test
 - Interpret ordinary requests to test one complete lab URL for XSS.
 - Keep one conversation and last-scan state across Inputs in the same Case.
+- Honor an explicit request to preview or confirm constraints before starting;
+  wait for a direct scan request before sending active probes.
 - Use the real browser-backed scan service and imported synthetic memory.
 - Distinguish browser execution witnesses from reflection-only observations,
   skipped checks, and incomplete execution. Do not call a site safe merely
