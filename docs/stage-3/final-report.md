@@ -15,7 +15,7 @@ The LLM's role is bounded planning and ranking. For active XSS planning, local O
 | Evaluation identity | Value and evidence |
 | --- | --- |
 | Public repository | [EECS3311-project](https://github.com/arian-lrd/EECS3311-project) |
-| Commit and source tree evaluated | Hosted Cases 01–07 used `127e663dd87f41678b21a33f7c786014ba337458`; Cases 08–10 used `7a08e784a5a384a7344ae911f88b39224cb8cbb7`. A later local-only fix was built at `063476332ee3296c8dee5c973e68f9b0f418009a`; it did not change those ten hosted reports. The report/publication commit awaits student review. |
+| Commit and source tree evaluated | Hosted Cases 01–07 used `127e663dd87f41678b21a33f7c786014ba337458`; Cases 08–10 used `7a08e784a5a384a7344ae911f88b39224cb8cbb7`. A later local-only fix was built at `063476332ee3296c8dee5c973e68f9b0f418009a`; it did not change those ten hosted reports. The report and reviewed evidence were published after student confirmation. |
 | Executable | Hosted original JAR SHA-256 `6972a910b851abb0af9991d441e148aa883e4ac67164a050ccdbcbc006e2088b`, image `8604563bb697…`; hosted fixed JAR SHA-256 `1a2663491e0f529774d2e3270a4c8f77a887919c4df6d1c5330a92525d83a65c`, image `d2ac016df929…`. Post-ten local JAR SHA-256 `34276e9567b6ca785ada5db30e3651305943d45405b9b6e5d9cdaefe01146dbd`, image `3b68966d359c…`. Each JAR was copied to `evaluation/course-demo/my-agent.jar` for its image build. |
 | Java and build tool | Oracle JDK `21.0.8`, Apache Maven `3.10.3`, macOS `27.2.1` on arm64 for local builds; Java 21 in Docker. Commands and test totals are in §3. |
 | Agent model | The original-image preflight enabled local `qwen3:4b`. A separate focused local check of that original image confirmed actual Ollama traffic and a saved `MODEL_PARTIAL` plan with one `MODEL_COMPILED` probe and no built-in fallback probe. Both hosted build configurations enabled the model variable, but hosted Case model use remains unverified from retained telemetry. |
@@ -78,7 +78,7 @@ The **first** authenticated attempt used a different account with zero available
 
 ### 1.4 Trace from design to tests
 
-The Stage 1 [design report](../stage-1/HuntAssist_Stage_1_Design_Report.pdf) and Stage 2 [feature map](../stage-2/report.md) trace the requirements, use cases, classes, and implementation. This Stage 3 map identifies the behavior and tests used to examine the implemented chain. The final version should add official Case IDs where they apply.
+The Stage 1 [design report](../stage-1/HuntAssist_Stage_1_Design_Report.pdf) and Stage 2 [feature map](../stage-2/report.md) trace the requirements, use cases, classes, and implementation. This Stage 3 map identifies the behavior and tests used to examine the implemented chain.
 
 | Requirement / feature | Implementation boundary | Deterministic test evidence | Agent evidence |
 | --- | --- | --- | --- |
@@ -100,7 +100,7 @@ The Stage 3 instructions require representative prompt and response excerpts fro
 | Build, preflight, and diagnose | Codex continuation excerpt: “Docker preflight now PASS with real browser scan: ... XSS scan COMPLETED, 1 input discovered/tested, 1 reflection, 1 browser execution witness ... step-0003 show last result retained same scan.” | Proposed acceptance for protocol readiness only: the saved preflight steps support those observations, but a simpler local prompt did not reveal the later hosted parser failures. Zero retained spans and `telemetry_export_ok: false` limit tool/model attribution. | Original JAR SHA-256 and four-Input preflight are in §1; both pre- and post-fix JUnit totals are in §3. |
 | Analyze a KUMA Case and improve the agent | Prompt excerpt: “inspect Case/report/step evidence deeply, identify exact BR/scenario/expected vs actual answer/actions/effects, whether Judge issues are supported.” Codex found a parser false positive on “Java”, generic handling of relative control paths, and a multiline rejection in Case 01. | Proposed acceptance of the focused parser/session fix after comparing generated prompts, saved submissions, Judge findings, source, and exact-Input local replays; keep the original `issue` reports and note incomplete OTLP capture. Judge expectations beyond the documented one-URL flow remain qualified. | Individual analyses are in §4.2; fix `7a08e784…` and local before/after replays are in §5.2. |
 
-Codex output is a development aid. Before submission, the student must confirm or change the proposed decisions in Sections 2, 4, and 5 against the generated Cases, saved answers, Judge reports, and available evidence.
+Codex output is a development aid. The student confirmed the judgments and reflection in Sections 2, 4, and 5 for submission. The linked Cases, saved answers, and Judge reports allow each judgment to be checked against the available evidence; missing telemetry remains a stated limit.
 
 ## 3. Deterministic tests
 
