@@ -3,6 +3,7 @@ package ca.yorku.eecs3311.huntassist;
 import ca.yorku.eecs3311.huntassist.adapter.persistence.ProjectStoreLock;
 import ca.yorku.eecs3311.huntassist.application.AppException;
 import ca.yorku.eecs3311.huntassist.presentation.cli.HuntAssistCommand;
+import ca.yorku.eecs3311.huntassist.presentation.cli.EvalSession;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -10,12 +11,22 @@ import org.springframework.boot.web.server.PortInUseException;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import java.io.PrintWriter;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.function.Function;
 
 @SpringBootApplication
 public class HuntAssistLauncher {
     public static void main(String[] args) {
+        if (args.length == 1 && args[0].equals("--eval-session")) {
+            int code = EvalSession.run(new HuntAssistLauncher(),
+                    new InputStreamReader(System.in, StandardCharsets.UTF_8),
+                    new PrintWriter(System.out, true, StandardCharsets.UTF_8),
+                    new PrintWriter(System.err, true, StandardCharsets.UTF_8));
+            if (code != 0) System.exit(code);
+            return;
+        }
         String[] effectiveArgs = defaultToChat(args);
         int code = HuntAssistCommand.run(new HuntAssistLauncher(), new PrintWriter(System.out, true),
                 new PrintWriter(System.err, true), effectiveArgs);

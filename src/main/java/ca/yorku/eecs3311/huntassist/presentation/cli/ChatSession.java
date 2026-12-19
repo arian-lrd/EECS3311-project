@@ -71,16 +71,22 @@ final class ChatSession {
                 out.flush();
                 return 0;
             }
-            if (line.isBlank()) continue;
-            ChatIntentParser.Intent intent = parser.parse(line);
-            try {
-                if (handle(intent)) return 0;
-            } catch (AppException failure) {
-                out.println("I could not do that: " + safe(failure.getMessage()));
-                out.flush();
-            }
+            if (processOneInput(line)) return 0;
         }
         return 130;
+    }
+
+    /** Process one turn while retaining this conversation's workspace and last result. */
+    boolean processOneInput(String line) {
+        if (line == null || line.isBlank()) return false;
+        ChatIntentParser.Intent intent = parser.parse(line);
+        try {
+            return handle(intent);
+        } catch (AppException failure) {
+            out.println("I could not do that: " + safe(failure.getMessage()));
+            out.flush();
+            return false;
+        }
     }
 
     private void greet() {
