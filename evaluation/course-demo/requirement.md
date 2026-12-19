@@ -27,7 +27,9 @@ most recent scan's result. It can preview a supplied target, scope,
 techniques, and stop gates without starting a scan when asked to confirm
 before starting. After a completed scan, it can give a bounded saved-result
 report with explicit unknown or unsupported fields. It does not create a
-formal reproduction package or verify remediation.
+formal reproduction package or verify remediation. It can assess a saved
+execution witness within the tested context, but cannot rate impact-based
+severity or claim that evidence was exported and temporary artifacts cleaned.
 
 ## Behaviors to Test
 - Interpret ordinary requests to test one complete lab URL for XSS.
