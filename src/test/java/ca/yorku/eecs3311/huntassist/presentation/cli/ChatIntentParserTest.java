@@ -132,6 +132,38 @@ class ChatIntentParserTest {
     }
 
     @Test
+    void acceptsTheStudentsIdenticalMarkdownLinkAsOneTarget() {
+        String target = "http://127.0.0.1:8787/auto";
+        String request = "Can you test [" + target + "](" + target + ") for XSS using the relevant "
+                + "techniques in my saved memory, without me specifying which input to test? "
+                + "Explain which input you discover, where its value appears in the page, which "
+                + "memory-backed technique you use, and whether the browser actually executes "
+                + "the test. Include the evidence supporting your conclusion, stay within the "
+                + "authorized local scope, and clearly state any limitations or incomplete checks.";
+
+        assertThat(parser.parse(request)).isEqualTo(new ChatIntentParser.Scan(target, "xss"));
+        assertThat(parser.parse("Test [" + target + "](" + target + ") and "
+                + "[http://127.0.0.1:8787/escaped](http://127.0.0.1:8787/escaped) for XSS"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+    }
+
+    @Test
+    void refusesMarkdownLinksWithDifferentDestinationsAndKeepsScanGuards() {
+        String target = "http://127.0.0.1:8787/auto";
+        String linked = "[" + target + "](" + target + ")";
+        assertThat(parser.parse("Test [" + target + "](https://other.example/auto) for XSS"))
+                .isInstanceOfSatisfying(ChatIntentParser.Unknown.class, unknown ->
+                        assertThat(unknown.guidance()).contains("link text and destination differ"));
+        assertThat(parser.parse("Test [click here](" + target + ") for XSS"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("Test " + linked + " for XSS && rm -rf local-data"))
+                .isInstanceOf(ChatIntentParser.Unknown.class);
+        assertThat(parser.parse("Do not test " + linked + " for XSS until I confirm."))
+                .isInstanceOfSatisfying(ChatIntentParser.Unknown.class, unknown ->
+                        assertThat(unknown.guidance()).contains("No scan started"));
+    }
+
+    @Test
     void markdownUrlAllowanceDoesNotPermitBacktickCommands() {
         String target = "http://127.0.0.1:8787/auto";
         assertThat(parser.parse("Test `" + target + "` for XSS && rm -rf local-data"))

@@ -11,8 +11,11 @@ self-check, not an official hosted KUMA run.
 From the repository root, build HuntAssist with JDK 21. The four prompts below
 were written by Codex for an earlier protocol check; they are not the
 student-written local questions and expected answers required by the Stage 3
-handout. The student's later two-Input check, its exact wording, observed
-results, and limits are in the [local verification record](../../docs/stage-3/local-verification.md).
+handout. The later two-Input check used a student question adapted from a Codex
+draft; its wording, observed results, and limits are in the
+[local verification record](../../docs/stage-3/local-verification.md).
+That record also contains the separate independent student-written two-Input
+check, including its exact question, expected answers, failure, fix, and retest.
 The earlier Codex-written example command was:
 
 ```sh

@@ -48,6 +48,8 @@ final class ChatIntentParser {
     private static final Pattern FENCED_QUOTE = Pattern.compile("(?s)```.*?(?:```|\\z)");
     private static final Pattern INLINE_QUOTE = Pattern.compile("(?<![A-Za-z0-9])'[^'\\n]+'");
     private static final Pattern MARKDOWN_URL = Pattern.compile("(?i)(?<!`)`(https?://[^`\\s<>\\\"']+)`(?!`)");
+    private static final Pattern MARKDOWN_LINK = Pattern.compile(
+            "(?i)\\[([^\\]\\r\\n]+)\\]\\((https?://[^)\\s<>\\\"']+)\\)");
     private static final Pattern READBACK_VERB = Pattern.compile(
             "\\b(show|display|list|what|which|provide|report|write|generate|give)\\b");
     private static final Pattern DIRECT_SCAN_ACTION = Pattern.compile(
@@ -91,8 +93,6 @@ final class ChatIntentParser {
         // Fenced text is quoted data, not a command or a target to execute.
         String line = FENCED_QUOTE.matcher(raw).replaceAll(" ").strip();
         if (line.isEmpty()) return new Unknown("");
-        // A URL alone in a Markdown code span is still a target, not executable code.
-        line = MARKDOWN_URL.matcher(line).replaceAll("$1");
 
         String withoutInlineQuotes = INLINE_QUOTE.matcher(line).replaceAll(" ");
         String unquoted = withoutInlineQuotes.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
@@ -100,6 +100,12 @@ final class ChatIntentParser {
         String actionLine = unquoted.matches(".*\\b(?:show|display|provide|report)\\b.*"
                 + "\\b(?:last|latest|recent)\\b.*\\b(?:result|scan)\\b.*")
                 ? withoutInlineQuotes : line;
+        actionLine = matchingMarkdownTargets(actionLine);
+        if (actionLine == null) {
+            return new Unknown("Markdown link text and destination differ. Give me one complete page URL for XSS.");
+        }
+        // Markdown around a URL is formatting, not executable code or a second target.
+        actionLine = MARKDOWN_URL.matcher(actionLine).replaceAll("$1");
         String normalized = actionLine.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
         List<String> urls = urls(actionLine);
         String withoutUrls = withoutUrls(actionLine);
@@ -212,6 +218,19 @@ final class ChatIntentParser {
     private static int firstMatch(Pattern pattern, String value) {
         Matcher match = pattern.matcher(value);
         return match.find() ? match.start() : Integer.MAX_VALUE;
+    }
+
+    private static String matchingMarkdownTargets(String line) {
+        Matcher links = MARKDOWN_LINK.matcher(line);
+        StringBuffer result = new StringBuffer();
+        while (links.find()) {
+            String visible = links.group(1);
+            String destination = links.group(2);
+            if (!visible.equals(destination)) return null;
+            links.appendReplacement(result, Matcher.quoteReplacement(destination));
+        }
+        links.appendTail(result);
+        return result.toString();
     }
 
     private static Intent scanIntent(String url, String normalized) {
