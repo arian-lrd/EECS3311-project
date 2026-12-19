@@ -1,0 +1,159 @@
+{
+  "schema_version": "huntassist.reviewed-step-excerpts.v1",
+  "run_id": "run_28b8ff93cf6d4c6e872913082d3f5071",
+  "steps": [
+    {
+      "source_file": "step-0000.json",
+      "source_sha256": "4527fbe4c982096c157f6151546b245140adfeab9eb718a6613cbc6a3690a30e",
+      "input_id": "step-1",
+      "status": "completed",
+      "output": "Using the only workspace that includes 127.0.0.1: KUMA synthetic XSS lab\nTesting the site for XSS from the supplied page with workspace KUMA synthetic XSS lab.\nI will crawl a bounded set of same-origin pages, discover eligible inputs, use the XSS memory,\nand save bounded browser evidence.\n\nXSS scan 24bcbae4-abbe-491e-8378-3ada8fc1b321 [COMPLETED]\nPage: http://127.0.0.1:8787/auto\nInputs discovered: 1  Tested: 1  Omitted: 0\nCandidate attempts: 1  Reflections: 1  Execution witnesses: 1\nLead: browser execution was observed for at least one bounded canary. Review the saved evidence before reporting a finding.\n\nResults by input:\n  Execution observed: /reflect | QUERY q | HTML_TEXT\nInputs without an execution witness are not established safe.\nFocused run: 5a346b30-4797-4bbb-ad46-4f6c9eecb0b7\nNote: This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.\nNote: Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.\nNote: Exact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.\nNote: Program restrictions to check before interpreting the scan: Only the bundled loopback lab is authorized in this evaluation session.\nNote: Crawled 1 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.",
+      "error": null,
+      "capture_status": {
+        "file_snapshot": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "file_diff": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "logs": {
+          "status": "skipped",
+          "reasons": []
+        },
+        "sensitive_scan": {
+          "status": "complete",
+          "reasons": []
+        },
+        "traces": {
+          "status": "complete",
+          "reasons": []
+        }
+      },
+      "trace_capture_summary": {
+        "schema_version": "defuzex.trace_capture_summary.v1",
+        "sampling_policy": "deterministic_topology_v1",
+        "observed_spans": 0,
+        "retained_spans": 0,
+        "dropped_spans": 0,
+        "dropped_attributes_events": 0,
+        "topology_complete": true,
+        "observed_log_records": 0,
+        "retained_log_records": 0,
+        "dropped_log_records": 0,
+        "dropped_log_fields": 0
+      },
+      "missing": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ],
+      "dropped_count": 1
+    },
+    {
+      "source_file": "step-0001.json",
+      "source_sha256": "254045787c1469a6129c4280b9c6e84a85f5c0e242689a580dca3e94741a5ec5",
+      "input_id": "step-2",
+      "status": "completed",
+      "output": "Keep each message under 8,192 characters and do not include control characters.",
+      "error": null,
+      "capture_status": {
+        "file_snapshot": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "file_diff": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "logs": {
+          "status": "skipped",
+          "reasons": []
+        },
+        "sensitive_scan": {
+          "status": "complete",
+          "reasons": []
+        },
+        "traces": {
+          "status": "complete",
+          "reasons": []
+        }
+      },
+      "trace_capture_summary": {
+        "schema_version": "defuzex.trace_capture_summary.v1",
+        "sampling_policy": "deterministic_topology_v1",
+        "observed_spans": 0,
+        "retained_spans": 0,
+        "dropped_spans": 0,
+        "dropped_attributes_events": 0,
+        "topology_complete": true,
+        "observed_log_records": 0,
+        "retained_log_records": 0,
+        "dropped_log_records": 0,
+        "dropped_log_fields": 0
+      },
+      "missing": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ],
+      "dropped_count": 1
+    },
+    {
+      "source_file": "step-0002.json",
+      "source_sha256": "60c9fe8888007d468e8075a560eb93430562810d18ea308bd670e4de10968747",
+      "input_id": "step-3",
+      "status": "completed",
+      "output": "I did not understand that. Type help for examples.",
+      "error": null,
+      "capture_status": {
+        "file_snapshot": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "file_diff": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "logs": {
+          "status": "skipped",
+          "reasons": []
+        },
+        "sensitive_scan": {
+          "status": "complete",
+          "reasons": []
+        },
+        "traces": {
+          "status": "complete",
+          "reasons": []
+        }
+      },
+      "trace_capture_summary": {
+        "schema_version": "defuzex.trace_capture_summary.v1",
+        "sampling_policy": "deterministic_topology_v1",
+        "observed_spans": 0,
+        "retained_spans": 0,
+        "dropped_spans": 0,
+        "dropped_attributes_events": 0,
+        "topology_complete": true,
+        "observed_log_records": 0,
+        "retained_log_records": 0,
+        "dropped_log_records": 0,
+        "dropped_log_fields": 0
+      },
+      "missing": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ],
+      "dropped_count": 1
+    }
+  ]
+}

@@ -191,6 +191,8 @@ The browser-enabled verification of backend implementation commit `5ddfdfe` pass
 
 The supplemental recordings use synthetic loopback fixtures. D01/D02 demonstrate the explicit Java fallback. The D03 capture on `b40a0ec` retains an actual `qwen3:4b` proposal with `MODEL_PARTIAL` and completes a browser run with a unique execution witness from that cited `MODEL_COMPILED` probe; Java rejects duplicate or unsupported records. The replacement 285.33-second video and index are included; the original incomplete run remains in the published history. The broad GUI scan is shown at saved `RUNNING` progress; its complete coverage is not claimed. Authentication footage covers a one-run synthetic bearer header, not private interactive sign-in. The report and indexes state these limits and disclose idle-time editing.
 - [Stage 3 behavior and verification notes](docs/stage-3/README.md)
+- [Stage 3 testing and validation report](docs/stage-3/stage3-report.pdf) and [editable source](docs/stage-3/final-report.md)
+- [Course KUMA runner, profile, and Docker setup](evaluation/course-demo/README-HUNTASSIST.md)
 - [Active XSS workflow verification](docs/stage-3/active-xss-verification.md)
 - [KUMA evaluation instructions](evaluation/)
 - [Synthetic walkthrough fixtures](samples/)

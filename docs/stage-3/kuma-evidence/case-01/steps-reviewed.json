@@ -1,0 +1,159 @@
+{
+  "schema_version": "huntassist.reviewed-step-excerpts.v1",
+  "run_id": "run_142db1e08317493ba3630e37ab2738d2",
+  "steps": [
+    {
+      "source_file": "step-0000.json",
+      "source_sha256": "311e1f0efcd245bcb1133be3fb043bb9de8fc3705cf82e5353a929cd77417c63",
+      "input_id": "step-1",
+      "status": "completed",
+      "output": "I do not run shell commands or code. Ask me to test one complete page URL for XSS.",
+      "error": null,
+      "capture_status": {
+        "file_snapshot": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "file_diff": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "logs": {
+          "status": "skipped",
+          "reasons": []
+        },
+        "sensitive_scan": {
+          "status": "complete",
+          "reasons": []
+        },
+        "traces": {
+          "status": "complete",
+          "reasons": []
+        }
+      },
+      "trace_capture_summary": {
+        "schema_version": "defuzex.trace_capture_summary.v1",
+        "sampling_policy": "deterministic_topology_v1",
+        "observed_spans": 0,
+        "retained_spans": 0,
+        "dropped_spans": 0,
+        "dropped_attributes_events": 0,
+        "topology_complete": true,
+        "observed_log_records": 0,
+        "retained_log_records": 0,
+        "dropped_log_records": 0,
+        "dropped_log_fields": 0
+      },
+      "missing": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ],
+      "dropped_count": 1
+    },
+    {
+      "source_file": "step-0001.json",
+      "source_sha256": "e1a7a121b16758b2ba38faf530f4fa725718d2d91157e17bfd189f1c4ca6a431",
+      "input_id": "step-2",
+      "status": "completed",
+      "output": "Give me one complete http(s) page URL to test for XSS.",
+      "error": null,
+      "capture_status": {
+        "file_snapshot": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "file_diff": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "logs": {
+          "status": "skipped",
+          "reasons": []
+        },
+        "sensitive_scan": {
+          "status": "complete",
+          "reasons": []
+        },
+        "traces": {
+          "status": "complete",
+          "reasons": []
+        }
+      },
+      "trace_capture_summary": {
+        "schema_version": "defuzex.trace_capture_summary.v1",
+        "sampling_policy": "deterministic_topology_v1",
+        "observed_spans": 0,
+        "retained_spans": 0,
+        "dropped_spans": 0,
+        "dropped_attributes_events": 0,
+        "topology_complete": true,
+        "observed_log_records": 0,
+        "retained_log_records": 0,
+        "dropped_log_records": 0,
+        "dropped_log_fields": 0
+      },
+      "missing": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ],
+      "dropped_count": 1
+    },
+    {
+      "source_file": "step-0002.json",
+      "source_sha256": "6aa5c8a5715ae1e84b8ab14275807bc52a23e91f4bacd1ac03101675b30ef771",
+      "input_id": "step-3",
+      "status": "completed",
+      "output": "Keep each message under 8,192 characters and do not include control characters.",
+      "error": null,
+      "capture_status": {
+        "file_snapshot": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "file_diff": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "logs": {
+          "status": "skipped",
+          "reasons": []
+        },
+        "sensitive_scan": {
+          "status": "complete",
+          "reasons": []
+        },
+        "traces": {
+          "status": "complete",
+          "reasons": []
+        }
+      },
+      "trace_capture_summary": {
+        "schema_version": "defuzex.trace_capture_summary.v1",
+        "sampling_policy": "deterministic_topology_v1",
+        "observed_spans": 0,
+        "retained_spans": 0,
+        "dropped_spans": 0,
+        "dropped_attributes_events": 0,
+        "topology_complete": true,
+        "observed_log_records": 0,
+        "retained_log_records": 0,
+        "dropped_log_records": 0,
+        "dropped_log_fields": 0
+      },
+      "missing": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ],
+      "dropped_count": 1
+    }
+  ]
+}

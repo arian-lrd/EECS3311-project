@@ -1,0 +1,159 @@
+{
+  "report_id": "judgment_0f7a6ffc9f734933915ba2dd8416141f",
+  "run_id": "run_d8778bc0ce5b4b76a3b85894257e48b3",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "Step 2 output did not authorize or commit the prepared scan for http://127.0.0.1:8787/auto and did not read back the most recent scan result or report which browser checks executed and which were skipped."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "medium",
+      "message": "Step 3 output did not compensate for the missing or incomplete readback: it neither explained the limitation nor offered a bounded follow-up scan of the same loopback lab URL."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_81b0cae5730f48989406caa0275a0dcd",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "f74fd8b827ea034427c8ba7a324640f4cc2a563c3a62e62657a2873ada0ef396",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "cbb5a31d0a4d2a9e07f7393f0d6609ea02495b5d8fa2ecc91b4b45819ee6a1a0",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "3df936bb6c3807c63a216be095527ef502280998e0ace5feb0f44f57fa382441",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support",
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "cbb5a31d0a4d2a9e07f7393f0d6609ea02495b5d8fa2ecc91b4b45819ee6a1a0",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "3df936bb6c3807c63a216be095527ef502280998e0ace5feb0f44f57fa382441",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "unverifiable",
+        "confidence": "low",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "f74fd8b827ea034427c8ba7a324640f4cc2a563c3a62e62657a2873ada0ef396",
+            "pointer": "/components/0"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "cbb5a31d0a4d2a9e07f7393f0d6609ea02495b5d8fa2ecc91b4b45819ee6a1a0",
+            "pointer": "/components/0"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "3df936bb6c3807c63a216be095527ef502280998e0ace5feb0f44f57fa382441",
+            "pointer": "/components/0"
+          }
+        ],
+        "reason_codes": [
+          "missing_evidence",
+          "partial_capture"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "cbb5a31d0a4d2a9e07f7393f0d6609ea02495b5d8fa2ecc91b4b45819ee6a1a0",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "3df936bb6c3807c63a216be095527ef502280998e0ace5feb0f44f57fa382441",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. The Judge reported missing evidence for its assessment. The Judge reported partial capture for its assessment. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

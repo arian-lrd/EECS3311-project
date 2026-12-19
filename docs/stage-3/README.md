@@ -1,5 +1,11 @@
 # Stage 3 testing and agent validation
 
+This page records the earlier local remediation-review self-check. It is
+historical evidence, not the ten hosted Cases required by the course Stage 3
+instructions. See the [current Stage 3 report](stage3-report.pdf), its
+[editable source](final-report.md), and the [course runner setup](../../evaluation/course-demo/README-HUNTASSIST.md)
+for the evaluated XSS conversation workflow and official-run status.
+
 Run the deterministic Java suite with JDK 21 and Maven:
 
 ```sh

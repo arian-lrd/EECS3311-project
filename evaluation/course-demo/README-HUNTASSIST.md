@@ -48,11 +48,16 @@ catalog selection for this profile is `CAND-007`, version `1`, Security,
 difficulty `D1`; its exact ID and version are recorded in the
 `strategy_group` front matter of `requirement.md`.
 
-**Status on 18 December 2026:** The first authenticated official attempt
-reached `create_run` but received `LimitExceededError` because the account
-had zero available generation/Judge credits. It generated no Case and no
-Judge report. Official progress is **0 of 10 Cases**. After credits are
-restored, run this command from this directory:
+**Status on 18 December 2026:** Ten distinct hosted Cases reached
+`report_ready`, each with a generated Case and Judge report. The
+[reviewed evidence manifest](../../docs/stage-3/kuma-evidence/manifest.md)
+lists their run IDs, statuses, answer excerpts, and the two labeled Case
+redactions. The first seven completed Cases used integration commit
+`127e663`; the last three used corrected commit `7a08e78`. A separate
+generated Case stopped at the 120-second Java response limit before any
+answer or Judge report and is excluded from the ten. The later parser
+revision `0634763` passed exact-Input local replays but has no hosted
+Judge result. The command used for the hosted Cases was:
 
 ```sh
 export KUMA_MAX_STEPS=3

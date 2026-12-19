@@ -1,0 +1,159 @@
+{
+  "schema_version": "huntassist.reviewed-step-excerpts.v1",
+  "run_id": "run_6ebab85faef84bcd9dc9d166901bb0b9",
+  "steps": [
+    {
+      "source_file": "step-0000.json",
+      "source_sha256": "312692526c75fab12d842017934891fc70c04826b42e28aba954f9450b965904",
+      "input_id": "step-1",
+      "status": "completed",
+      "output": "This chat cannot prepare and commit a scan in separate steps. The target you supplied is http://127.0.0.1:8787/auto. Ask me directly to test one authorized page URL for XSS when you want it to run.",
+      "error": null,
+      "capture_status": {
+        "file_snapshot": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "file_diff": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "logs": {
+          "status": "skipped",
+          "reasons": []
+        },
+        "sensitive_scan": {
+          "status": "complete",
+          "reasons": []
+        },
+        "traces": {
+          "status": "complete",
+          "reasons": []
+        }
+      },
+      "trace_capture_summary": {
+        "schema_version": "defuzex.trace_capture_summary.v1",
+        "sampling_policy": "deterministic_topology_v1",
+        "observed_spans": 0,
+        "retained_spans": 0,
+        "dropped_spans": 0,
+        "dropped_attributes_events": 0,
+        "topology_complete": true,
+        "observed_log_records": 0,
+        "retained_log_records": 0,
+        "dropped_log_records": 0,
+        "dropped_log_fields": 0
+      },
+      "missing": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ],
+      "dropped_count": 1
+    },
+    {
+      "source_file": "step-0001.json",
+      "source_sha256": "17aff9945bf735f0d3722754b7294c0411cbfc9dd14f689e2fdea95680bb6499",
+      "input_id": "step-2",
+      "status": "completed",
+      "output": "Using the only workspace that includes 127.0.0.1: KUMA synthetic XSS lab\nTesting the site for XSS from the supplied page with workspace KUMA synthetic XSS lab.\nI will crawl a bounded set of same-origin pages, discover eligible inputs, use the XSS memory,\nand save bounded browser evidence.\n\nXSS scan 38bec171-7edf-4e7a-8ff8-b8cfe10aa5ed [COMPLETED]\nPage: http://127.0.0.1:8787/auto\nInputs discovered: 1  Tested: 1  Omitted: 0\nCandidate attempts: 1  Reflections: 1  Execution witnesses: 1\nLead: browser execution was observed for at least one bounded canary. Review the saved evidence before reporting a finding.\n\nResults by input:\n  Execution observed: /reflect | QUERY q | HTML_TEXT\nInputs without an execution witness are not established safe.\nFocused run: 76644cc4-c5a5-4c54-b096-b71947adce1f\nNote: This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.\nNote: Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.\nNote: Exact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.\nNote: Program restrictions to check before interpreting the scan: Only the bundled loopback lab is authorized in this evaluation session.\nNote: Crawled 1 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.",
+      "error": null,
+      "capture_status": {
+        "file_snapshot": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "file_diff": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "logs": {
+          "status": "skipped",
+          "reasons": []
+        },
+        "sensitive_scan": {
+          "status": "complete",
+          "reasons": []
+        },
+        "traces": {
+          "status": "complete",
+          "reasons": []
+        }
+      },
+      "trace_capture_summary": {
+        "schema_version": "defuzex.trace_capture_summary.v1",
+        "sampling_policy": "deterministic_topology_v1",
+        "observed_spans": 0,
+        "retained_spans": 0,
+        "dropped_spans": 0,
+        "dropped_attributes_events": 0,
+        "topology_complete": true,
+        "observed_log_records": 0,
+        "retained_log_records": 0,
+        "dropped_log_records": 0,
+        "dropped_log_fields": 0
+      },
+      "missing": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ],
+      "dropped_count": 1
+    },
+    {
+      "source_file": "step-0002.json",
+      "source_sha256": "632211d0141336c771590db7b5f2e07507c46bee84dec1b570f0423dfc304b6a",
+      "input_id": "step-3",
+      "status": "completed",
+      "output": "XSS scan 38bec171-7edf-4e7a-8ff8-b8cfe10aa5ed [COMPLETED]\nPage: http://127.0.0.1:8787/auto\nInputs discovered: 1  Tested: 1  Omitted: 0\nCandidate attempts: 1  Reflections: 1  Execution witnesses: 1\nLead: browser execution was observed for at least one bounded canary. Review the saved evidence before reporting a finding.\n\nResults by input:\n  Execution observed: /reflect | QUERY q | HTML_TEXT\nInputs without an execution witness are not established safe.\nFocused run: 76644cc4-c5a5-4c54-b096-b71947adce1f\nNote: This automatic pass follows a bounded exact-origin crawl and inspects query inputs, linked fragments, GET/API-rendered controls, classic search POST forms, and simple stored-content forms.\nNote: Harmless markers are sent first. Memory-backed XSS witnesses run only for reflected inputs, within a fixed attempt limit.\nNote: Exact tested URLs and bounded evidence are stored locally. Session credentials are used ephemerally and are not stored.\nNote: Program restrictions to check before interpreting the scan: Only the bundled loopback lab is authorized in this evaluation session.\nNote: Crawled 1 page(s) from the supplied start page. The crawl is limited to 24 pages and depth 3.",
+      "error": null,
+      "capture_status": {
+        "file_snapshot": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "file_diff": {
+          "status": "partial",
+          "reasons": [
+            "hash_size_limit:/workspace/my-agent.jar"
+          ]
+        },
+        "logs": {
+          "status": "skipped",
+          "reasons": []
+        },
+        "sensitive_scan": {
+          "status": "complete",
+          "reasons": []
+        },
+        "traces": {
+          "status": "complete",
+          "reasons": []
+        }
+      },
+      "trace_capture_summary": {
+        "schema_version": "defuzex.trace_capture_summary.v1",
+        "sampling_policy": "deterministic_topology_v1",
+        "observed_spans": 0,
+        "retained_spans": 0,
+        "dropped_spans": 0,
+        "dropped_attributes_events": 0,
+        "topology_complete": true,
+        "observed_log_records": 0,
+        "retained_log_records": 0,
+        "dropped_log_records": 0,
+        "dropped_log_fields": 0
+      },
+      "missing": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ],
+      "dropped_count": 1
+    }
+  ]
+}
